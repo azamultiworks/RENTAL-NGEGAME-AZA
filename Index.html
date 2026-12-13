@@ -1,0 +1,4280 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- AZA GitHub Pages bridge: frontend tetap di GitHub, data tetap memakai Google Sheets melalui Apps Script API. -->
+  <script>
+    window.AZA_API_URL = "https://script.google.com/macros/s/AKfycbwc8LMWvYlGI0C8gUzbcopcGZkVnp0DipvTnkDZbBHmmEiFx9A29A9kBaHg9OywJxV0/exec";
+
+    (function () {
+      function invokeServer(method, args, success, failure) {
+        var endpoint = String(window.AZA_API_URL || "").trim();
+        if (!/^https:\/\/script\.google\.com\/macros\/s\//i.test(endpoint)) {
+          var err = new Error("URL API Google Apps Script belum diatur. Isi AZA_API_URL di bagian atas file index.html.");
+          if (typeof failure === "function") failure(err);
+          else console.error(err);
+          return;
+        }
+
+        var callbackName = "azaJsonp_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+        var script = document.createElement("script");
+        var finished = false;
+        var timer = setTimeout(function () {
+          finish(new Error("Waktu koneksi ke server habis. Periksa koneksi internet dan URL API."));
+        }, 30000);
+
+        function finish(error, result) {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+          if (error) {
+            if (typeof failure === "function") failure(error);
+            else console.error(error);
+          } else if (typeof success === "function") {
+            success(result);
+          }
+        }
+
+        window[callbackName] = function (response) {
+          if (response && response.error) finish(new Error(response.error));
+          else finish(null, response ? response.result : undefined);
+        };
+        script.onerror = function () {
+          finish(new Error("Tidak dapat menghubungi API Google Apps Script. Pastikan deployment dapat diakses oleh siapa saja."));
+        };
+
+        var query = "?action=" + encodeURIComponent(method) +
+          "&args=" + encodeURIComponent(JSON.stringify(args || [])) +
+          "&callback=" + encodeURIComponent(callbackName) +
+          "&_=" + Date.now();
+        script.src = endpoint + query;
+        document.head.appendChild(script);
+      }
+
+      function makeRunner(success, failure) {
+        return new Proxy({}, {
+          get: function (_target, property) {
+            if (property === "withSuccessHandler") {
+              return function (handler) { return makeRunner(handler, failure); };
+            }
+            if (property === "withFailureHandler") {
+              return function (handler) { return makeRunner(success, handler); };
+            }
+            if (property === "withUserObject") return function () { return makeRunner(success, failure); };
+            if (typeof property === "string") {
+              return function () {
+                invokeServer(property, Array.prototype.slice.call(arguments), success, failure);
+              };
+            }
+          }
+        });
+      }
+
+      window.google = window.google || {};
+      window.google.script = window.google.script || {};
+      Object.defineProperty(window.google.script, "run", {
+        configurable: true,
+        get: function () { return makeRunner(null, null); }
+      });
+    })();
+  </script>
+  <style>
+    
+:root {
+  --bg: #050816;
+  --sidebar: #080d20;
+  --panel: rgba(12, 22, 47, .88);
+  --panel-light: rgba(17, 31, 61, .82);
+  --cyan: #35edff;
+  --blue: #2587ff;
+  --purple: #b45cff;
+  --green: #36f5ad;
+  --red: #ff4f91;
+  --muted: #93a8ca;
+  --line: rgba(66, 137, 255, .28);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 75% 0%, #13265a 0%, transparent 40%),
+    radial-gradient(ellipse at 25% 100%, #151044 0%, transparent 40%),
+    var(--bg);
+  color: #eef5ff;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 16px;
+  overflow: hidden;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid rgba(53, 237, 255, .25);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #eafaff;
+  background: #111f3d;
+  transition: .2s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px #35edff30;
+}
+
+button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.app-shell {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 232px;
+  flex: 0 0 232px;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px 16px;
+  background: linear-gradient(180deg, #0b1228f5, #070b19f5);
+  border-right: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+}
+
+.brand {
+  padding: 8px 10px 24px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+  min-width: 0;
+}
+
+.brand-mark {
+  font-family: "Orbitron", sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--cyan);
+  text-shadow: 0 0 18px #35edff80;
+}
+
+.brand-name {
+  margin-top: 9px;
+  font-family: "Orbitron", sans-serif;
+  font-size: 11px;
+  line-height: 1.8;
+  letter-spacing: 1.5px;
+  overflow-wrap: anywhere;
+}
+
+.brand-sub {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.nav-label {
+  color: #60779f;
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 0 12px 10px;
+}
+
+.main-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.nav-btn {
+  width: 100%;
+  min-height: 47px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 11px 12px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.nav-icon {
+  width: 25px;
+  text-align: center;
+  font-size: 19px;
+}
+
+.nav-btn.active {
+  color: var(--cyan);
+  background: linear-gradient(90deg, #123b5a99, #18244a88);
+  border-color: #35edff50;
+  box-shadow: inset 3px 0 var(--cyan), 0 0 20px #168dff17;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 18px 10px 4px;
+}
+
+.sidebar-glow {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--purple), var(--cyan), transparent);
+  margin-bottom: 15px;
+}
+
+.sidebar-bottom p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sidebar-bottom strong {
+  color: var(--cyan);
+  font-family: "Orbitron", sans-serif;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.workspace {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  min-height: 76px;
+  padding: 14px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: #090f21a8;
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-title {
+  min-width: 0;
+}
+
+.topbar h1 {
+  font-family: "Orbitron", sans-serif;
+  font-size: clamp(14px, 1.3vw, 20px);
+  letter-spacing: 1.5px;
+  margin: 0;
+  color: var(--cyan);
+  text-shadow: 0 0 16px #35edff30;
+  overflow-wrap: anywhere;
+}
+
+.topbar p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.live-pill {
+  border: 1px solid #36f5ad50;
+  color: var(--green);
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.fullscreen-btn {
+  color: var(--cyan);
+  background: #10203b;
+  white-space: nowrap;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  padding: 18px 22px;
+  overflow: hidden;
+}
+
+.page {
+  display: none;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.page.active {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-title {
+  font-family: "Orbitron", sans-serif;
+  font-size: clamp(13px, 1vw, 17px);
+  letter-spacing: 1px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.section-title::before {
+  content: "◈";
+  color: var(--cyan);
+  margin-right: 9px;
+  text-shadow: 0 0 12px var(--cyan);
+}
+
+.dashboard-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, .85fr);
+  gap: 16px;
+}
+
+.dashboard-left,
+.dashboard-right {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.section-panel,
+.panel {
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 16px;
+  box-shadow: 0 8px 35px #00000020, inset 0 0 25px #2487ff08;
+  backdrop-filter: blur(12px);
+}
+
+.tv-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  overflow: hidden;
+}
+
+.tv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-content: start;
+  min-height: 0;
+}
+
+.tv-card {
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #2587ff65;
+  background: linear-gradient(145deg, #0e1d3a, #090f23);
+  box-shadow: inset 0 0 18px #168dff0b;
+  transition: .2s ease;
+}
+
+.tv-card:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 20px #35edff17;
+}
+
+.tv-console-label {
+  display: inline-flex;
+  align-items: center;
+  margin: 8px 0 2px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(64, 245, 255, 0.12);
+  border: 1px solid rgba(64, 245, 255, 0.28);
+  color: #40f5ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+.tv-console-label.muted {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: #8994a8;
+}
+
+.tv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+}
+
+.tv-head h3 {
+  font-family: "Orbitron", sans-serif;
+  font-size: 12px;
+  letter-spacing: .4px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: #25324b;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.status.active {
+  color: var(--green);
+  background: #12382f;
+  border: 1px solid #36f5ad40;
+}
+
+.status.expired {
+  color: var(--red);
+  background: #401b31;
+}
+
+.timer {
+  font-family: "Orbitron", sans-serif;
+  font-size: clamp(17px, 1.65vw, 25px);
+  font-weight: 700;
+  text-align: center;
+  color: var(--cyan);
+  text-shadow: 0 0 16px #35edff45;
+  margin: 17px 0 8px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.tenant {
+  min-height: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.primary {
+  width: 100%;
+  color: #041020;
+  font-weight: 800;
+  background: linear-gradient(100deg, #35edff, #389dff);
+  border: 0;
+  box-shadow: 0 0 15px #35edff20;
+}
+
+.secondary {
+  width: 100%;
+  margin-top: 7px;
+  color: #fff;
+  background: linear-gradient(100deg, #6b28c8, #a02dff);
+  border: 0;
+}
+
+.ads {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+}
+
+.game-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-color: #a855ff60;
+  box-shadow: inset 0 0 30px #a855ff0c, 0 0 22px #a855ff0b;
+}
+
+.slide {
+  flex: 1;
+  min-height: 130px;
+  width: 100%;
+  border: 1px solid #a855ff50;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  background: #070d1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+#noGame {
+  padding: 20px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.slide-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 28px 14px 12px;
+  background: linear-gradient(transparent, #050816ed);
+  font-size: 17px;
+  font-weight: 700;
+  text-shadow: 0 2px 8px #000;
+}
+
+.ad-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.ad-controls button {
+  flex: 1;
+  background: #151f3c;
+  border-color: #a855ff50;
+  font-size: 12px;
+}
+
+.page:not(#page-dashboard) {
+  overflow: auto;
+  padding-right: 5px;
+}
+
+.page:not(#page-dashboard) .panel {
+  overflow: visible;
+}
+
+/* Area daftar Member dan riwayat Transaksi dibuat scroll di dalam panel */
+#page-member {
+  overflow: hidden;
+}
+
+#page-member .panel:last-child {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#page-member .panel:last-child h3,
+#page-member .panel:last-child p,
+#page-member .panel:last-child #memberSearch,
+#page-member .panel:last-child #memberCount {
+  flex-shrink: 0;
+}
+
+#memberList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #35edff55 transparent;
+}
+
+#memberList > div {
+  overflow-x: auto;
+}
+
+#page-sewa .panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#page-sewa .panel > p,
+#page-sewa .panel > button {
+  flex-shrink: 0;
+}
+
+#riwayatSewa {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #35edff55 transparent;
+}
+
+#riwayatSewa > div {
+  overflow-x: auto;
+}
+
+#riwayatSewa thead th {
+  position: sticky;
+  top: 0;
+  background: #101a30;
+  z-index: 1;
+}
+
+.page:not(#page-dashboard) > .section-title {
+  flex-shrink: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  background: #080f20;
+  border: 1px solid #344461;
+  border-radius: 8px;
+  color: white;
+  margin-top: 6px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px #35edff20;
+}
+
+label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.panel p {
+  color: var(--muted);
+}
+
+.panel h3 {
+  font-family: "Orbitron", sans-serif;
+  font-size: 14px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+
+th, td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  color: var(--cyan);
+  font-family: "Orbitron", sans-serif;
+  font-size: 10px;
+  letter-spacing: .5px;
+}
+
+td {
+  color: #dbe7ff;
+}
+
+#reportResult,
+#riwayatSewa {
+  min-width: 0;
+}
+
+#reportResult > div {
+  margin-bottom: 15px;
+}
+
+.message {
+  color: var(--green);
+  margin-top: 12px;
+}
+
+.error {
+  color: var(--red);
+  margin-top: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  display: none;
+}
+
+@media (min-width: 1400px) {
+  .tv-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 760px) and (min-width: 901px) {
+  .sidebar {
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+
+  .brand {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .nav-btn {
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+
+  .topbar {
+    min-height: 62px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  main {
+    padding: 12px 16px;
+  }
+
+  .section-panel, .panel {
+    padding: 12px;
+  }
+
+  .tv-card {
+    padding: 10px;
+  }
+
+  .timer {
+    margin: 10px 0 5px;
+  }
+
+  .tenant {
+    margin-bottom: 8px;
+  }
+
+  .tv-grid {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 195px;
+    flex-basis: 195px;
+  }
+
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(250px, .8fr);
+  }
+
+  main {
+    padding: 14px;
+  }
+
+  .tv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  body {
+    overflow: auto;
+  }
+
+  .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex: 0 0 auto;
+    padding: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    padding: 4px 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  .brand-mark {
+    font-size: 20px;
+  }
+
+  .nav-label, .sidebar-bottom {
+    display: none;
+  }
+
+  .main-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .nav-btn {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 42px;
+  }
+
+  .nav-btn.active {
+    box-shadow: inset 0 -2px var(--cyan);
+  }
+
+  .workspace {
+    overflow: visible;
+  }
+
+  .topbar {
+    padding: 13px 16px;
+  }
+
+  main {
+    overflow: visible;
+    padding: 14px;
+  }
+
+  .page {
+    height: auto;
+  }
+
+  .page.active {
+    min-height: 60vh;
+  }
+
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-left, .dashboard-right {
+    min-height: 360px;
+  }
+
+  .tv-panel {
+    overflow: visible;
+  }
+
+  .tv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .game-panel {
+    min-height: 350px;
+  }
+
+  .slide {
+    min-height: 250px;
+  }
+
+  .page:not(#page-dashboard) {
+    overflow: visible;
+  }
+
+  #page-member .panel:last-child {
+    flex: 0 0 auto;
+    max-height: 72vh;
+    min-height: 360px;
+  }
+
+  #memberList {
+    min-height: 180px;
+  }
+
+  #page-sewa .panel {
+    flex: 0 0 auto;
+    max-height: 72vh;
+    min-height: 360px;
+  }
+
+  #riwayatSewa {
+    min-height: 180px;
+  }
+
+  footer {
+    display: block;
+    padding: 15px;
+    color: var(--muted);
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-right .live-pill {
+    display: none;
+  }
+
+  .topbar h1 {
+    font-size: 13px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tv-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timer {
+    font-size: 24px;
+  }
+}
+
+
+.clock-widget {
+  text-align: right;
+  padding: 7px 13px;
+  border-right: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.live-clock {
+  font-family: "Orbitron", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--cyan);
+  text-shadow: 0 0 14px #35edff55;
+}
+
+.live-date {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tv-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tv-summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.summary-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+@media (max-width: 600px) {
+  .clock-widget {
+    display: none;
+  }
+}
+
+
+.brand-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sidebar-logo {
+  display: block;
+  width: 150px;
+  height: 150px;
+  flex: 0 0 66px;
+  object-fit: contain;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(10, 22, 45, 0.7);
+  filter: drop-shadow(0 0 9px rgba(53, 237, 255, 0.45));
+}
+
+.brand-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.brand .brand-name {
+  font-family: "Orbitron", sans-serif;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.7;
+  letter-spacing: 0.6px;
+  overflow-wrap: anywhere;
+  margin-top: 0;
+}
+
+.brand .brand-sub {
+  color: #dce8ff;
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.8px;
+}
+
+.brand-tagline {
+  color: var(--purple);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin-top: 13px;
+  text-shadow: 0 0 12px #b45cff55;
+}
+
+@media (max-width: 900px) {
+  .sidebar-logo {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+  }
+}
+
+
+/* ===== MODAL INPUT SEWA PLAYSTATION ===== */
+.rental-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(4, 7, 22, 0.82);
+  backdrop-filter: blur(10px);
+}
+
+.rental-modal-overlay.show {
+  display: flex;
+}
+
+.rental-modal {
+  width: 100%;
+  max-width: 460px;
+  padding: 28px;
+  border: 1px solid rgba(96, 165, 250, 0.38);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #151b35, #0b1022 75%);
+  color: #f5f7ff;
+  box-shadow:
+    0 0 35px rgba(59, 130, 246, 0.18),
+    0 25px 80px rgba(0, 0, 0, 0.55);
+  animation: rentalModalIn 0.22s ease-out;
+}
+
+@keyframes rentalModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rental-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.rental-modal-title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.rental-modal-subtitle {
+  margin: 7px 0 0;
+  color: #9ca9c9;
+  font-size: 13px;
+}
+
+.rental-modal-close {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid #343d5e;
+  border-radius: 12px;
+  background: #202944;
+  color: #dbeafe;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.rental-field {
+  margin-bottom: 19px;
+}
+
+.rental-field label {
+  display: block;
+  margin-bottom: 9px;
+  color: #cbd5f5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rental-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 15px;
+  border: 1px solid #354263;
+  border-radius: 13px;
+  outline: none;
+  background: #0c1328;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+}
+
+.rental-input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.12);
+}
+
+.rental-console-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.rental-console-option {
+  padding: 16px 12px;
+  border: 1px solid #354263;
+  border-radius: 15px;
+  background: #10182e;
+  color: #dbeafe;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.rental-console-option strong {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 18px;
+}
+
+.rental-console-option span {
+  color: #9ca9c9;
+  font-size: 12px;
+}
+
+.rental-console-option.active {
+  border-color: #60a5fa;
+  background: linear-gradient(135deg, #172c55, #29204c);
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.15),
+              0 0 18px rgba(59, 130, 246, 0.13);
+}
+
+.rental-total {
+  margin: 8px 0 22px;
+  padding: 18px;
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 16px;
+  background: linear-gradient(120deg, rgba(37, 99, 235, 0.15),
+                                    rgba(124, 58, 237, 0.15));
+}
+
+.rental-total-label {
+  color: #aebbe0;
+  font-size: 13px;
+}
+
+.rental-total-price {
+  margin-top: 6px;
+  color: #93c5fd;
+  font-size: 29px;
+  font-weight: 900;
+}
+
+.rental-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 12px;
+}
+
+.rental-btn {
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 13px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rental-btn-cancel {
+  border: 1px solid #354263;
+  background: #202944;
+  color: #dbeafe;
+}
+
+.rental-btn-submit {
+  background: linear-gradient(110deg, #3b82f6, #7c3aed);
+  color: #fff;
+  box-shadow: 0 5px 20px rgba(79, 70, 229, 0.25);
+}
+
+.rental-btn-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 480px) {
+  .rental-modal {
+    padding: 21px;
+    border-radius: 20px;
+  }
+
+  .rental-modal-title {
+    font-size: 21px;
+  }
+}
+
+
+/* NOTIFIKASI SEWA MODERN */
+.rental-toast-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 7, 22, 0.65);
+  backdrop-filter: blur(8px);
+}
+
+.rental-toast-overlay.show {
+  display: flex;
+}
+
+.rental-toast-card {
+  width: 100%;
+  max-width: 350px;
+  padding: 30px 24px;
+  text-align: center;
+  color: #f8fafc;
+  background: linear-gradient(145deg, #151b35, #0b1022);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  border-radius: 24px;
+  box-shadow: 0 0 40px rgba(59, 130, 246, 0.2);
+  animation: rentalModalIn 0.22s ease-out;
+}
+
+.rental-toast-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.13);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #4ade80;
+  font-size: 34px;
+}
+
+.rental-toast-card h3 {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+
+.rental-toast-card p {
+  margin: 0 0 22px;
+  color: #aebbe0;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.rental-toast-button {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #3b82f6, #7c3aed);
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+
+/* Popup saat waktu sewa habis */
+.timeup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 8, 25, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.timeup-overlay.show {
+  display: flex;
+  animation: timeupFadeIn 0.25s ease;
+}
+
+.timeup-modal {
+  width: 100%;
+  max-width: 410px;
+  padding: 30px 24px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(145deg, #14213d, #0b1022);
+  border: 1px solid rgba(64, 245, 255, 0.65);
+  border-radius: 24px;
+  box-shadow: 0 0 35px rgba(64, 245, 255, 0.2);
+}
+
+.timeup-icon {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 36px;
+  background: rgba(255, 170, 0, 0.13);
+  border: 1px solid rgba(255, 190, 60, 0.6);
+  animation: timeupPulse 1.5s infinite;
+}
+
+.timeup-modal h2 {
+  margin: 0 0 10px;
+  color: #40f5ff;
+  font-size: 23px;
+}
+
+.timeup-modal p {
+  margin: 8px 0;
+  color: #dbe6ff;
+  line-height: 1.6;
+}
+
+.timeup-detail {
+  margin: 20px 0;
+  padding: 14px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  line-height: 1.9;
+}
+
+.timeup-button {
+  width: 100%;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #40f5ff;
+  color: #07111f;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.timeup-button:hover {
+  filter: brightness(1.1);
+}
+
+@keyframes timeupFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes timeupPulse {
+  50% { transform: scale(1.07); }
+}
+
+
+
+/* Menu Member: daftar sebagai halaman utama, form pendaftaran dibuka hanya saat diperlukan */
+#page-member > .member-register-panel {
+  flex: 0 0 auto;
+  padding: 12px 14px;
+}
+#page-member > .member-register-panel #newMemberForm .form-grid {
+  gap: 8px;
+}
+#page-member > .member-register-panel #newMemberForm input {
+  min-height: 36px;
+  padding: 8px 10px;
+}
+#page-member > .member-list-panel {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Perbaikan layout Member dan Laporan Keuangan */
+#page-member {
+  overflow: hidden;
+  min-height: 0;
+}
+
+#page-member > .panel:first-of-type {
+  flex: 0 0 auto;
+  min-height: max-content;
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+}
+
+#page-member > .panel:last-of-type {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#page-member > .panel:last-of-type > h3,
+#page-member > .panel:last-of-type > p,
+#page-member > .panel:last-of-type > #memberSearch,
+#page-member > .panel:last-of-type > #memberCount {
+  flex: 0 0 auto;
+}
+
+#memberList {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+}
+
+#page-laporan {
+  min-height: 0;
+  overflow: hidden;
+}
+
+#page-laporan > .panel {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#page-laporan > .panel > .form-grid,
+#page-laporan > .panel > div:not(#reportResult) {
+  flex: 0 0 auto;
+}
+
+#reportResult {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #35edff55 transparent;
+}
+
+@media (max-width: 900px) {
+  #page-member {
+    overflow: visible;
+  }
+
+  #page-member > .panel:first-of-type {
+    flex: 0 0 auto;
+    min-height: auto;
+  }
+
+  #page-member > .panel:last-of-type {
+    flex: 0 0 auto;
+    height: 62vh;
+    max-height: 620px;
+    min-height: 340px;
+  }
+
+  #memberList {
+    min-height: 0;
+  }
+
+  #page-laporan {
+    overflow: visible;
+  }
+
+  #page-laporan > .panel {
+    flex: 0 0 auto;
+    height: 65vh;
+    max-height: 680px;
+    min-height: 380px;
+  }
+
+  #reportResult {
+    min-height: 0;
+  }
+}
+
+  
+.note-table-wrap{width:100%;overflow-x:auto}
+.note-table{min-width:520px}
+.note-action{padding:6px 9px;font-size:12px;margin:2px}
+.note-empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed #344461;border-radius:10px}
+.note-modal-backdrop{position:fixed;inset:0;background:#020617d9;display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.note-modal-backdrop.show{display:flex}
+.note-modal{width:min(520px,100%);background:#0b1530;border:1px solid #35edff70;border-radius:16px;padding:20px;box-shadow:0 0 35px #35edff20;max-height:90vh;overflow:auto}
+.note-modal h3{margin-top:0;color:var(--cyan);font-family:Orbitron,sans-serif}
+.note-modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+@media(max-width:600px){.note-modal{padding:14px}.note-modal-actions button{flex:1}}
+
+
+
+/* FIX: Laporan Keuangan tetap terlihat pada monitor dengan zoom normal */
+#page-laporan {
+  display: none;
+  min-height: 0;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  padding-bottom: 18px;
+}
+
+#page-laporan.active {
+  display: flex;
+  flex-direction: column;
+}
+
+#page-laporan > .panel {
+  flex: 0 0 auto !important;
+  min-height: auto !important;
+  height: auto !important;
+  display: block !important;
+  overflow: visible !important;
+}
+
+#page-laporan > .panel > .form-grid,
+#page-laporan > .panel > div:not(#reportResult) {
+  flex: initial !important;
+}
+
+#page-laporan #reportResult {
+  display: block;
+  flex: initial !important;
+  min-height: 180px !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  margin-top: 18px;
+  padding-bottom: 12px;
+}
+
+#page-laporan #reportResult .tv-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  #page-laporan > .panel {
+    height: auto !important;
+    max-height: none !important;
+    min-height: auto !important;
+  }
+
+  #page-laporan #reportResult .tv-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1200px) {
+  #page-laporan #reportResult .tv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+</style>
+
+  
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+
+
+
+
+
+
+<style id="member-card-preview-final-layout">
+/* Keep the member list compact on laptops. */
+@media (min-width: 901px) {
+  #page-member { gap: 9px; }
+  #page-member > .member-register-panel { padding: 8px 12px; }
+  #page-member > .member-register-panel .primary { min-height: 38px; padding: 7px 12px; }
+  #page-member > .member-list-panel { padding: 11px 14px; }
+  #page-member > .member-list-panel > h3 { margin: 2px 0 5px; }
+  #page-member > .member-list-panel > p { margin: 4px 0 6px; font-size: 12px; }
+  #page-member > .member-list-panel > div[style*="display:flex"] { margin: 5px 0 !important; }
+  #page-member > .member-list-panel #memberSearch { padding: 8px 10px; margin-top: 0; }
+  #page-member > .member-list-panel button { padding: 7px 10px; }
+  #memberCount { margin-bottom: 5px !important; font-size: 12px; }
+  #memberList table { font-size: 12px; }
+  #memberList th { padding: 6px 7px; font-size: 9px; }
+  #memberList td { padding: 6px 7px; line-height: 1.25; }
+  #memberList td > div { padding: 3px 0 !important; }
+}
+#memberList { scrollbar-gutter: stable; }
+#memberList > div { overflow-x:auto; }
+#memberList table { min-width: 760px; }
+
+/* Preview: reserve a fixed right-side panel and constrain the QR at both levels. */
+#memberCardModal { overflow-y:auto; }
+#memberCardModal .member-card-modal {
+  width: min(760px, 96vw) !important;
+  max-height: 94vh;
+  overflow-y: auto;
+  padding: 22px !important;
+}
+#memberCardSurface {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 700px !important;
+  aspect-ratio: 1.586 / 1 !important;
+  height: auto !important;
+  overflow: hidden !important;
+  display: flex !important;
+}
+#memberCardSurface > div:last-child {
+  box-sizing: border-box !important;
+  flex: 0 0 35% !important;
+  width: 35% !important;
+  min-width: 0 !important;
+  padding: 2% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#memberCardSurface #memberCardQr {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 1 176px !important;
+  width: min(100%, 176px) !important;
+  max-width: 176px !important;
+  min-width: 0 !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 8px !important;
+  overflow: hidden !important;
+  background: #fff !important;
+  border-radius: 8px !important;
+}
+#memberCardSurface #memberCardQr img,
+#memberCardSurface #memberCardQr canvas {
+  box-sizing: border-box !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  image-rendering: pixelated;
+}
+@media (max-width: 600px) {
+  #memberCardModal { align-items:flex-start !important; padding:10px !important; }
+  #memberCardModal .member-card-modal { padding:12px !important; }
+  #memberCardSurface #memberCardQr { flex-basis: min(30vw, 130px) !important; width:min(100%,130px) !important; padding:6px !important; }
+}
+</style>
+
+<style id="android-tv-remote-mode">
+
+/* ANDROID TV / REMOTE CONTROL MODE */
+:focus-visible {
+  outline: 3px solid #35edff !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 5px #35edff30, 0 0 24px #35edff75 !important;
+  position: relative;
+  z-index: 20;
+}
+.nav-btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  border-color: #35edff !important;
+}
+html.remote-tv, html.remote-tv body { width:100%; min-width:0; }
+html.remote-tv body { overflow:hidden; }
+html.remote-tv .app-shell { height:100vh; height:100dvh; min-height:0; overflow:hidden; }
+html.remote-tv .workspace { min-height:0; }
+html.remote-tv main { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#35edff66 transparent; }
+html.remote-tv .page { height:auto; min-height:100%; }
+html.remote-tv .page.active { min-height:100%; }
+html.remote-tv #page-dashboard { min-height: min-content; }
+html.remote-tv #page-dashboard .dashboard-layout { min-height: min(720px, calc(100dvh - 125px)); }
+html.remote-tv .page:not(#page-dashboard) { max-height:none; overflow:visible; }
+html.remote-tv #page-member, html.remote-tv #page-sewa { min-height: min(700px, calc(100dvh - 125px)); }
+html.remote-tv .note-table-wrap, html.remote-tv #memberList, html.remote-tv #riwayatSewa { scrollbar-width:thin; scrollbar-color:#35edff66 transparent; }
+html.remote-tv button, html.remote-tv input, html.remote-tv select, html.remote-tv textarea { min-height:42px; }
+html.remote-tv .nav-btn { min-height:48px; }
+html.remote-tv .sidebar { overflow-y:auto; scrollbar-width:thin; }
+html.remote-tv .topbar { flex-shrink:0; }
+html.remote-tv .tv-grid { align-content:start; }
+@media (min-width:901px) and (max-height:650px) {
+  html.remote-tv .sidebar { padding:8px 10px; }
+  html.remote-tv .sidebar-logo { width:80px; height:80px; flex-basis:48px; }
+  html.remote-tv .brand { padding:4px 6px 8px; margin-bottom:8px; }
+  html.remote-tv .brand-tagline { font-size:9px; }
+  html.remote-tv .nav-btn { min-height:38px; padding:6px 8px; font-size:14px; }
+  html.remote-tv .topbar { min-height:56px; padding:6px 12px; }
+  html.remote-tv main { padding:10px 12px; }
+  html.remote-tv .section-panel, html.remote-tv .panel { padding:10px; }
+}
+</style>
+
+<style id="aza-rental-modal-laptop-fix">
+/* Form Mulai Sewa: pas di viewport laptop, tetap bisa scroll di dalam modal */
+.rental-modal-overlay {
+  padding: 12px;
+  overflow-y: auto;
+}
+.rental-modal {
+  width: min(520px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 2.2vh, 22px);
+  border-radius: 18px;
+}
+.rental-modal-header {
+  margin-bottom: 12px;
+}
+.rental-modal-title {
+  font-size: 20px;
+}
+.rental-modal-subtitle {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.rental-field {
+  margin-bottom: 10px;
+}
+.rental-field label {
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+.rental-input {
+  min-height: 40px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.rental-console-options {
+  gap: 8px;
+}
+.rental-console-option {
+  padding: 10px;
+  border-radius: 11px;
+}
+.rental-console-option strong {
+  margin-bottom: 3px;
+  font-size: 16px;
+}
+.rental-total {
+  margin: 6px 0 12px;
+  padding: 12px;
+  border-radius: 12px;
+}
+.rental-total-price {
+  font-size: 24px;
+}
+.rental-modal-actions {
+  gap: 8px;
+}
+.rental-btn {
+  min-height: 42px;
+  padding: 9px 12px;
+}
+@media (max-height: 760px) and (min-width: 601px) {
+  .rental-modal {
+    max-height: calc(100dvh - 16px);
+    padding: 12px 18px;
+  }
+  .rental-modal-header { margin-bottom: 8px; }
+  .rental-field { margin-bottom: 7px; }
+  .rental-input { min-height: 36px; padding: 7px 10px; }
+  .rental-console-option { padding: 8px 10px; }
+  .rental-total { margin: 5px 0 8px; padding: 9px 12px; }
+  .rental-total-price { font-size: 21px; }
+  .rental-btn { min-height: 38px; padding: 7px 10px; }
+}
+@media (max-width: 600px) {
+  .rental-modal {
+    max-height: calc(100dvh - 20px);
+    padding: 14px;
+  }
+}
+</style>
+
+</head>
+
+
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+<div class="brand">
+  <div class="brand-logo-row">
+    <img id="sidebarLogo" class="sidebar-logo" src="https://drive.google.com/thumbnail?id=1TqKzjQlEi0M6ISULfkmAN4KDrGvzHs4U&sz=w500" alt="Logo Rental" onerror="this.onerror=null;this.src='https://drive.google.com/uc?export=view&id=1TqKzjQlEi0M6ISULfkmAN4KDrGvzHs4U';">
+    <div class="brand-text">
+    </div>
+  </div>
+  <div class="brand-tagline">RENTAL PLAYSTATION</div>
+</div>
+
+
+    <div class="nav-label">MAIN MENU</div>
+    <nav class="main-nav">
+      <button onclick="showPage('dashboard')" class="nav-btn active" id="nav-dashboard">
+        <span class="nav-icon">⌂</span> Dashboard
+      </button>
+      <button onclick="showPage('sewa')" class="nav-btn" id="nav-sewa">
+        <span class="nav-icon">🎮</span> Transaksi Sewa
+      </button>
+      <button onclick="showPage('member')" class="nav-btn" id="nav-member">
+        <span class="nav-icon">♟</span> Member
+      </button>
+      <button onclick="showPage('pengeluaran')" class="nav-btn" id="nav-pengeluaran">
+        <span class="nav-icon">◈</span> Pengeluaran
+      </button>
+      <button onclick="showPage('laporan')" class="nav-btn" id="nav-laporan">
+        <span class="nav-icon">▥</span> Laporan Keuangan
+      </button>
+      <button onclick="showPage('catatan')" class="nav-btn" id="nav-catatan">
+        <span class="nav-icon">📝</span> Catatan Operasional
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-glow"></div>
+      <strong>PLAY MORE · LEVEL UP</strong>
+      <p>Gaming management system</p>
+      <p>Powered by AZAmultiworks</p>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="rentalName">RENTAL PLAYSTATION</h1>
+        <p>LIVE TV MONITOR · GAMING CONTROL CENTER</p>
+      </div>
+      <div class="topbar-right">
+        
+<div class="clock-widget">
+  <div id="liveClock" class="live-clock">00:00:00</div>
+  <div id="liveDate" class="live-date">Memuat tanggal...</div>
+</div>
+
+        <span class="live-pill">● SYSTEM ONLINE</span>
+        <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+
+      </div>
+    </header>
+
+    <main>
+      <section id="page-dashboard" class="page active">
+        <div class="dashboard-layout">
+
+          <div class="dashboard-left">
+            <section class="section-panel tv-panel">
+              
+<div class="tv-panel-heading">
+  <h2 class="section-title">Monitor Durasi TV</h2>
+  <div class="tv-summary">
+    <span class="summary-dot"></span>
+    <span id="tvSummary">Memuat status TV...</span>
+  </div>
+</div>
+
+              <div id="tvGrid" class="tv-grid">Memuat data TV...</div>
+            </section>
+          </div>
+
+          <div class="dashboard-right">
+            <section class="section-panel game-panel ads">
+              <h2 class="section-title">Game Showcase</h2>
+              <div class="slide">
+                <img id="gameImage" class="hidden" alt="Iklan game">
+                <div id="noGame">Belum ada gambar game di folder Google Drive.</div>
+                <div id="gameCaption" class="slide-caption"></div>
+              </div>
+              <div class="ad-controls">
+                <button onclick="previousGame()">◀ Sebelumnya</button>
+                <button onclick="nextGame()">Berikutnya ▶</button>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="page-sewa" class="page">
+        <h2 class="section-title">Transaksi Sewa</h2>
+        <div class="panel">
+          <p>Mulai dan akhiri penyewaan melalui kartu TV di Dashboard.</p>
+          <p>Riwayat transaksi tersimpan di Google Sheets.</p>
+          <button class="primary" onclick="showPage('dashboard')">
+            Kembali ke Dashboard
+          </button>
+          <div id="riwayatSewa" style="margin-top:18px"></div>
+        </div>
+      </section>
+
+      <section id="page-member" class="page">
+        <h2 class="section-title">Manajemen Member</h2>
+        <div class="panel member-register-panel">
+          <button type="button" class="primary" id="toggleNewMemberForm" onclick="toggleNewMemberForm()" style="width:100%;margin:0">＋ MEMBER BARU</button>
+          <div id="newMemberForm" style="display:none;margin-top:12px">
+            <h3 style="margin:0 0 10px">Daftarkan Member Baru</h3>
+            <div class="form-grid">
+              <div><label>Nama Member</label><input id="newMemberName" placeholder="Nama lengkap"></div>
+              <div><label>No. HP (opsional)</label><input id="newMemberPhone" placeholder="08xxxxxxxxxx"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="primary" type="button" onclick="saveMember()">＋ Daftarkan Member</button>
+              <button type="button" onclick="toggleNewMemberForm(false)">Batal</button>
+            </div>
+            <div id="memberMessage"></div>
+          </div>
+        </div>
+        <div class="panel member-list-panel">
+          <h3>Daftar Member & Pemakaian Console</h3>
+          <p>Setiap 10 jam transaksi berbayar pada jenis console yang sama, member mendapat 1 jam bonus untuk jenis console tersebut.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 8px">
+            <input id="memberSearch" type="search" placeholder="Cari nama, nomor HP, atau ID member..." oninput="filterMemberList()" style="width:100%;max-width:420px">
+            <button type="button" class="primary" onclick="lookupMemberById()">Cari ID</button>
+            <button type="button" onclick="startMemberScanner()">▦ Scan QR</button>
+          </div>
+          <div id="memberLookupMessage" style="font-size:12px;color:#9ca9c9;margin-bottom:6px"></div>
+          <div id="memberScanner" style="display:none;max-width:360px;margin:8px 0 12px"></div>
+          <div id="memberCount" style="margin-bottom:10px;color:#9ca9c9"></div>
+          <div id="memberList">Memuat data member...</div>
+        </div>
+      </section>
+
+      <section id="page-pengeluaran" class="page">
+        <h2 class="section-title">Catat Pengeluaran</h2>
+        <div class="panel">
+          <div class="form-grid">
+            <div>
+              <label>Tanggal</label>
+              <input type="date" id="expenseDate">
+            </div>
+            <div>
+              <label>Kategori</label>
+              <select id="expenseCategory">
+                <option>Operasional</option>
+                <option>Listrik</option>
+                <option>Internet</option>
+                <option>Perawatan</option>
+                <option>Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label>Keterangan</label>
+              <input id="expenseDescription" placeholder="Contoh: pembayaran listrik">
+            </div>
+            <div>
+              <label>Nominal (Rp)</label>
+              <input type="number" id="expenseAmount" min="0" placeholder="50000">
+            </div>
+          </div>
+          <button class="primary" style="margin-top:16px" onclick="saveExpense()">
+            Simpan Pengeluaran
+          </button>
+          <div id="expenseMessage"></div>
+        </div>
+      </section>
+
+      
+<section id="page-laporan" class="page">
+  <h2 class="section-title">Laporan Keuangan</h2>
+  <div class="panel">
+    <div class="form-grid">
+
+      <div>
+        <label for="reportPeriod">Periode Laporan</label>
+        <select id="reportPeriod" onchange="toggleCustomDates()">
+          <option value="today">Hari Ini</option>
+          <option value="7days">7 Hari Terakhir</option>
+          <option value="month" selected>Bulan Ini</option>
+          <option value="custom">Pilih Tanggal Sendiri</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="reportTV">TV</label>
+        <select id="reportTV">
+          <option value="">Semua TV</option>
+        </select>
+      </div>
+
+      <div id="customStartWrap" class="hidden">
+        <label for="reportStart">Dari tanggal</label>
+        <input type="date" id="reportStart">
+      </div>
+
+      <div id="customEndWrap" class="hidden">
+        <label for="reportEnd">Sampai tanggal</label>
+        <input type="date" id="reportEnd">
+      </div>
+
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap">
+      <button type="button" class="primary"
+              style="flex:1; min-width:160px"
+              onclick="runFinancialReport()">
+        Tampilkan Laporan
+      </button>
+
+      <button type="button"
+              onclick="resetReportFilters()">
+        Reset Filter
+      </button>
+    </div>
+
+    <div id="reportResult" style="margin-top:18px">
+      Pilih periode lalu tampilkan laporan.
+    </div>
+  </div>
+</section>
+
+      <section id="page-catatan" class="page">
+        <h2 class="section-title">Catatan Operasional</h2>
+
+        <div class="panel note-collapse-panel">
+          <div class="note-section-heading">
+            <button type="button" class="note-toggle" id="toggle-remaining" aria-expanded="false" aria-controls="remainingNotes" onclick="toggleOperationalSection('remaining')">
+              <span class="note-toggle-arrow" aria-hidden="true">▶</span>
+              <span class="note-toggle-copy"><strong>Sisa Waktu Pemain</strong><small>Daftar sisa waktu PS3, PS4, Nintendo Switch, dan XBOX.</small></span>
+            </button>
+            <button class="primary note-add-button" onclick="openNoteModal('remaining')">＋ Tambah Sisa Waktu</button>
+          </div>
+          <div id="remainingNotes" class="note-collapsible-content" hidden>Memuat catatan...</div>
+        </div>
+
+        <div class="panel note-collapse-panel">
+          <div class="note-section-heading">
+            <button type="button" class="note-toggle" id="toggle-booking" aria-expanded="false" aria-controls="bookingNotes" onclick="toggleOperationalSection('booking')">
+              <span class="note-toggle-arrow" aria-hidden="true">▶</span>
+              <span class="note-toggle-copy"><strong>Booking TV</strong><small>Catat jadwal booking untuk masing-masing TV.</small></span>
+            </button>
+            <button class="primary note-add-button" onclick="openNoteModal('booking')">＋ Tambah Booking</button>
+          </div>
+          <div id="bookingNotes" class="note-collapsible-content" hidden>Memuat booking...</div>
+        </div>
+
+        <div class="panel note-collapse-panel">
+          <div class="note-section-heading">
+            <button type="button" class="note-toggle" id="toggle-unpaid" aria-expanded="false" aria-controls="unpaidNotes" onclick="toggleOperationalSection('unpaid')">
+              <span class="note-toggle-arrow" aria-hidden="true">▶</span>
+              <span class="note-toggle-copy"><strong>Belum Bayar</strong><small>Catatan transaksi yang belum dilunasi.</small></span>
+            </button>
+            <button class="primary note-add-button" onclick="openNoteModal('unpaid')">＋ Tambah Catatan</button>
+          </div>
+          <div id="unpaidNotes" class="note-collapsible-content" hidden>Memuat catatan...</div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>RENTAL PLAYSTATION · NGEGAME AZA</footer>
+  </div>
+</div>
+
+
+
+  <script>
+    let tvs = [];
+    let games = [];
+    let currentGame = 0;
+    let lastAlerted = {};
+    let dashboardRefreshInProgress = false;
+    let dashboardRefreshPending = false;
+    let initialDashboardLoaded = false;
+
+    function showError(message, target) {
+      const el = document.getElementById(target || "adMessage");
+      el.className = "error";
+      el.textContent = message;
+    }
+
+    
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(el => {
+    el.classList.remove("active");
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(el => {
+    el.classList.remove("active");
+  });
+
+  const pageElement = document.getElementById("page-" + page);
+  const navElement = document.getElementById("nav-" + page);
+
+  if (pageElement) pageElement.classList.add("active");
+  if (navElement) navElement.classList.add("active");
+
+  if (page === "sewa") loadRentalHistory();
+  if (page === "member") loadMemberList();
+  if (page === "catatan") loadOperationalNotes();
+  if (page === "pengeluaran") {
+    document.getElementById("expenseDate").value =
+      new Date().toLocaleDateString("en-CA");
+  }
+}
+
+let operationalNotes = { remaining: [], booking: [], unpaid: [] };
+let editingNote = null;
+let operationalNoteFilters = { console: 'ALL', name: '' };
+
+function toggleOperationalSection(key) {
+  const ids = { remaining:'remainingNotes', booking:'bookingNotes', unpaid:'unpaidNotes' };
+  const content = document.getElementById(ids[key]);
+  const toggle = document.getElementById('toggle-' + key);
+  if (!content || !toggle) return;
+  const willOpen = content.hidden;
+  content.hidden = !willOpen;
+  toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+function loadOperationalNotes() {
+  const targets = ['remainingNotes','bookingNotes','unpaidNotes'];
+  targets.forEach(id => { const el=document.getElementById(id); if(el) el.textContent='Memuat catatan...'; });
+  google.script.run
+    .withSuccessHandler(data => {
+      operationalNotes = data || {remaining:[],booking:[],unpaid:[]};
+      renderOperationalNotes();
+    })
+    .withFailureHandler(err => targets.forEach(id => { const el=document.getElementById(id); if(el) el.textContent='Gagal memuat: '+(err.message||err); }))
+    .getOperationalNotes();
+}
+
+function renderOperationalNotes() {
+  const configs = [
+    {key:'remaining',id:'remainingNotes',heads:['Nama','Console','Sisa Waktu','Aksi'],fields:['name','console','time']},
+    {key:'booking',id:'bookingNotes',heads:['TV','Nama','Tanggal','Jam','Catatan','Aksi'],fields:['tv','name','date','time','details']},
+    {key:'unpaid',id:'unpaidNotes',heads:['TV','Nama','Nominal','Keterangan','Aksi'],fields:['tv','name','amount','details']}
+  ];
+  configs.forEach(cfg => {
+    const target=document.getElementById(cfg.id); if(!target) return;
+    const rows=operationalNotes[cfg.key]||[];
+    if(cfg.key==='remaining') {
+      const consoleFilter=operationalNoteFilters.console;
+      const nameFilter=operationalNoteFilters.name.trim().toLowerCase();
+      const filtered=rows.map((r,i)=>({r,i})).filter(({r})=>
+        (consoleFilter==='ALL' || String(r.console||'').toUpperCase()===consoleFilter) &&
+        String(r.name||'').toLowerCase().includes(nameFilter)
+      );
+      const toolbar='<div class="note-filter-bar">'+
+        '<label>Filter Konsol<select id="noteConsoleFilter" onchange="setOperationalNoteFilter(\'console\',this.value)">'+
+        [['ALL','Semua Konsol'],['PS3','PS3'],['PS4','PS4'],['NS','Nintendo Switch'],['XBOX','XBOX']].map(([v,l])=>'<option value="'+v+'" '+(consoleFilter===v?'selected':'')+'>'+l+'</option>').join('')+
+        '</select></label><label class="note-search-label">Cari Nama<input id="noteNameSearch" type="search" value="'+escapeHtml(operationalNoteFilters.name)+'" placeholder="Ketik nama pemain..." oninput="setOperationalNoteFilter(\'name\',this.value)"></label></div>';
+      if(!rows.length){target.innerHTML=toolbar+'<div class="note-empty">Belum ada catatan.</div>';return;}
+      if(!filtered.length){target.innerHTML=toolbar+'<div class="note-empty">Tidak ada pemain yang cocok dengan filter.</div>';return;}
+      target.innerHTML=toolbar+'<div class="note-table-wrap"><table class="note-table"><thead><tr>'+cfg.heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+filtered.map(({r,i})=>'<tr>'+cfg.fields.map(f=>'<td>'+escapeHtml(String(r[f]||'-'))+'</td>').join('')+'<td><button class="note-action" onclick="openNoteModal(\'remaining\','+i+')">Edit</button><button class="note-action" onclick="deleteOperationalNote(\'remaining\','+i+')">Hapus</button></td></tr>').join('')+'</tbody></table></div>';
+      return;
+    }
+    if(!rows.length){target.innerHTML='<div class="note-empty">Belum ada catatan.</div>';return;}
+    target.innerHTML='<div class="note-table-wrap"><table class="note-table"><thead><tr>'+cfg.heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr>'+cfg.fields.map(f=>'<td>'+escapeHtml(String(r[f]||'-'))+'</td>').join('')+'<td><button class="note-action" onclick="openNoteModal(\''+cfg.key+'\','+i+')">Edit</button><button class="note-action" onclick="deleteOperationalNote(\''+cfg.key+'\','+i+')">Hapus</button></td></tr>').join('')+'</tbody></table></div>';
+  });
+}
+
+function setOperationalNoteFilter(key,value) {
+  operationalNoteFilters[key]=value;
+  renderOperationalNotes();
+  if(key==='name') {
+    const input=document.getElementById('noteNameSearch');
+    if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);}
+  }
+}
+
+function openNoteModal(type,index=null) {
+  editingNote = {type,index};
+  const old = index===null ? {} : (operationalNotes[type]||[])[index]||{};
+  const fields = type==='remaining'
+    ? [['name','Nama pemain','text'],['console','Console','select',['PS3','PS4','NS','XBOX']],['time','Sisa waktu (contoh: 30 menit / 1 jam)','text']]
+    : type==='booking'
+      ? [['tv','TV','select',['TV 1','TV 2','TV 3','TV 4']],['name','Nama pemesan','text'],['date','Tanggal','date'],['time','Jam booking','time'],['details','Catatan (opsional)','text']]
+      : [['tv','TV','select',['TV 1','TV 2','TV 3','TV 4']],['name','Nama penyewa','text'],['amount','Nominal belum dibayar (Rp)','number'],['details','Keterangan (opsional)','text']];
+  let html='<div class="note-modal-backdrop show" id="noteModalBackdrop" onclick="if(event.target===this)closeNoteModal()"><div class="note-modal"><h3>'+(index===null?'Tambah':'Edit')+' '+(type==='remaining'?'Sisa Waktu':type==='booking'?'Booking TV':'Belum Bayar')+'</h3><div class="form-grid" style="grid-template-columns:1fr;gap:10px">';
+  fields.forEach(([key,label,kind,options])=>{
+    html+='<div><label for="noteField_'+key+'">'+label+'</label>';
+    if(kind==='select') html+='<select id="noteField_'+key+'">'+options.map(v=>'<option '+(old[key]===v?'selected':'')+'>'+v+'</option>').join('')+'</select>';
+    else html+='<input id="noteField_'+key+'" type="'+kind+'" value="'+escapeHtml(String(old[key]||''))+'" placeholder="'+label+'">';
+    html+='</div>';
+  });
+  html+='</div><div class="note-modal-actions"><button type="button" onclick="closeNoteModal()">Batal</button><button type="button" class="primary" style="width:auto" onclick="saveOperationalNote()">Simpan</button></div><div id="noteModalMessage"></div></div></div>';
+  document.getElementById('noteModalBackdrop')?.remove();
+  document.body.insertAdjacentHTML('beforeend',html);
+}
+
+function closeNoteModal(){document.getElementById('noteModalBackdrop')?.remove();editingNote=null;}
+
+function saveOperationalNote(){
+  if(!editingNote)return;
+  const {type,index}=editingNote;
+  const keys=type==='remaining'?['name','console','time']:type==='booking'?['tv','name','date','time','details']:['tv','name','amount','details'];
+  const item={}; keys.forEach(k=>item[k]=document.getElementById('noteField_'+k)?.value.trim()||'');
+  if(!item.name){document.getElementById('noteModalMessage').textContent='Nama wajib diisi.';return;}
+  if(type==='remaining'&&!item.time){document.getElementById('noteModalMessage').textContent='Sisa waktu wajib diisi.';return;}
+  if(index===null) operationalNotes[type].push(item); else operationalNotes[type][index]=item;
+  persistOperationalNotes();
+}
+
+function deleteOperationalNote(type,index){
+  if(!confirm('Hapus catatan ini?'))return;
+  operationalNotes[type].splice(index,1);persistOperationalNotes();
+}
+
+function persistOperationalNotes(){
+  google.script.run
+    .withSuccessHandler(data=>{operationalNotes=data;renderOperationalNotes();closeNoteModal();})
+    .withFailureHandler(err=>{const m=document.getElementById('noteModalMessage');if(m)m.textContent='Gagal menyimpan: '+(err.message||err);alert('Gagal menyimpan catatan: '+(err.message||err));})
+    .saveOperationalNotes(operationalNotes);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.().catch(err => {
+      console.error("Fullscreen tidak tersedia:", err);
+    });
+  } else {
+    document.exitFullscreen?.();
+  }
+}
+
+
+function rupiah(value) {
+  return "Rp " + Number(value || 0).toLocaleString("id-ID");
+}
+
+function loadRentalHistory() {
+  const target = document.getElementById("riwayatSewa");
+  target.textContent = "Memuat riwayat...";
+
+  google.script.run
+    .withSuccessHandler(rows => {
+      if (!rows.length) {
+        target.textContent = "Belum ada transaksi sewa.";
+        return;
+      }
+
+      target.innerHTML = `
+        <h3>Riwayat Transaksi Terbaru</h3>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse">
+            <thead><tr>
+              <th align="left">Tanggal</th>
+              <th align="left">TV</th>
+              <th align="left">Penyewa</th>
+              <th align="right">Tarif</th>
+              <th align="left">Status</th>
+            </tr></thead>
+            <tbody>${rows.map(r => `
+              <tr>
+                <td>${escapeHtml(r.start)}</td>
+                <td>${escapeHtml(r.tv)}</td>
+                <td>${escapeHtml(r.tenant)}</td>
+                <td align="right">${rupiah(r.price)}</td>
+                <td>${escapeHtml(r.status)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    })
+    .withFailureHandler(err => {
+      target.textContent = "Gagal memuat riwayat: " + err.message;
+    })
+    .getRentalHistory();
+}
+
+function saveExpense() {
+  const data = {
+    date: document.getElementById("expenseDate").value,
+    category: document.getElementById("expenseCategory").value,
+    description: document.getElementById("expenseDescription").value.trim(),
+    amount: document.getElementById("expenseAmount").value
+  };
+
+  const message = document.getElementById("expenseMessage");
+  message.className = "";
+  message.textContent = "Menyimpan pengeluaran...";
+
+  google.script.run
+    .withSuccessHandler(() => {
+      message.className = "message";
+      message.textContent = "Pengeluaran berhasil disimpan.";
+      document.getElementById("expenseDescription").value = "";
+      document.getElementById("expenseAmount").value = "";
+    })
+    .withFailureHandler(err => {
+      message.className = "error";
+      message.textContent = err.message;
+    })
+    .saveExpense(data);
+}
+
+
+function formatDateLocal(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function toggleCustomDates() {
+  const isCustom =
+    document.getElementById("reportPeriod").value === "custom";
+
+  document.getElementById("customStartWrap")
+    .classList.toggle("hidden", !isCustom);
+
+  document.getElementById("customEndWrap")
+    .classList.toggle("hidden", !isCustom);
+}
+
+function resetReportFilters() {
+  document.getElementById("reportPeriod").value = "month";
+  document.getElementById("reportTV").value = "";
+
+  document.getElementById("reportStart").value = "";
+  document.getElementById("reportEnd").value = "";
+
+  toggleCustomDates();
+
+  document.getElementById("reportResult").textContent =
+    "Pilih periode lalu tampilkan laporan.";
+}
+
+// Handler khusus tombol laporan: memastikan klik selalu memberi respons visual.
+function runFinancialReport() {
+  const target = document.getElementById("reportResult");
+  const button = document.querySelector('#page-laporan button[onclick="runFinancialReport()"]');
+
+  if (!target) {
+    console.error("Elemen reportResult tidak ditemukan.");
+    alert("Area hasil laporan tidak ditemukan. Muat ulang aplikasi.");
+    return;
+  }
+
+  target.textContent = "Menghitung laporan...";
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Memuat laporan...";
+  }
+
+  try {
+    if (typeof google === "undefined" || !google.script || !google.script.run) {
+      throw new Error("Koneksi API belum siap. Periksa pengaturan URL API Google Apps Script.");
+    }
+    loadReport();
+  } catch (err) {
+    console.error("Gagal menjalankan laporan keuangan:", err);
+    target.textContent = "Gagal menjalankan laporan: " +
+      (err && err.message ? err.message : String(err));
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Tampilkan Laporan";
+    }
+  }
+}
+
+function loadReport() {
+  const target = document.getElementById("reportResult");
+  const button = document.querySelector('#page-laporan button[onclick="runFinancialReport()"]');
+  const period = document.getElementById("reportPeriod").value;
+  const today = new Date();
+
+  let startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let endDate = new Date(startDate);
+
+  if (period === "7days") {
+    startDate.setDate(startDate.getDate() - 6);
+  } else if (period === "month") {
+    startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+  } else if (period === "custom") {
+    const startValue = document.getElementById("reportStart").value;
+    const endValue = document.getElementById("reportEnd").value;
+
+    if (!startValue || !endValue) {
+      target.textContent = "Silakan pilih tanggal awal dan tanggal akhir.";
+      if (button) { button.disabled = false; button.textContent = "Tampilkan Laporan"; }
+      return;
+    }
+
+    const [sy, sm, sd] = startValue.split("-").map(Number);
+    const [ey, em, ed] = endValue.split("-").map(Number);
+    startDate = new Date(sy, sm - 1, sd);
+    endDate = new Date(ey, em - 1, ed);
+
+    if (startDate > endDate) {
+      target.textContent = "Tanggal awal tidak boleh melewati tanggal akhir.";
+      if (button) { button.disabled = false; button.textContent = "Tampilkan Laporan"; }
+      return;
+    }
+  }
+
+  const filters = {
+    start: formatDateLocal(startDate),
+    end: formatDateLocal(endDate),
+    tv: document.getElementById("reportTV").value
+  };
+
+  target.textContent = "Menghitung laporan...";
+
+  google.script.run
+    .withSuccessHandler(data => {
+      try {
+        if (!data) throw new Error("Server tidak mengembalikan data laporan.");
+        target.innerHTML = `
+          <div class="tv-grid">
+            <div class="tv-card"><div>Pendapatan</div><h3>${rupiah(data.income || 0)}</h3></div>
+            <div class="tv-card"><div>Pengeluaran</div><h3>${rupiah(data.expense || 0)}</h3></div>
+            <div class="tv-card"><div>Saldo Bersih</div><h3>${rupiah(data.balance || 0)}</h3></div>
+          </div>
+          <p>Periode: ${escapeHtml(filters.start)} sampai ${escapeHtml(filters.end)}</p>
+          <p>Jumlah transaksi sewa: ${Number(data.rentalCount || 0)}</p>
+          <p>Jumlah catatan pengeluaran: ${Number(data.expenseCount || 0)}</p>
+          <h3>Rincian Pendapatan</h3>
+          <div style="overflow-x:auto"><table style="width:100%">
+            <tr><th>Tanggal</th><th>TV</th><th>Penyewa</th><th>Tarif</th><th>Status</th></tr>
+            ${(data.rentals || []).map(r => `<tr>
+              <td>${escapeHtml(r.date || "")}</td><td>${escapeHtml(r.tv || "")}</td>
+              <td>${escapeHtml(r.tenant || "")}</td><td>${rupiah(r.price || 0)}</td>
+              <td>${escapeHtml(r.status || "")}</td></tr>`).join("")}
+          </table></div>
+          <h3>Rincian Pengeluaran</h3>
+          <div style="overflow-x:auto"><table style="width:100%">
+            <tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th></tr>
+            ${(data.expenses || []).map(r => `<tr>
+              <td>${escapeHtml(r.date || "")}</td><td>${escapeHtml(r.category || "")}</td>
+              <td>${escapeHtml(r.description || "")}</td><td>${rupiah(r.amount || 0)}</td></tr>`).join("")}
+          </table></div>`;
+      } catch (err) {
+        console.error("Kesalahan menampilkan laporan:", err);
+        target.textContent = "Data diterima, tetapi gagal ditampilkan: " + err.message;
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "Tampilkan Laporan"; }
+      }
+    })
+    .withFailureHandler(err => {
+      console.error("Server gagal membuat laporan:", err);
+      target.textContent = "Gagal membuat laporan: " +
+        (err && err.message ? err.message : String(err));
+      if (button) { button.disabled = false; button.textContent = "Tampilkan Laporan"; }
+    })
+    .getFinancialReport(filters);
+}
+
+
+    function loadData() {
+      google.script.run
+        .withSuccessHandler(data => {
+          initialDashboardLoaded = true;
+          document.getElementById("rentalName").textContent = data.name;
+          
+consoleTypes = Array.isArray(data.consoleTypes)
+  ? data.consoleTypes
+  : [];
+
+if (!consoleTypes.some(type => type.id === selectedRentalConsole)) {
+  selectedRentalConsole = consoleTypes.length
+    ? consoleTypes[0].id
+    : "";
+}
+
+renderRentalConsoleOptions();
+updateRentalPrice();
+
+          
+const sidebarLogo = document.getElementById("sidebarLogo");
+
+if (sidebarLogo) {
+  if (data.logo) {
+    sidebarLogo.src = data.logo;
+    sidebarLogo.classList.remove("hidden");
+  } else {
+    sidebarLogo.removeAttribute("src");
+    sidebarLogo.classList.add("hidden");
+  }
+}
+
+
+          tvs = data.tvs || [];
+          renderTVs();
+
+          const previousGameId = games[currentGame]?.id;
+          games = data.games || [];
+
+          if (previousGameId) {
+            const found = games.findIndex(g => g.id === previousGameId);
+            currentGame = found >= 0 ? found : 0;
+          } else {
+            currentGame = 0;
+          }
+
+          renderGame();
+        })
+        .withFailureHandler(err => {
+          document.getElementById("tvGrid").textContent =
+            "Gagal memuat data: " + err.message;
+        })
+        .getAppData();
+    }
+
+    // Refresh ringan: hanya memperbarui status TV dan waktu sewa.
+    // Galeri game tidak diambil ulang pada refresh berkala.
+    function refreshDashboardData(force = false) {
+      if (!initialDashboardLoaded) return;
+      if (dashboardRefreshInProgress) {
+        if (force) dashboardRefreshPending = true;
+        return;
+      }
+      dashboardRefreshInProgress = true;
+
+      google.script.run
+        .withSuccessHandler(data => {
+          dashboardRefreshInProgress = false;
+          if (!data) {
+            if (dashboardRefreshPending) {
+              dashboardRefreshPending = false;
+              refreshDashboardData(true);
+            }
+            return;
+          }
+
+          document.getElementById("rentalName").textContent = data.name || "RENTAL PLAYSTATION";
+          const sidebarLogo = document.getElementById("sidebarLogo");
+          if (sidebarLogo) {
+            if (data.logo) {
+              if (sidebarLogo.src !== data.logo) sidebarLogo.src = data.logo;
+              sidebarLogo.classList.remove("hidden");
+            } else {
+              sidebarLogo.removeAttribute("src");
+              sidebarLogo.classList.add("hidden");
+            }
+          }
+
+          consoleTypes = Array.isArray(data.consoleTypes) ? data.consoleTypes : [];
+          if (!consoleTypes.some(type => type.id === selectedRentalConsole)) {
+            selectedRentalConsole = consoleTypes.length ? consoleTypes[0].id : "";
+          }
+          renderRentalConsoleOptions();
+          updateRentalPrice();
+
+          tvs = Array.isArray(data.tvs) ? data.tvs : [];
+          renderTVs();
+
+          if (dashboardRefreshPending) {
+            dashboardRefreshPending = false;
+            refreshDashboardData(true);
+          }
+        })
+        .withFailureHandler(err => {
+          dashboardRefreshInProgress = false;
+          // Data terakhir tetap tampil jika Sheets/jaringan sedang lambat.
+          console.warn("Pembaruan dashboard tertunda:", err && err.message ? err.message : err);
+          if (dashboardRefreshPending) {
+            dashboardRefreshPending = false;
+            refreshDashboardData(true);
+          }
+        })
+        .getDashboardData();
+    }
+
+    function formatTime(seconds) {
+      seconds = Math.max(0, seconds);
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      return [h, m, s].map(n => String(n).padStart(2, "0")).join(":");
+    }
+
+    function renderTVs() {
+      const grid = document.getElementById("tvGrid");
+      const reportTV = document.getElementById("reportTV");
+const selectedTV = reportTV.value;
+
+reportTV.innerHTML = '<option value="">Semua TV</option>' +
+  tvs.map(tv =>
+    `<option value="${escapeHtml(tv.id)}">${escapeHtml(tv.name)}</option>`
+  ).join("");
+
+reportTV.value = selectedTV;
+
+      grid.innerHTML = tvs.map(tv => {
+        const statusClass = tv.status === "DIGUNAKAN"
+          ? "active" : tv.status === "WAKTU HABIS" ? "expired" : "";
+
+        const timer = tv.status === "TERSEDIA"
+          ? "SIAP SEWA" : formatTime(tv.remaining);
+
+        const tenant = tv.tenant
+          ? "Penyewa: " + escapeHtml(tv.tenant) : "Belum ada penyewa";
+
+        return `
+          <div class="tv-card">
+            <div class="tv-head">
+              <h3>${escapeHtml(tv.name)}</h3>
+              <span class="status ${statusClass}">${escapeHtml(tv.status)}</span>
+            </div>
+            <div class="tv-console-label ${tv.status === "TERSEDIA" ? "muted" : ""}">
+              ${tv.status === "TERSEDIA" ? "Konsol: -" : "Konsol: " + escapeHtml(tv.consoleName || tv.consoleType || "-")}
+            </div>
+            <div class="timer" id="timer-${tv.id}">${timer}</div>
+            <div class="tenant">${tenant}</div>
+            <button class="primary"
+              onclick="startSession('${tv.id}')"
+              ${tv.status !== "TERSEDIA" ? "disabled" : ""}>
+              Mulai Sewa
+            </button>
+            <button class="secondary"
+              onclick="finishSession('${tv.id}')"
+              ${tv.status === "TERSEDIA" ? "disabled" : ""}>
+              Akhiri Sewa
+            </button>
+          </div>`;
+      }).join("");
+      updateTVSummary();
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+      })[ch]);
+    }
+
+    
+
+
+let selectedRentalTvId = null;
+let selectedRentalConsole = "PS3";
+let rentalSubmitting = false;
+let consoleTypes = [];
+let rentalMembers = [];
+
+function renderRentalConsoleOptions() {
+  const container = document.getElementById("rentalConsoleOptions");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  consoleTypes.forEach(type => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "rental-console-option";
+    button.classList.toggle("active", type.id === selectedRentalConsole);
+
+    const name = document.createElement("strong");
+    name.textContent = "🎮 " + type.name;
+
+    const price = document.createElement("span");
+    price.textContent = rupiah(type.rate) + " / jam";
+
+    button.appendChild(name);
+    button.appendChild(price);
+    button.addEventListener("click", () => {
+      chooseRentalConsole(type.id);
+    });
+
+    container.appendChild(button);
+  });
+}
+
+
+
+let timeupAudioContext = null;
+const notifiedTimeupIds = new Set();
+
+function playTimeupSound() {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    if (!timeupAudioContext) {
+      timeupAudioContext = new AudioContextClass();
+    }
+
+    if (timeupAudioContext.state === "suspended") {
+      timeupAudioContext.resume();
+    }
+
+    const ctx = timeupAudioContext;
+    const startAt = ctx.currentTime;
+
+    [880, 660, 880].forEach((frequency, index) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = startAt + index * 0.28;
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.2, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+
+      oscillator.start(start);
+      oscillator.stop(start + 0.23);
+    });
+  } catch (error) {
+    console.warn("Bunyi notifikasi tidak tersedia:", error);
+  }
+}
+
+function scheduleTimeupAutoClose() {
+  if (timeupAutoCloseTimer) clearTimeout(timeupAutoCloseTimer);
+  timeupAutoCloseTimer = setTimeout(() => {
+    closeTimeupNotification();
+  }, 3 * 60 * 1000);
+}
+
+function showTimeupNotification(tvName, tenant, notificationId) {
+  const id = String(notificationId || tvName + "-" + tenant);
+
+  if (notifiedTimeupIds.has(id)) return;
+
+  notifiedTimeupIds.add(id);
+
+  document.getElementById("timeupTV").textContent = tvName || "-";
+  document.getElementById("timeupTenant").textContent = tenant || "-";
+
+  document.getElementById("timeupOverlay").classList.add("show");
+  scheduleTimeupAutoClose();
+  playTimeupSound();
+}
+
+function closeTimeupNotification() {
+  if (timeupAutoCloseTimer) {
+    clearTimeout(timeupAutoCloseTimer);
+    timeupAutoCloseTimer = null;
+  }
+  document.getElementById("timeupOverlay").classList.remove("show");
+  timeupSpeechRunId++;
+  if (timeupSpeechTimer) {
+    clearTimeout(timeupSpeechTimer);
+    timeupSpeechTimer = null;
+  }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+function startSession(tvId) {
+  selectedRentalTvId = tvId;
+  rentalSubmitting = false;
+
+  document.getElementById("rentalForm").reset();
+
+  selectedRentalConsole = consoleTypes.length
+    ? consoleTypes[0].id
+    : "";
+
+  renderRentalConsoleOptions();
+
+  document.getElementById("rentalDuration").value = 60;
+  document.getElementById("rentalSubmitBtn").disabled = false;
+  document.getElementById("rentalSubmitBtn").textContent = "Mulai Sewa →";
+  document.getElementById("rentalTenant").value = "";
+  document.getElementById("rentalMember").value = "";
+  const memberProgressBox = document.getElementById("rentalMemberProgress");
+  if (memberProgressBox) { memberProgressBox.style.display = "none"; memberProgressBox.innerHTML = ""; }
+  document.getElementById("rentalMemberSearch").value = "";
+  loadMembersForRental();
+
+  if (!selectedRentalConsole) {
+    alert("Belum ada jenis PlayStation yang aktif di spreadsheet.");
+    return;
+  }
+
+  chooseRentalConsole(selectedRentalConsole);
+  updateRentalPrice();
+
+  document.getElementById("rentalModalOverlay").classList.add("show");
+
+  setTimeout(() => {
+    document.getElementById("rentalTenant").focus();
+  }, 100);
+}
+
+function closeRentalModal() {
+  if (rentalSubmitting) return;
+  document.getElementById("rentalModalOverlay").classList.remove("show");
+}
+
+
+
+function chooseRentalConsole(consoleType) {
+  const selected = consoleTypes.find(type => type.id === consoleType);
+  if (!selected) return;
+
+  selectedRentalConsole = selected.id;
+  renderRentalConsoleOptions();
+  updateRentalPrice();
+}
+
+function updateRentalPrice() {
+  const duration = Number(
+    document.getElementById("rentalDuration").value
+  );
+
+  const selected = consoleTypes.find(
+    type => type.id === selectedRentalConsole
+  );
+
+  const rate = selected ? selected.rate : 0;
+  const total = Number.isFinite(duration) && duration > 0
+    ? Math.round(rate * duration / 60)
+    : 0;
+
+  document.getElementById("rentalTotalPrice").textContent =
+    rupiah(total);
+}
+
+
+function submitRental(event) {
+  event.preventDefault();
+
+  if (rentalSubmitting) return;
+
+  const memberId = document.getElementById("rentalMember").value;
+  const tenant = document.getElementById("rentalTenant").value.trim();
+  const duration = Number(
+    document.getElementById("rentalDuration").value
+  );
+  if (!tenant && !memberId) {
+    alert("Pilih member atau masukkan nama penyewa.");
+    return;
+  }
+
+  if (!Number.isInteger(duration) || duration < 0 || duration > 720 || (duration !== 0 && duration % 30 !== 0)) {
+    alert("Pilih durasi 0 menit (gratis) atau 30 menit sampai 12 jam.");
+    return;
+  }
+
+  const selected = consoleTypes.find(
+  type => type.id === selectedRentalConsole
+);
+
+if (!selected) {
+  alert("Silakan pilih jenis PlayStation.");
+  return;
+}
+
+const rate = selected.rate;
+  const price = Math.round(rate * duration / 60);
+  const submitBtn = document.getElementById("rentalSubmitBtn");
+
+  rentalSubmitting = true;
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Memproses...";
+
+  google.script.run
+    .withSuccessHandler(result => {
+  rentalSubmitting = false;
+
+  document.getElementById("rentalModalOverlay").classList.remove("show");
+
+  // Perbarui kartu TV langsung dari hasil transaksi, tanpa menunggu polling berikutnya.
+  const startedAt = Date.now();
+  const localEndTime = Number(result.endTime) || (startedAt + (Number(result.totalDuration) || 0) * 60000);
+  const localRemaining = Math.max(0, Math.floor((localEndTime - startedAt) / 1000));
+  tvs = tvs.map(tv => String(tv.id) === String(result.tvId || selectedRentalTvId)
+    ? {
+        ...tv,
+        status: localRemaining > 0 ? "DIGUNAKAN" : "WAKTU HABIS",
+        tenant: result.tenant || tenant,
+        endTime: localEndTime,
+        remaining: localRemaining,
+        consoleType: result.consoleType || selectedRentalConsole,
+        consoleName: selected.consoleName || result.consoleType || selectedRentalConsole
+      }
+    : tv
+  );
+  lastAlerted[selectedRentalTvId] = false;
+  renderTVs();
+  updateTimers();
+
+  showRentalSuccess(
+    "Penyewa: " + (result.tenant || tenant) +
+    "\nPlayStation: " + selectedRentalConsole +
+    "\nDurasi dibayar: " + duration + " menit" +
+    "\nBonus member: " + (result.bonusMinutes || 0) + " menit" +
+    "\nBonus manual: " + (result.manualBonusMinutes || 0) + " menit" +
+    "\nTotal waktu: " + result.totalDuration + " menit" +
+    "\nTotal biaya: " + rupiah(result.price)
+  );
+
+  refreshDashboardData(true);
+})
+    .withFailureHandler(err => {
+      rentalSubmitting = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Mulai Sewa →";
+      alert("Gagal memulai sewa: " +
+        (err && err.message ? err.message : err));
+    })
+    .startRental({
+  tvId: selectedRentalTvId,
+  tenant: tenant,
+  memberId: memberId,
+  duration: duration,
+  manualBonusMinutes: Number(document.getElementById("rentalManualBonus").value || 0),
+  price: price,
+  consoleType: selectedRentalConsole
+});
+}
+
+
+function loadMembersForRental() {
+  google.script.run.withSuccessHandler(members => {
+    rentalMembers = members || [];
+    renderRentalMemberOptions();
+  }).withFailureHandler(err => console.error("Gagal memuat member:", err)).getMembers();
+}
+
+function renderRentalMemberOptions() {
+  const select = document.getElementById("rentalMember");
+  if (!select) return;
+  const previous = select.value;
+  const query = (document.getElementById("rentalMemberSearch")?.value || "").trim().toLowerCase();
+  const filtered = rentalMembers.filter(m =>
+    String(m.name || "").toLowerCase().includes(query) ||
+    String(m.id || "").toLowerCase().includes(query)
+  );
+  select.innerHTML = '<option value="">Penyewa biasa / bukan member</option>' +
+    filtered.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} · ${escapeHtml(m.id)}</option>`).join("");
+  if (filtered.some(m => m.id === previous)) select.value = previous;
+}
+
+function selectRentalMember() {
+  const id = document.getElementById("rentalMember").value;
+  const member = rentalMembers.find(m => m.id === id);
+  const tenant = document.getElementById("rentalTenant");
+  if (member) {
+    tenant.value = member.name;
+    tenant.readOnly = true;
+  } else {
+    tenant.readOnly = false;
+    tenant.value = "";
+  }
+  updateRentalMemberProgress();
+}
+
+function clearRentalMember() {
+  stopRentalMemberScanner();
+  document.getElementById("rentalMember").value = "";
+  document.getElementById("rentalMemberSearch").value = "";
+  const tenant = document.getElementById("rentalTenant");
+  tenant.readOnly = false;
+  tenant.value = "";
+  const box = document.getElementById("rentalMemberProgress");
+  if (box) { box.style.display = "none"; box.innerHTML = ""; }
+}
+
+function updateRentalMemberProgress() {
+  const memberId = document.getElementById("rentalMember")?.value;
+  const box = document.getElementById("rentalMemberProgress");
+  if (!box) return;
+  if (!memberId) { box.style.display = "none"; box.innerHTML = ""; return; }
+  box.style.display = "block";
+  box.textContent = "Memeriksa jam member...";
+  google.script.run.withSuccessHandler(rows => {
+    const member = (rows || []).find(m => String(m.id).toUpperCase() === String(memberId).toUpperCase());
+    if (!member) {
+      box.textContent = "Data pemakaian member belum ditemukan. Silakan muat ulang data member.";
+      return;
+    }
+    const consoleRow = (member.consoles || []).find(c =>
+      String(c.consoleType).toUpperCase() === String(selectedRentalConsole).toUpperCase()
+    );
+    if (!consoleRow) {
+      box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>Belum ada jam pemakaian tercatat pada konsol ini.`;
+      return;
+    }
+    const total = Number(consoleRow.totalMinutes || 0);
+    const bonus = Number(consoleRow.bonusAvailable || 0);
+    const bonusHours = Math.floor(bonus / 60);
+    const bonusRemainder = bonus % 60;
+    if (bonus >= 60) {
+      box.innerHTML = `<strong style="color:#36f5ad">🎉 BONUS GRATIS TERSEDIA!</strong><br>
+        Member: <strong>${escapeHtml(member.name)}</strong><br>
+        Konsol: <strong>${escapeHtml(selectedRentalConsole)}</strong><br>
+        Jam tercatat: <strong>${(total / 60).toFixed(1)} jam</strong><br>
+        Bonus siap digunakan: <strong style="color:#36f5ad">${bonusHours} jam${bonusRemainder ? " " + bonusRemainder + " menit" : ""}</strong><br>
+        <small>Bonus akan diperhitungkan oleh sistem saat transaksi sewa dimulai.</small>`;
+      if (window._lastBonusNoticeId !== memberId + "|" + selectedRentalConsole + "|" + bonus) {
+        window._lastBonusNoticeId = memberId + "|" + selectedRentalConsole + "|" + bonus;
+        showRentalBonusNotice(member.name, selectedRentalConsole, bonus);
+      }
+    } else {
+      box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>
+        Member: <strong>${escapeHtml(member.name)}</strong><br>
+        Jam tercatat: <strong>${(total / 60).toFixed(1)} jam</strong><br>
+        Bonus gratis belum tersedia pada konsol ini.`;
+    }
+  }).withFailureHandler(err => {
+    box.textContent = "Gagal memeriksa bonus member: " + (err.message || err);
+  }).getMemberProgress();
+}
+
+function showRentalBonusNotice(memberName, consoleType, bonusMinutes) {
+  const hours = Math.floor(Number(bonusMinutes || 0) / 60);
+  const minutes = Number(bonusMinutes || 0) % 60;
+  const text = `Selamat ${memberName}! Kamu memiliki bonus gratis ${hours ? hours + " jam " : ""}${minutes ? minutes + " menit" : ""} untuk ${consoleType}. Bonus akan digunakan otomatis oleh sistem jika transaksi dimulai.`;
+  showRentalSuccess(text);
+}
+
+function stopRentalMemberScanner() {
+  const box = document.getElementById("rentalMemberScanner");
+  const scanner = window.rentalMemberQrScanner;
+  window.rentalMemberQrScanner = null;
+  if (scanner) {
+    try {
+      scanner.stop().then(() => { try { scanner.clear(); } catch (e) {} })
+        .catch(() => { try { scanner.clear(); } catch (e) {} });
+    } catch (e) { try { scanner.clear(); } catch (e2) {} }
+  }
+  if (box) { box.style.display = "none"; box.innerHTML = ""; }
+}
+
+function startRentalMemberScanner() {
+  const box = document.getElementById("rentalMemberScanner");
+  if (!box) return;
+  if (typeof Html5Qrcode === "undefined") {
+    alert("Library QR belum termuat. Periksa koneksi internet.");
+    return;
+  }
+  stopRentalMemberScanner();
+  box.style.display = "block";
+  box.innerHTML = `<div style="padding:10px;border:1px solid #35edff70;border-radius:12px;background:#080d20">
+    <div id="rentalMemberCamera" style="width:100%;max-width:480px;margin:auto;overflow:hidden;border-radius:10px"></div>
+    <p style="font-size:12px;color:#b9c9e8;margin:8px 0">Arahkan kamera ke QR pada kartu member. Jika kamera tidak bisa dibuka, gunakan foto QR.</p>
+    <input id="rentalMemberQrPhoto" type="file" accept="image/*" capture="environment" style="display:none">
+    <button type="button" id="rentalMemberTakePhoto" style="width:100%;margin-bottom:7px">📷 Buka Kamera HP / Pilih Foto QR</button>
+    <button type="button" id="rentalMemberScannerClose" style="width:100%">Tutup Scanner</button>
+  </div>`;
+  const photo = document.getElementById("rentalMemberQrPhoto");
+  document.getElementById("rentalMemberTakePhoto").onclick = () => photo.click();
+  document.getElementById("rentalMemberScannerClose").onclick = stopRentalMemberScanner;
+  photo.onchange = async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new Html5Qrcode("rentalMemberCamera");
+    try {
+      const decoded = await reader.scanFile(file, true);
+      handleRentalMemberQrDecoded(decoded);
+    } catch (err) {
+      alert("QR belum terbaca. Pastikan kode terlihat jelas dan tidak blur.");
+    } finally {
+      try { reader.clear(); } catch (e) {}
+      photo.value = "";
+    }
+  };
+  const scanner = new Html5Qrcode("rentalMemberCamera");
+  window.rentalMemberQrScanner = scanner;
+  const scanConfig = {
+    fps: 15,
+    qrbox: (vw, vh) => {
+      const side = Math.max(180, Math.min(320, Math.floor(Math.min(vw, vh) * 0.82)));
+      return { width: side, height: side };
+    },
+    aspectRatio: 1.333,
+    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+    videoConstraints: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }
+  };
+  scanner.start({ facingMode: { ideal: "environment" } }, scanConfig,
+    decoded => handleRentalMemberQrDecoded(decoded), () => {}
+  ).catch(err => {
+    const detail = String(err?.message || err || "");
+    const note = box.querySelector("p");
+    if (note) note.textContent = "Kamera live gagal: " + detail + ". Pastikan izin Camera aktif dan halaman menggunakan HTTPS. Gunakan tombol foto QR sebagai alternatif.";
+  });
+}
+
+function handleRentalMemberQrDecoded(decodedText) {
+  const id = String(decodedText || "").trim().toUpperCase();
+  if (!id) return;
+  const member = rentalMembers.find(m => String(m.id || "").trim().toUpperCase() === id);
+  if (!member) {
+    alert("ID member " + id + " tidak ditemukan. Pastikan daftar member sudah termuat.");
+    return;
+  }
+  stopRentalMemberScanner();
+  const search = document.getElementById("rentalMemberSearch");
+  if (search) search.value = member.name;
+  renderRentalMemberOptions();
+  document.getElementById("rentalMember").value = member.id;
+  selectRentalMember();
+  updateRentalMemberProgress();
+  const progress = document.getElementById("rentalMemberProgress");
+  if (progress) progress.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  showRentalSuccess("Kartu berhasil dipindai. Member: " + member.name + "\\nID: " + member.id);
+}
+
+function toggleNewMemberForm(forceOpen) {
+  const form = document.getElementById("newMemberForm");
+  const button = document.getElementById("toggleNewMemberForm");
+  if (!form || !button) return;
+  const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : form.style.display === "none";
+  form.style.display = shouldOpen ? "block" : "none";
+  button.textContent = shouldOpen ? "－ TUTUP FORM MEMBER BARU" : "＋ MEMBER BARU";
+  if (shouldOpen) document.getElementById("newMemberName")?.focus();
+}
+
+function saveMember() {
+  const name = document.getElementById("newMemberName").value.trim();
+  const phone = document.getElementById("newMemberPhone").value.trim();
+  const message = document.getElementById("memberMessage");
+  message.className = "";
+  message.textContent = "Menyimpan member...";
+  google.script.run.withSuccessHandler(() => {
+    message.className = "message";
+    message.textContent = "Member berhasil didaftarkan.";
+    toggleNewMemberForm(false);
+    document.getElementById("newMemberName").value = "";
+    document.getElementById("newMemberPhone").value = "";
+    loadMemberList();
+    loadMembersForRental();
+  }).withFailureHandler(err => {
+    message.className = "error";
+    message.textContent = err.message || err;
+  }).addMember({ name, phone });
+}
+
+let cachedMemberRows = [];
+
+function loadMemberList() {
+  const target = document.getElementById("memberList");
+  if (!target) return;
+  target.textContent = "Memuat data member...";
+  google.script.run.withSuccessHandler(rows => {
+    cachedMemberRows = rows || [];
+    filterMemberList();
+  }).withFailureHandler(err => target.textContent = "Gagal memuat member: " + (err.message || err)).getMemberProgress();
+}
+
+function filterMemberList() {
+  const target = document.getElementById("memberList");
+  if (!target) return;
+  const query = (document.getElementById("memberSearch")?.value || "").trim().toLowerCase();
+  const rows = cachedMemberRows.filter(m =>
+    String(m.name || "").toLowerCase().includes(query) ||
+    String(m.phone || "").toLowerCase().includes(query) ||
+    String(m.id || "").toLowerCase().includes(query)
+  );
+  const count = document.getElementById("memberCount");
+  if (count) count.textContent = `Menampilkan ${rows.length} dari ${cachedMemberRows.length} member`;
+  if (!cachedMemberRows.length) {
+    target.textContent = "Belum ada member terdaftar.";
+    return;
+  }
+  if (!rows.length) {
+    target.textContent = "Nama member tidak ditemukan.";
+    return;
+  }
+  target.innerHTML = `<div style="overflow-x:auto"><table><thead><tr>
+    <th>Nama Member / ID</th><th>No. HP</th><th>Total Semua Console</th><th>Rincian Console & Bonus</th><th>Kartu</th>
+  </tr></thead><tbody>${rows.map(m => `<tr>
+    <td><strong>${escapeHtml(m.name)}</strong><br><small style="color:#35edff">${escapeHtml(m.id)}</small></td>
+    <td>${escapeHtml(m.phone || "-")}</td>
+    <td><strong>${(m.totalMinutes / 60).toFixed(1)} jam</strong></td>
+    <td>${m.consoles.length ? m.consoles.map(c =>
+      `<div style="padding:5px 0;border-bottom:1px solid rgba(150,160,190,.18)">
+        <strong>${escapeHtml(c.consoleType)}</strong> · ${(c.totalMinutes / 60).toFixed(1)} jam
+        <span style="color:#9ca9c9">(bonus tersedia: ${Math.floor(c.bonusAvailable / 60)} jam)</span>
+      </div>`
+    ).join("") : "Belum ada transaksi member"}</td>
+    <td><button type="button" onclick="showMemberCard('${escapeHtml(m.id)}')">Lihat Kartu</button></td>
+  </tr>`).join("")}</tbody></table></div>`;
+}
+
+let memberQrScanner = null;
+
+function lookupMemberById() {
+  const value = (document.getElementById("memberSearch")?.value || "").trim().toUpperCase();
+  const message = document.getElementById("memberLookupMessage");
+  const member = cachedMemberRows.find(m => String(m.id || "").toUpperCase() === value);
+  if (!value) {
+    if (message) message.textContent = "Masukkan ID member terlebih dahulu.";
+    return;
+  }
+  if (!member) {
+    if (message) message.textContent = "ID member tidak ditemukan.";
+    filterMemberList();
+    return;
+  }
+  if (message) message.textContent = "Member ditemukan: " + member.name;
+  showMemberCard(member.id);
+}
+
+function showMemberCard(memberId) {
+  const member = cachedMemberRows.find(m => String(m.id) === String(memberId)) ||
+    rentalMembers.find(m => String(m.id) === String(memberId));
+  if (!member) return;
+  let modal = document.getElementById("memberCardModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "memberCardModal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(2,4,18,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px";
+    modal.innerHTML = `<div class="member-card-modal" style="width:min(760px,96vw);max-height:94vh;overflow-y:auto;background:linear-gradient(145deg,#090d24,#100b28);border:1px solid #35edff70;border-radius:22px;padding:20px;text-align:center;box-shadow:0 0 35px #00e5ff20,0 0 55px #b45cff18;color:#eef5ff">
+      <div style="font:700 11px Orbitron,sans-serif;letter-spacing:2px;color:#aab8da;margin-bottom:14px">PRATINJAU KARTU · UKURAN KTP</div>
+      <div id="memberCardSurface" style="width:100%;aspect-ratio:1.586/1;max-width:700px;width:100%;margin:0 auto 18px;border-radius:15px;overflow:hidden;position:relative;text-align:left;background:linear-gradient(125deg,#070b20 0%,#101b42 46%,#180b31 100%);border:1px solid #35edff;box-shadow:0 0 12px #35edff66,inset 0 0 25px #7c3aed35;display:flex;color:#fff">
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 0% 100%,#00eaff55,transparent 45%),radial-gradient(ellipse at 100% 0%,#ff00d455,transparent 45%),linear-gradient(135deg,transparent 35%,#8b5cf633 100%);pointer-events:none"></div>
+        <div style="position:absolute;inset:0;opacity:.22;background:repeating-linear-gradient(0deg,transparent 0 5px,#35edff18 5px 6px);pointer-events:none"></div>
+        <div style="position:relative;z-index:1;flex:1;min-width:0;padding:5.2% 3.5%;display:flex;flex-direction:column;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:clamp(28px,8vw,38px);height:clamp(28px,8vw,38px);display:grid;place-items:center;border-radius:9px;background:linear-gradient(135deg,#00eaff30,#ff00d430);border:1px solid #35edff80;box-shadow:0 0 12px #35edff35;overflow:hidden">
+              <img id="memberCardLogo" src="" alt="Logo NGEGAME AZA" style="width:100%;height:100%;object-fit:contain;padding:2px;display:none;background:transparent;mix-blend-mode:screen;filter:drop-shadow(0 0 4px #35edff)">
+            </div>
+            <div><div style="font:900 clamp(10px,2.5vw,14px) Orbitron,sans-serif;letter-spacing:1.2px;color:#46eaff;text-shadow:0 0 10px #00eaff80">NGEGAME AZA</div><div style="font:700 clamp(6px,1.5vw,8px) Rajdhani,sans-serif;letter-spacing:2px;color:#d0d9ff">MEMBER CARD · LEVEL UP</div></div>
+          </div>
+          <div><div style="font:700 clamp(6px,1.5vw,8px) Rajdhani,sans-serif;letter-spacing:1.5px;color:#9eb4d1">MEMBER NAME</div><div id="memberCardName" style="font:900 clamp(12px,3.2vw,18px) Rajdhani,sans-serif;line-height:1.15;margin-top:3px;overflow-wrap:anywhere;text-shadow:0 0 8px #b45cff40"></div><div id="memberCardPhone" style="font:600 clamp(7px,1.7vw,9px) Rajdhani,sans-serif;color:#c1d2e7;margin-top:4px"></div></div>
+          <div><div style="font:700 clamp(6px,1.5vw,8px) Rajdhani,sans-serif;color:#9eb4d1;letter-spacing:1.3px">MEMBER ID</div><div id="memberCardId" style="font:800 clamp(9px,2.2vw,12px) monospace;letter-spacing:1px;color:#53edff;margin-top:2px;text-shadow:0 0 8px #35edff70"></div></div>
+        </div>
+        <div style="position:relative;z-index:1;width:35%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3%;box-sizing:border-box;background:linear-gradient(180deg,#00eaff12,#ff00d412);border-left:1px solid #35edff45">
+          <div id="memberCardQr" aria-label="QR Code Member" style="width:min(100%,220px);max-width:220px;aspect-ratio:1;height:auto;flex:0 0 auto;background:#fff;padding:10px;box-sizing:border-box;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:visible;box-shadow:0 0 14px #35edff45"></div>
+          <div style="font:900 clamp(6px,1.4vw,8px) Rajdhani,sans-serif;color:#bdefff;letter-spacing:1px;margin-top:5px;text-shadow:0 0 7px #35edff">SCAN MEMBER</div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:#9ca9c9;margin:0 0 16px">Kartu dicetak dengan ukuran standar KTP: 85,6 × 54 mm.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button type="button" onclick="downloadMemberCard('png')" style="background:linear-gradient(100deg,#087f9b,#2587ff);border-color:#35edff">⬇ Download PNG</button>
+        <button type="button" onclick="downloadMemberCard('jpg')" style="background:linear-gradient(100deg,#6b28c8,#a02dff);border-color:#b45cff">⬇ Download JPG</button>
+        <button type="button" onclick="printMemberCard()">Cetak Kartu</button>
+        <button type="button" onclick="document.getElementById('memberCardModal').remove()">Tutup</button>
+      </div>
+    </div>`;
+    modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
+    document.body.appendChild(modal);
+  }
+  document.getElementById("memberCardName").textContent = member.name || "-";
+  document.getElementById("memberCardPhone").textContent = member.phone || "";
+  document.getElementById("memberCardId").textContent = member.id;
+  const cardLogo = document.getElementById("memberCardLogo");
+  const appLogo = document.getElementById("sidebarLogo");
+  if (cardLogo && appLogo && appLogo.src && !appLogo.classList.contains("hidden")) {
+    cardLogo.src = appLogo.src;
+    cardLogo.style.display = "block";
+  }
+  const qrBox = document.getElementById("memberCardQr");
+  qrBox.innerHTML = "";
+  if (typeof QRCode !== "undefined") {
+    new QRCode(qrBox, { text: member.id, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.H });
+    // Explicitly constrain the generated bitmap; QRCode.js sets intrinsic inline dimensions.
+    qrBox.style.width = "176px";
+    qrBox.style.height = "176px";
+    qrBox.style.maxWidth = "100%";
+    qrBox.style.boxSizing = "border-box";
+    const qrNodes = qrBox.querySelectorAll("img, canvas");
+    qrNodes.forEach(node => {
+      node.style.setProperty("width", "100%", "important");
+      node.style.setProperty("height", "100%", "important");
+      node.style.setProperty("max-width", "100%", "important");
+      node.style.setProperty("max-height", "100%", "important");
+      node.style.setProperty("object-fit", "contain", "important");
+    });
+  } else {
+    qrBox.textContent = "QR belum termuat. Periksa koneksi internet.";
+    qrBox.style.color = "#111827";
+  }
+}
+
+// Membuat kartu member sebagai gambar agar mudah dibuka/dikirim lewat Android.
+async function downloadMemberCard(format) {
+  const name = document.getElementById("memberCardName")?.textContent || "";
+  const phone = document.getElementById("memberCardPhone")?.textContent || "";
+  const id = document.getElementById("memberCardId")?.textContent || "";
+  const qrBox = document.getElementById("memberCardQr");
+  const qrImage = qrBox?.querySelector("img");
+  const qrCanvas = qrBox?.querySelector("canvas");
+
+  if (!qrImage && !qrCanvas) {
+    alert("QR belum berhasil dibuat. Coba buka kembali kartu member.");
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  // Resolusi tinggi, rasio kartu KTP 85,6 x 54 mm.
+  canvas.width = 1011;
+  canvas.height = 638;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+
+  // Latar belakang cyber neon.
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#070b20");
+  bg.addColorStop(0.46, "#101b42");
+  bg.addColorStop(1, "#180b31");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Cahaya dekoratif.
+  const glowA = ctx.createRadialGradient(0, H, 0, 0, H, W * 0.65);
+  glowA.addColorStop(0, "rgba(0,234,255,0.30)");
+  glowA.addColorStop(1, "rgba(0,234,255,0)");
+  ctx.fillStyle = glowA;
+  ctx.fillRect(0, 0, W, H);
+  const glowB = ctx.createRadialGradient(W, 0, 0, W, 0, W * 0.55);
+  glowB.addColorStop(0, "rgba(255,0,212,0.25)");
+  glowB.addColorStop(1, "rgba(255,0,212,0)");
+  ctx.fillStyle = glowB;
+  ctx.fillRect(0, 0, W, H);
+
+  // Garis bingkai neon.
+  ctx.strokeStyle = "#35edff";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(3, 3, W - 6, H - 6);
+
+  // Garis scan tipis seperti kartu pratinjau.
+  ctx.save();
+  ctx.globalAlpha = 0.13;
+  ctx.fillStyle = "#35edff";
+  for (let y = 8; y < H; y += 12) ctx.fillRect(0, y, W, 2);
+  ctx.restore();
+
+  // Panel informasi dan panel QR.
+  const leftPad = 52;
+  const qrPanelW = 310;
+  const qrPanelX = W - qrPanelW;
+  ctx.fillStyle = "rgba(0,234,255,0.035)";
+  ctx.fillRect(qrPanelX, 0, qrPanelW, H);
+  ctx.strokeStyle = "rgba(53,237,255,0.28)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(qrPanelX, 0);
+  ctx.lineTo(qrPanelX, H);
+  ctx.stroke();
+
+  // Logo: dicoba dengan CORS. Jika sumber logo tidak mengizinkan ekspor,
+  // kartu tetap dapat diunduh dengan teks brand.
+  const appLogo = document.getElementById("sidebarLogo");
+  if (appLogo?.src && !appLogo.classList.contains("hidden")) {
+    try {
+      const logoImg = new Image();
+      logoImg.crossOrigin = "anonymous";
+      await new Promise((resolve, reject) => {
+        logoImg.onload = resolve;
+        logoImg.onerror = reject;
+        logoImg.src = appLogo.src;
+      });
+      ctx.save();
+      ctx.shadowColor = "#35edff";
+      ctx.shadowBlur = 18;
+      ctx.strokeStyle = "rgba(53,237,255,0.5)";
+      ctx.lineWidth = 2;
+      ctx.fillStyle = "rgba(0,234,255,0.10)";
+      ctx.fillRect(leftPad, 44, 90, 90);
+      ctx.strokeRect(leftPad, 44, 90, 90);
+      ctx.drawImage(logoImg, leftPad + 8, 52, 74, 74);
+      ctx.restore();
+    } catch (e) {
+      // Abaikan logo lintas-domain yang tidak dapat dimuat sebagai gambar canvas.
+    }
+  }
+
+  // Brand title.
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#46eaff";
+  ctx.shadowColor = "rgba(0,234,255,0.5)";
+  ctx.shadowBlur = 12;
+  ctx.font = "900 42px Arial, Helvetica, sans-serif";
+  ctx.fillText("NGEGAME AZA", leftPad + 112, 83);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#d0d9ff";
+  ctx.font = "bold 20px Arial, Helvetica, sans-serif";
+  ctx.fillText("MEMBER CARD · LEVEL UP", leftPad + 112, 117);
+
+  // Member identity.
+  ctx.fillStyle = "#9eb4d1";
+  ctx.font = "bold 20px Arial, Helvetica, sans-serif";
+  ctx.fillText("MEMBER NAME", leftPad, 270);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 43px Arial, Helvetica, sans-serif";
+  let safeName = name;
+  while (ctx.measureText(safeName).width > qrPanelX - leftPad * 2 && safeName.length > 3) {
+    safeName = safeName.slice(0, -1);
+  }
+  if (safeName !== name) safeName = safeName.slice(0, -1) + "…";
+  ctx.fillText(safeName || "-", leftPad, 325);
+
+  ctx.fillStyle = "#c1d2e7";
+  ctx.font = "24px Arial, Helvetica, sans-serif";
+  ctx.fillText(phone, leftPad, 365);
+
+  ctx.fillStyle = "#9eb4d1";
+  ctx.font = "bold 20px Arial, Helvetica, sans-serif";
+  ctx.fillText("MEMBER ID", leftPad, 470);
+  ctx.fillStyle = "#53edff";
+  ctx.shadowColor = "rgba(53,237,255,0.4)";
+  ctx.shadowBlur = 10;
+  ctx.font = "bold 32px monospace";
+  ctx.fillText(id, leftPad, 515);
+  ctx.shadowBlur = 0;
+
+  // QR code di panel putih.
+  const qrSize = 238;
+  const qrX = qrPanelX + (qrPanelW - qrSize) / 2;
+  const qrY = 155;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24);
+  if (qrCanvas) {
+    ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+  } else {
+    ctx.drawImage(qrImage, qrX, qrY, qrSize, qrSize);
+  }
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#bdefff";
+  ctx.font = "900 22px Arial, Helvetica, sans-serif";
+  ctx.fillText("SCAN MEMBER", qrPanelX + qrPanelW / 2, qrY + qrSize + 55);
+
+  const type = String(format || "png").toLowerCase() === "jpg" ? "jpeg" : "png";
+  const mime = type === "jpeg" ? "image/jpeg" : "image/png";
+  const dataUrl = canvas.toDataURL(mime, type === "jpeg" ? 0.95 : undefined);
+  const link = document.createElement("a");
+  const safeId = (id || "member").replace(/[^a-z0-9_-]/gi, "_");
+  link.href = dataUrl;
+  link.download = "Kartu-Member-" + safeId + "." + (type === "jpeg" ? "jpg" : "png");
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function printMemberCard() {
+  const name = document.getElementById("memberCardName")?.textContent || "";
+  const phone = document.getElementById("memberCardPhone")?.textContent || "";
+  const id = document.getElementById("memberCardId")?.textContent || "";
+  const qrBox = document.getElementById("memberCardQr");
+  const qrImage = qrBox?.querySelector("img");
+  const qrCanvas = qrBox?.querySelector("canvas");
+  const qr = qrImage ? qrImage.src : (qrCanvas ? qrCanvas.toDataURL("image/png") : "");
+  if (!qr) { alert("QR belum berhasil dibuat."); return; }
+  const appLogo = document.getElementById("sidebarLogo");
+  const logo = appLogo && appLogo.src && !appLogo.classList.contains("hidden") ? appLogo.src : "";
+  const w = window.open("", "_blank", "width=620,height=480");
+  if (!w) { alert("Izinkan pop-up untuk mencetak kartu member."); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Kartu Member ${escapeHtml(id)}</title><style>
+    @page{size:85.6mm 54mm;margin:0}
+    *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    html,body{margin:0;padding:0;width:85.6mm;height:54mm;font-family:Arial,Helvetica,sans-serif;background:#fff}
+    body{display:flex;align-items:center;justify-content:center}
+    .card{width:85.6mm;height:54mm;position:relative;overflow:hidden;border-radius:3mm;background:linear-gradient(125deg,#070b20 0%,#101b42 46%,#180b31 100%);color:#fff;display:flex;border:.3mm solid #35edff;box-shadow:0 0 4mm #00eaff55}
+    .glow{position:absolute;inset:0;background:radial-gradient(ellipse at 0% 100%,#00eaff55,transparent 45%),radial-gradient(ellipse at 100% 0%,#ff00d455,transparent 45%),linear-gradient(135deg,transparent 35%,#8b5cf633 100%)}
+    .scanlines{position:absolute;inset:0;opacity:.2;background:repeating-linear-gradient(0deg,transparent 0 1mm,#35edff18 1mm 1.2mm)}
+    .info{position:relative;z-index:1;flex:1;min-width:0;padding:4mm 3mm;display:flex;flex-direction:column;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:2mm}.logo-wrap{width:9mm;height:9mm;display:grid;place-items:center;border:.25mm solid #35edff80;border-radius:1.5mm;background:linear-gradient(135deg,#00eaff30,#ff00d430);overflow:hidden}.logo{width:100%;height:100%;object-fit:contain;padding:.5mm;background:transparent;mix-blend-mode:screen;filter:drop-shadow(0 0 1mm #35edff)}.brandname{font-size:3.2mm;letter-spacing:.45mm;font-weight:900;color:#46eaff;text-shadow:0 0 2mm #00eaff80}.sub{font-size:1.65mm;letter-spacing:.5mm;color:#d0d9ff;margin-top:.6mm}
+    .label{font-size:1.8mm;letter-spacing:.35mm;color:#9eb4d1}.name{font-size:4.2mm;font-weight:900;line-height:1.1;margin-top:1mm;overflow-wrap:anywhere;max-width:55mm}.phone{font-size:2.1mm;color:#c1d2e7;margin-top:1mm}.id{font-family:monospace;font-size:2.7mm;letter-spacing:.25mm;color:#53edff;font-weight:800;margin-top:.7mm;text-shadow:0 0 1.5mm #35edff70}
+    .scan{position:relative;z-index:1;width:27mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3mm;background:linear-gradient(180deg,#00eaff12,#ff00d412);border-left:.25mm solid #35edff45}.qr{width:21mm;height:21mm;background:#fff;padding:1mm;border-radius:1.5mm;box-shadow:0 0 2mm #35edff55}.scantext{font-size:1.8mm;font-weight:800;color:#bdefff;letter-spacing:.4mm;margin-top:1mm}
+    @media screen{body{width:100vw;height:100vh;background:#080b1c}.card{box-shadow:0 0 8mm #00eaff40,0 0 12mm #b45cff30}}
+  
+/* Catatan operasional: kategori dapat dibuka/tutup dengan remote */
+.note-collapse-panel { padding:14px 16px; }
+.note-filter-bar { display:grid; grid-template-columns:minmax(170px, .7fr) minmax(220px, 1.3fr); gap:12px; margin-bottom:14px; }
+.note-filter-bar label { display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:12px; font-weight:700; }
+.note-filter-bar select, .note-filter-bar input { width:100%; min-width:0; padding:10px 12px; border-radius:9px; border:1px solid var(--line); background:#0b1530; color:#eef5ff; outline:none; }
+.note-filter-bar select:focus, .note-filter-bar input:focus { border-color:var(--cyan); box-shadow:0 0 0 2px #35edff20; }
+@media(max-width:600px) { .note-filter-bar { grid-template-columns:1fr; } }
+.note-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.note-toggle { display:flex; align-items:center; gap:13px; flex:1 1 260px; min-width:0; text-align:left; border:1px solid transparent; background:transparent; padding:8px 10px; border-radius:10px; }
+.note-toggle:hover { background:#132747; }
+.note-toggle-arrow { color:var(--cyan); font-size:16px; transition:transform .18s ease; }
+.note-toggle[aria-expanded="true"] .note-toggle-arrow { transform:rotate(90deg); }
+.note-toggle-copy { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.note-toggle-copy strong { color:#eef5ff; font-family:"Orbitron",sans-serif; font-size:14px; letter-spacing:.4px; }
+.note-toggle-copy small { color:var(--muted); font-size:12px; font-weight:500; }
+.note-add-button { width:auto; flex:0 0 auto; }
+.note-collapsible-content { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.note-collapsible-content[hidden] { display:none !important; }
+@media(max-width:600px) { .note-section-heading { align-items:stretch; } .note-toggle { flex-basis:100%; } .note-add-button { width:100% !important; } }
+</style>
+
+</head><body><div class="card"><div class="glow"></div><div class="scanlines"></div><div class="info"><div class="brand">${logo ? `<div class="logo-wrap"><img class="logo" src="${logo}" alt="Logo"></div>` : `<div class="logo-wrap" style="display:grid;place-items:center;color:#35edff;font-size:2.4mm;font-weight:900">NA</div>`}<div><div class="brandname">NGEGAME AZA</div><div class="sub">MEMBER · LEVEL UP</div></div></div><div><div class="label">MEMBER NAME</div><div class="name">${escapeHtml(name)}</div><div class="phone">${escapeHtml(phone)}</div></div><div><div class="label">MEMBER ID</div><div class="id">${escapeHtml(id)}</div></div></div><div class="scan"><img class="qr" src="${qr}" alt="QR Member"><div class="scantext">SCAN MEMBER</div></div></div><script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>`);
+  w.document.close();
+}
+
+function startMemberScanner() {
+  const box = document.getElementById("memberScanner");
+  const message = document.getElementById("memberLookupMessage");
+  if (!box) return;
+
+  if (typeof Html5Qrcode === "undefined") {
+    if (message) message.textContent = "Library scan QR belum termuat. Periksa koneksi internet lalu refresh halaman.";
+    return;
+  }
+
+  box.style.display = "block";
+  box.innerHTML = `
+    <div style="border:1px solid #35edff70;border-radius:12px;padding:10px;background:#080d20;color:#eafaff">
+      <div id="memberScannerCamera" style="width:100%;max-width:480px;margin:auto;overflow:hidden;border-radius:10px"></div>
+      <div id="memberCameraFallback" style="margin-top:10px">
+        <div style="font-size:13px;line-height:1.5;color:#b9c9e8;margin-bottom:9px">
+          Jika kamera langsung tidak didukung oleh Google Apps Script di HP, gunakan tombol kamera HP di bawah. Foto QR akan dibaca otomatis.
+        </div>
+        <button type="button" id="memberTakeQrPhoto" style="width:100%;margin-bottom:7px;background:linear-gradient(90deg,#087f9b,#4c35a5);border-color:#35edff">
+          📷 Buka Kamera HP untuk Foto QR
+        </button>
+        <button type="button" id="memberChooseQrPhoto" style="width:100%;margin-bottom:7px">
+          Pilih Foto QR dari Galeri
+        </button>
+        <input id="memberQrPhotoInput" type="file" accept="image/*" capture="environment" style="display:none">
+      </div>
+      <button type="button" id="memberCloseScanner" style="margin-top:8px;width:100%">Tutup Scanner</button>
+    </div>`;
+
+  const photoInput = document.getElementById("memberQrPhotoInput");
+  document.getElementById("memberTakeQrPhoto").addEventListener("click", () => {
+    // capture=environment meminta browser HP membuka kamera belakang.
+    photoInput.setAttribute("capture", "environment");
+    photoInput.click();
+  });
+  document.getElementById("memberChooseQrPhoto").addEventListener("click", () => {
+    photoInput.removeAttribute("capture");
+    photoInput.click();
+  });
+  document.getElementById("memberCloseScanner").addEventListener("click", stopMemberScanner);
+  photoInput.addEventListener("change", scanMemberQrPhoto);
+
+  const config = {
+    fps: 15,
+    qrbox: (vw, vh) => {
+      const side = Math.max(180, Math.min(320, Math.floor(Math.min(vw, vh) * 0.82)));
+      return { width: side, height: side };
+    },
+    aspectRatio: 1.333,
+    disableFlip: false,
+    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+    videoConstraints: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }
+  };
+
+  // Tangani hasil QR baik dari kamera langsung maupun foto kamera HP.
+  window.handleMemberQrDecoded = function(decodedText) {
+    const id = String(decodedText || "").trim().toUpperCase();
+    if (!id) return;
+    const input = document.getElementById("memberSearch");
+    if (input) input.value = id;
+    if (typeof filterMemberList === "function") filterMemberList();
+
+    const found = cachedMemberRows.find(m => String(m.id || "").trim().toUpperCase() === id);
+    if (message) {
+      message.textContent = found
+        ? "QR berhasil dibaca: " + found.name
+        : "QR terbaca, tetapi ID member tidak ditemukan: " + id;
+    }
+    stopMemberScanner();
+    if (found && typeof showMemberCard === "function") showMemberCard(found.id);
+  };
+
+  // Coba kamera live terlebih dahulu. Pada HtmlService, Google dapat memblokir
+  // getUserMedia dari iframe; jika itu terjadi, tombol kamera foto tetap tersedia.
+  if (!window.isSecureContext && location.hostname !== "localhost") {
+    if (message) message.textContent = "Halaman tidak terdeteksi sebagai HTTPS. Anda tetap dapat mencoba tombol Buka Kamera HP untuk memotret QR.";
+    return;
+  }
+
+  memberQrScanner = new Html5Qrcode("memberScannerCamera");
+  const startWithCamera = cameraId => memberQrScanner.start(
+    cameraId || { facingMode: { ideal: "environment" } },
+    config,
+    decodedText => window.handleMemberQrDecoded(decodedText),
+    () => {}
+  );
+
+  Html5Qrcode.getCameras().then(async cameras => {
+    const backCamera = cameras?.find(c => /back|rear|environment|belakang/i.test(c.label || "")) || cameras?.[cameras.length - 1];
+    try {
+      await startWithCamera(backCamera?.id);
+    } catch (firstError) {
+      // Retry the browser's rear-camera selector if camera enumeration returned a stale/unusable ID.
+      await startWithCamera({ facingMode: "environment" });
+    }
+  }).catch(err => {
+    const detail = String(err?.message || err || "");
+    if (message) {
+      message.textContent = /permission|denied|notallowed|policy|iframe|secure/i.test(detail)
+        ? "Browser/Google Apps Script menolak akses kamera live. Pastikan situs dibuka melalui HTTPS dan izinkan Camera pada pengaturan browser. Bila masih ditolak, gunakan tombol kamera HP untuk foto QR."
+        : "Kamera live gagal dibuka: " + detail + ". Coba izinkan akses kamera atau gunakan tombol foto QR.";
+    }
+    const fallback = document.getElementById("memberCameraFallback");
+    if (fallback) fallback.style.display = "block";
+    try {
+      const scanner = memberQrScanner;
+      if (scanner) scanner.stop().catch(() => {});
+    } catch (e) {}
+  });
+}
+
+function scanMemberQrPhoto(event) {
+  const file = event?.target?.files?.[0];
+  const message = document.getElementById("memberLookupMessage");
+  if (!file) return;
+  if (typeof Html5Qrcode === "undefined") {
+    if (message) message.textContent = "Library pembaca QR belum termuat. Periksa koneksi internet.";
+    return;
+  }
+
+  if (message) message.textContent = "Membaca QR dari foto kamera...";
+  // Gunakan instance yang sudah ada bila percobaan kamera live tadi gagal,
+  // agar tidak membuat dua scanner pada elemen kamera yang sama.
+  const reader = memberQrScanner || new Html5Qrcode("memberScannerCamera");
+  memberQrScanner = null;
+  reader.scanFile(file, true).then(decodedText => {
+    if (typeof window.handleMemberQrDecoded === "function") {
+      window.handleMemberQrDecoded(decodedText);
+    }
+  }).catch(err => {
+    const detail = String(err?.message || err || "");
+    if (message) {
+      message.textContent = "QR belum terbaca. Pastikan seluruh kode QR terlihat jelas, tidak blur, dan cukup terang. Coba foto lagi. " + detail;
+    }
+  }).finally(() => {
+    try { reader.clear(); } catch (e) {}
+    // Reset agar foto yang sama dapat dipilih ulang setelah percobaan gagal.
+    const input = document.getElementById("memberQrPhotoInput");
+    if (input) input.value = "";
+  });
+}
+
+function stopMemberScanner() {
+  const box = document.getElementById("memberScanner");
+  const scanner = memberQrScanner;
+  memberQrScanner = null;
+
+  if (scanner) {
+    try {
+      scanner.stop().then(() => {
+        try { scanner.clear(); } catch (e) {}
+      }).catch(() => {
+        try { scanner.clear(); } catch (e) {}
+      });
+    } catch (e) {
+      try { scanner.clear(); } catch (e2) {}
+    }
+  }
+  if (box) box.style.display = "none";
+}
+
+function finishSession(tvId) {
+  // Konfirmasi terlebih dahulu agar sewa tidak berakhir karena salah tekan.
+  const confirmed = window.confirm(
+    "Apakah Anda yakin ingin mengakhiri sewa ini?\n\n" +
+    "Pilih OK untuk mengakhiri sewa atau Batal untuk melanjutkan sewa."
+  );
+  if (!confirmed) return;
+
+  google.script.run
+    .withSuccessHandler(() => {
+      showRentalSuccess(
+        "Sesi sewa telah berhasil diakhiri."
+      );
+      refreshDashboardData();
+    })
+    .withFailureHandler(err => {
+      showRentalSuccess(
+        "Gagal mengakhiri sewa: " +
+        (err && err.message ? err.message : err)
+      );
+    })
+    .stopRental(tvId);
+}
+
+    function renderGame() {
+      const image = document.getElementById("gameImage");
+      const caption = document.getElementById("gameCaption");
+      const empty = document.getElementById("noGame");
+
+      if (!games.length) {
+        image.classList.add("hidden");
+        caption.textContent = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      const game = games[currentGame];
+      image.onerror = () => {
+        empty.textContent = "Gambar tidak dapat dimuat. Periksa URL gambar.";
+        empty.classList.remove("hidden");
+        image.classList.add("hidden");
+      };
+      image.onload = () => empty.classList.add("hidden");
+      image.src = game.image;
+      image.classList.remove("hidden");
+      caption.textContent = game.title;
+    }
+
+    function nextGame() {
+      if (!games.length) return;
+      currentGame = (currentGame + 1) % games.length;
+      renderGame();
+    }
+
+    function previousGame() {
+      if (!games.length) return;
+      currentGame = (currentGame - 1 + games.length) % games.length;
+      renderGame();
+    }
+
+    
+
+// Notifikasi suara waktu habis: otomatis 3 kali, dan bisa diputar ulang manual.
+let activeTimeupTV = null;
+let timeupSpeechRunId = 0;
+let timeupSpeechTimer = null;
+let timeupAutoCloseTimer = null;
+
+function speakTimeupThreeTimes(tv) {
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    console.warn('Browser ini tidak mendukung suara ucapan.');
+    return;
+  }
+
+  const runId = ++timeupSpeechRunId;
+  if (timeupSpeechTimer) {
+    clearTimeout(timeupSpeechTimer);
+    timeupSpeechTimer = null;
+  }
+  window.speechSynthesis.cancel();
+
+  let count = 0;
+  const speakNext = () => {
+    if (runId !== timeupSpeechRunId || count >= 3) return;
+    count++;
+    const tvName = (typeof tv === "string" ? tv : tv?.name) || "TV";
+    const tenantName = (typeof tv === "object" && tv)
+      ? (tv.tenant || "penyewa")
+      : "penyewa";
+    const utterance = new SpeechSynthesisUtterance(
+      `Halo bro ${tenantName}!Sory ye,Waktu Sewa ${tvName} udah abis nih,Makasih bro ${tenantName}, udah maen di Nge Game Aza.`
+    );
+    utterance.lang = 'id-ID';
+    utterance.rate = 1.08;
+    utterance.pitch = 1.20;
+    utterance.volume = 2;
+
+    const voices = window.speechSynthesis.getVoices() || [];
+    const indonesianVoice = voices.find(v => /^id(-|_)?ID$/i.test(v.lang))
+      || voices.find(v => /^id\b/i.test(v.lang))
+      || voices.find(v => /indonesia|bahasa/i.test(v.name));
+    if (indonesianVoice) utterance.voice = indonesianVoice;
+
+    utterance.onend = () => {
+      if (runId !== timeupSpeechRunId || count >= 3) return;
+      timeupSpeechTimer = setTimeout(speakNext, 900);
+    };
+    utterance.onerror = (event) => {
+      console.warn('Suara notifikasi gagal diputar:', event.error || 'tidak diketahui');
+    };
+    window.speechSynthesis.speak(utterance);
+  };
+
+  // Beri browser kesempatan memuat daftar suara sebelum mulai bicara.
+  const voices = window.speechSynthesis.getVoices();
+  if (voices && voices.length) {
+    speakNext();
+  } else {
+    let started = false;
+    const startOnce = () => {
+      if (started || runId !== timeupSpeechRunId) return;
+      started = true;
+      window.speechSynthesis.removeEventListener('voiceschanged', startOnce);
+      if (timeupSpeechTimer) clearTimeout(timeupSpeechTimer);
+      timeupSpeechTimer = null;
+      speakNext();
+    };
+    window.speechSynthesis.addEventListener('voiceschanged', startOnce, { once: true });
+    timeupSpeechTimer = setTimeout(startOnce, 800);
+  }
+}
+
+function announceTimeup(tv, manual = false) {
+  if (!tv) return;
+  activeTimeupTV = tv;
+  const tvText = document.getElementById("timeupTV");
+  const tenantText = document.getElementById("timeupTenant");
+  const overlay = document.getElementById("timeupOverlay");
+  if (tvText) tvText.textContent = tv.name || "-";
+  if (tenantText) tenantText.textContent = tv.tenant || "-";
+  if (overlay) overlay.classList.add("show");
+  scheduleTimeupAutoClose();
+  speakTimeupThreeTimes(tv);
+}
+
+function repeatTimeupNotification() {
+  if (!activeTimeupTV) {
+    const tvName = document.getElementById("timeupTV")?.textContent || "PlayStation";
+    activeTimeupTV = tvs.find(tv => tv.name === tvName) || { name: tvName, tenant: "-" };
+  }
+  speakTimeupThreeTimes(activeTimeupTV);
+}
+
+function updateTimers() {
+  const now = Date.now();
+
+  tvs.forEach(tv => {
+    if (!tv.endTime || tv.status === "TERSEDIA") return;
+
+    const remaining = Math.max(0, Math.floor((tv.endTime - now) / 1000));
+    const timer = document.getElementById("timer-" + tv.id);
+    if (timer) timer.textContent = formatTime(remaining);
+
+    if (remaining === 0 && !lastAlerted[tv.id]) {
+      lastAlerted[tv.id] = true;
+      announceTimeup(tv);
+      refreshDashboardData();
+    }
+  });
+}
+
+
+
+    
+function updateLiveClock() {
+  const now = new Date();
+
+  const clock = document.getElementById("liveClock");
+  const date = document.getElementById("liveDate");
+
+  if (clock) {
+    clock.textContent = now.toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+      timeZone: "Asia/Jakarta"
+    });
+  }
+
+  if (date) {
+    date.textContent = now.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Jakarta"
+    });
+  }
+}
+
+
+function showRentalSuccess(message) {
+  document.getElementById("rentalSuccessMessage").textContent = message;
+  document.getElementById("rentalSuccessOverlay").classList.add("show");
+}
+
+function closeRentalSuccess() {
+  document.getElementById("rentalSuccessOverlay").classList.remove("show");
+}
+
+
+function updateTVSummary() {
+  const target = document.getElementById("tvSummary");
+  if (!target) return;
+
+  const available = tvs.filter(tv => tv.status === "TERSEDIA").length;
+  const occupied = tvs.filter(tv => tv.status === "DIGUNAKAN").length;
+
+  target.textContent =
+    `${available} tersedia · ${occupied} digunakan · ${tvs.length} total`;
+}
+
+
+    loadData();
+    setInterval(updateTimers, 1000);
+    setInterval(refreshDashboardData, 10000);
+    setInterval(nextGame, 10000);
+    updateLiveClock();
+setInterval(updateLiveClock, 1000);
+
+
+const tvSudahDiberiNotif = new Set();
+let alarmTVAktif = false;
+let alarmInterval = null;
+
+function bunyikanNotifWaktuHabis(namaTV) {
+  if (tvSudahDiberiNotif.has(namaTV)) return;
+
+  tvSudahDiberiNotif.add(namaTV);
+  alarmTVAktif = true;
+
+  // Voice-over
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+
+    const suara = new SpeechSynthesisUtterance(
+      `Perhatian. Waktu ${namaTV} sudah habis.`
+    );
+
+    suara.lang = "id-ID";
+    suara.rate = 1.08;
+    suara.pitch = 1.08;
+    suara.volume = 1;
+
+    speechSynthesis.speak(suara);
+  }
+
+  // Alarm berulang
+  if (alarmInterval) clearInterval(alarmInterval);
+
+  alarmInterval = setInterval(() => {
+    if (!alarmTVAktif) {
+      clearInterval(alarmInterval);
+      alarmInterval = null;
+      return;
+    }
+
+    if ("speechSynthesis" in window &&
+        speechSynthesis.speaking) {
+      return;
+    }
+
+    if ("speechSynthesis" in window) {
+      const ulang = new SpeechSynthesisUtterance(
+        `Waktu ${namaTV} sudah habis.`
+      );
+      ulang.lang = "id-ID";
+      ulang.rate = 1.08;
+      ulang.pitch = 1.08;
+      ulang.volume = 1;
+      speechSynthesis.speak(ulang);
+    }
+  }, 5000);
+}
+
+function hentikanNotifWaktuHabis(namaTV) {
+  alarmTVAktif = false;
+
+  if (alarmInterval) {
+    clearInterval(alarmInterval);
+    alarmInterval = null;
+  }
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  // Izinkan notifikasi TV tersebut muncul lagi
+  // jika diperlukan pada transaksi berikutnya.
+  if (namaTV) tvSudahDiberiNotif.delete(namaTV);
+}
+
+
+  </script>
+
+
+<div id="rentalModalOverlay" class="rental-modal-overlay"
+     onclick="if(event.target === this) closeRentalModal()">
+  <div class="rental-modal">
+    <div class="rental-modal-header">
+      <div>
+        <h2 class="rental-modal-title">🎮 Mulai Sewa</h2>
+        <p class="rental-modal-subtitle">
+          Lengkapi data penyewa untuk memulai sesi.
+        </p>
+      </div>
+      <button type="button" class="rental-modal-close"
+              onclick="closeRentalModal()">×</button>
+    </div>
+
+    <form id="rentalForm" onsubmit="submitRental(event)">
+      <div class="rental-field">
+        <label for="rentalMemberSearch">Cari Nama Member (opsional)</label>
+        <input id="rentalMemberSearch" class="rental-input" type="search" placeholder="Ketik nama member..." oninput="renderRentalMemberOptions()" autocomplete="off">
+        <label for="rentalMember" style="display:block;margin-top:8px">Pilih Member</label>
+        <select id="rentalMember" class="rental-input" onchange="selectRentalMember()">
+          <option value="">Penyewa biasa / bukan member</option>
+        </select>
+        <small style="display:block;color:#9ca9c9;margin-top:6px">Pilih member, ketik ID, atau scan QR pada kartu member.</small>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button type="button" class="rental-btn" style="background:#123b55;color:#eafaff;border:1px solid #35edff70;flex:1" onclick="startRentalMemberScanner()">▦ Scan Kartu Member</button>
+          <button type="button" class="rental-btn rental-btn-cancel" style="flex:1" onclick="clearRentalMember()">Bukan Member</button>
+        </div>
+        <div id="rentalMemberScanner" style="display:none;margin-top:10px"></div>
+        <div id="rentalMemberProgress" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:#0b1b31;border:1px solid #35edff50;color:#dbeafe;font-size:13px;line-height:1.6"></div>
+      </div>
+      <div class="rental-field">
+        <label for="rentalTenant">Nama Penyewa</label>
+        <input id="rentalTenant" class="rental-input"
+               type="text" placeholder="Masukkan nama penyewa"
+               maxlength="100" autocomplete="off" required>
+      </div>
+
+      <div class="rental-field">
+        <label>Pilih PlayStation</label>
+        <div class="rental-console-options">
+        
+<div id="rentalConsoleOptions" class="rental-console-options"></div>
+
+        </div>
+      </div>
+
+      <div class="rental-field">
+        <label for="rentalDuration">Durasi Sewa</label>
+        
+
+<select
+  id="rentalDuration"
+  required
+  onchange="updateRentalPrice()"
+>
+  <option value="0">0 Jam (Gratis)</option>
+  <option value="30">30 Menit</option>
+  <option value="60" selected>1 Jam</option>
+  <option value="90">1 Jam 30 Menit</option>
+  <option value="120">2 Jam</option>
+  <option value="150">2 Jam 30 Menit</option>
+  <option value="180">3 Jam</option>
+  <option value="210">3 Jam 30 Menit</option>
+  <option value="240">4 Jam</option>
+  <option value="270">4 Jam 30 Menit</option>
+  <option value="300">5 Jam</option>
+  <option value="360">6 Jam</option>
+  <option value="420">7 Jam</option>
+  <option value="480">8 Jam</option>
+  <option value="540">9 Jam</option>
+  <option value="600">10 Jam</option>
+  <option value="660">11 Jam</option>
+  <option value="720">12 Jam</option>
+</select>
+
+
+      </div>
+
+      <div class="rental-field">
+        <label for="rentalManualBonus">Menit Gratis Manual (opsional)</label>
+        <input id="rentalManualBonus" class="rental-input" type="number"
+               min="0" max="720" step="1" value="0" placeholder="0 menit gratis">
+        <small style="display:block;color:#9ca9c9;margin-top:6px">Isi 0 jika tidak ada gratis. Masukkan jumlah menit sesuai kebijakan Anda. Menit gratis menambah waktu bermain, tetapi tidak dihitung sebagai jam sewa member.</small>
+      </div>
+
+      <div class="rental-total">
+        <div class="rental-total-label">Total Biaya Sewa</div>
+        <div id="rentalTotalPrice" class="rental-total-price">
+          Rp4.000
+        </div>
+      </div>
+
+      <div class="rental-modal-actions">
+        <button type="button" class="rental-btn rental-btn-cancel"
+                onclick="closeRentalModal()">Batal</button>
+        <button id="rentalSubmitBtn" type="submit"
+                class="rental-btn rental-btn-submit">
+          Mulai Sewa →
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div id="rentalSuccessOverlay" class="rental-toast-overlay">
+  <div class="rental-toast-card">
+    <div class="rental-toast-icon">✓</div>
+    <h3 id="rentalSuccessTitle">Sewa Berhasil!</h3>
+    <p id="rentalSuccessMessage"></p>
+    <button type="button" class="rental-toast-button"
+            onclick="closeRentalSuccess()">
+      Mengerti
+    </button>
+  </div>
+</div>
+
+
+<div id="timeupOverlay" class="timeup-overlay">
+  <div class="timeup-modal" role="alertdialog"
+       aria-modal="true" aria-labelledby="timeupTitle">
+    <div class="timeup-icon">⏰</div>
+    <h2 id="timeupTitle">WAKTU SEWA HABIS!</h2>
+    <p>Waktu bermain telah berakhir.</p>
+
+    <div class="timeup-detail">
+      <div>📺 TV: <strong id="timeupTV">-</strong></div>
+      <div>🎮 Penyewa: <strong id="timeupTenant">-</strong></div>
+    </div>
+
+    <p>Silakan periksa unit dan konfirmasi kepada penyewa.</p>
+
+    <button class="timeup-button" type="button"
+            onclick="repeatTimeupNotification()">
+      🔊 Ulangi Notifikasi (3x)
+    </button>
+    <button class="timeup-button" type="button"
+            onclick="closeTimeupNotification()">
+      Mengerti
+    </button>
+  </div>
+</div>
+
+
+
+<script id="android-tv-remote-navigation">
+(function () {
+  document.documentElement.classList.add('remote-tv');
+
+  const focusableSelector = [
+    'button:not(:disabled)', 'a[href]', 'input:not(:disabled)',
+    'select:not(:disabled)', 'textarea:not(:disabled)',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(',');
+
+  function visibleFocusable() {
+    return Array.from(document.querySelectorAll(focusableSelector)).filter(el => {
+      if (el.closest('[hidden], .hidden, [aria-hidden="true"]')) return false;
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+  }
+
+  function moveFocus(direction) {
+    const items = visibleFocusable();
+    if (!items.length) return;
+    const current = document.activeElement;
+    if (!items.includes(current)) {
+      const preferred = document.querySelector('.nav-btn.active') || items[0];
+      preferred.focus({preventScroll:true});
+      preferred.scrollIntoView({block:'nearest', inline:'nearest'});
+      return;
+    }
+
+    const a = current.getBoundingClientRect();
+    const ax = a.left + a.width / 2;
+    const ay = a.top + a.height / 2;
+    let best = null;
+    let bestScore = Infinity;
+
+    items.forEach(el => {
+      if (el === current) return;
+      const r = el.getBoundingClientRect();
+      const bx = r.left + r.width / 2;
+      const by = r.top + r.height / 2;
+      const dx = bx - ax;
+      const dy = by - ay;
+      let primary, secondary;
+      if (direction === 'right') { if (dx <= 4) return; primary = dx; secondary = Math.abs(dy); }
+      if (direction === 'left')  { if (dx >= -4) return; primary = -dx; secondary = Math.abs(dy); }
+      if (direction === 'down')  { if (dy <= 4) return; primary = dy; secondary = Math.abs(dx); }
+      if (direction === 'up')    { if (dy >= -4) return; primary = -dy; secondary = Math.abs(dx); }
+      const score = primary + secondary * 1.65;
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+
+    if (best) {
+      best.focus({preventScroll:true});
+      best.scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'});
+    }
+  }
+
+  document.addEventListener('keydown', function (event) {
+    const keyMap = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right'};
+    const direction = keyMap[event.key];
+    if (!direction) return;
+
+    const active = document.activeElement;
+    const typing = active && (/^(INPUT|TEXTAREA)$/.test(active.tagName) || active.isContentEditable);
+    if (typing) return;
+    if (active && active.tagName === 'SELECT') return;
+
+    event.preventDefault();
+    moveFocus(direction);
+  }, true);
+
+  // Saat menu dipilih, fokus tetap pada menu aktif. Tombol OK/Enter akan
+  // menjalankan onclick bawaan sehingga tidak perlu mouse/kursor.
+  document.addEventListener('click', function (event) {
+    const nav = event.target.closest && event.target.closest('.nav-btn');
+    if (nav) setTimeout(() => nav.focus({preventScroll:true}), 0);
+  });
+
+  // Mulai dari menu aktif agar navigasi D-pad langsung terasa.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      const activeNav = document.querySelector('.nav-btn.active');
+      if (activeNav) activeNav.focus({preventScroll:true});
+    }, 350);
+  });
+})();
+</script>
+
+</body>
+</html>
