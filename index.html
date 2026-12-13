@@ -2594,6 +2594,7 @@ if (sidebarLogo) {
 
           tvs = data.tvs || [];
           renderTVs();
+          updateTimers();
 
           const previousGameId = games[currentGame]?.id;
           games = data.games || [];
@@ -2656,6 +2657,7 @@ if (sidebarLogo) {
 
           tvs = Array.isArray(data.tvs) ? data.tvs : [];
           renderTVs();
+          updateTimers();
 
           if (dashboardRefreshPending) {
             dashboardRefreshPending = false;
@@ -2779,41 +2781,49 @@ function renderRentalConsoleOptions() {
 let timeupAudioContext = null;
 const notifiedTimeupIds = new Set();
 
-function playTimeupSound() {
+// Siapkan izin audio sejak pengguna pertama kali berinteraksi dengan halaman.
+// Chrome dapat menahan suara otomatis sebelum ada interaksi pengguna.
+function unlockTimeupAudio() {
   try {
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
-
-    if (!timeupAudioContext) {
-      timeupAudioContext = new AudioContextClass();
-    }
-
+    if (!timeupAudioContext) timeupAudioContext = new AudioContextClass();
     if (timeupAudioContext.state === "suspended") {
-      timeupAudioContext.resume();
+      timeupAudioContext.resume().catch(error =>
+        console.warn("Audio belum dapat diaktifkan:", error)
+      );
     }
+  } catch (error) {
+    console.warn("Persiapan audio gagal:", error);
+  }
+}
 
+["pointerdown", "keydown", "touchstart"].forEach(eventName => {
+  document.addEventListener(eventName, unlockTimeupAudio, { passive: true });
+});
+
+async function playTimeupSound() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!timeupAudioContext) timeupAudioContext = new AudioContextClass();
     const ctx = timeupAudioContext;
-    const startAt = ctx.currentTime;
+    if (ctx.state === "suspended") await ctx.resume();
+    const startAt = ctx.currentTime + 0.05;
 
-    [880, 660, 880].forEach((frequency, index) => {
+    [880, 660, 880, 1046].forEach((frequency, index) => {
       const oscillator = ctx.createOscillator();
       const gain = ctx.createGain();
-      const start = startAt + index * 0.28;
-
+      const start = startAt + index * 0.30;
       oscillator.type = "sine";
       oscillator.frequency.value = frequency;
-
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.2, start + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
-
+      gain.gain.exponentialRampToValueAtTime(0.24, start + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
       oscillator.connect(gain);
       gain.connect(ctx.destination);
-
       oscillator.start(start);
-      oscillator.stop(start + 0.23);
+      oscillator.stop(start + 0.25);
     });
   } catch (error) {
     console.warn("Bunyi notifikasi tidak tersedia:", error);
@@ -3847,6 +3857,7 @@ function speakTimeupThreeTimes(tv) {
     timeupSpeechTimer = null;
   }
   window.speechSynthesis.cancel();
+  try { window.speechSynthesis.resume(); } catch (e) {}
 
   let count = 0;
   const speakNext = () => {
@@ -3862,7 +3873,7 @@ function speakTimeupThreeTimes(tv) {
     utterance.lang = 'id-ID';
     utterance.rate = 1.08;
     utterance.pitch = 1.20;
-    utterance.volume = 2;
+    utterance.volume = 1;
 
     const voices = window.speechSynthesis.getVoices() || [];
     const indonesianVoice = voices.find(v => /^id(-|_)?ID$/i.test(v.lang))
@@ -3883,7 +3894,10 @@ function speakTimeupThreeTimes(tv) {
   // Beri browser kesempatan memuat daftar suara sebelum mulai bicara.
   const voices = window.speechSynthesis.getVoices();
   if (voices && voices.length) {
-    speakNext();
+    timeupSpeechTimer = setTimeout(() => {
+      timeupSpeechTimer = null;
+      if (runId === timeupSpeechRunId) speakNext();
+    }, 180);
   } else {
     let started = false;
     const startOnce = () => {
@@ -3900,16 +3914,29 @@ function speakTimeupThreeTimes(tv) {
 }
 
 function announceTimeup(tv, manual = false) {
-  if (!tv) return;
-  activeTimeupTV = tv;
+  if (!tv) return false;
   const tvText = document.getElementById("timeupTV");
   const tenantText = document.getElementById("timeupTenant");
   const overlay = document.getElementById("timeupOverlay");
+
+  // Jangan menganggap notifikasi berhasil jika elemen popup belum tersedia.
+  if (!overlay) {
+    console.warn("Popup waktu habis belum tersedia; pemeriksaan akan mencoba lagi.");
+    return false;
+  }
+
+  activeTimeupTV = tv;
   if (tvText) tvText.textContent = tv.name || "-";
   if (tenantText) tenantText.textContent = tv.tenant || "-";
-  if (overlay) overlay.classList.add("show");
+  overlay.classList.add("show");
+
+  // Pastikan popup sudah benar-benar tampil sebelum mengaktifkan bunyi.
+  if (!overlay.classList.contains("show")) return false;
+
   scheduleTimeupAutoClose();
+  playTimeupSound();
   speakTimeupThreeTimes(tv);
+  return true;
 }
 
 function repeatTimeupNotification() {
@@ -3920,23 +3947,63 @@ function repeatTimeupNotification() {
   speakTimeupThreeTimes(activeTimeupTV);
 }
 
+// Kunci notifikasi berdasarkan sesi (TV + waktu selesai), bukan hanya TV.
+// Dengan begitu sesi baru pada TV yang sama tetap mendapat notifikasi.
+const timeupAlertedSessions = new Set();
+
 function updateTimers() {
   const now = Date.now();
+  if (!Array.isArray(tvs)) return;
 
   tvs.forEach(tv => {
-    if (!tv.endTime || tv.status === "TERSEDIA") return;
+    if (!tv || tv.status === "TERSEDIA") return;
 
-    const remaining = Math.max(0, Math.floor((tv.endTime - now) / 1000));
+    const rawEndTime = tv.endTime;
+    const endTime = rawEndTime === null || rawEndTime === "" || rawEndTime === undefined
+      ? NaN : Number(rawEndTime);
+    const hasValidEndTime = Number.isFinite(endTime) && endTime > 0;
+    const remaining = hasValidEndTime
+      ? Math.max(0, Math.ceil((endTime - now) / 1000))
+      : Math.max(0, Number(tv.remaining) || 0);
+
     const timer = document.getElementById("timer-" + tv.id);
     if (timer) timer.textContent = formatTime(remaining);
 
-    if (remaining === 0 && !lastAlerted[tv.id]) {
-      lastAlerted[tv.id] = true;
-      announceTimeup(tv);
-      refreshDashboardData();
+    const expired = (hasValidEndTime && endTime <= now) ||
+      tv.status === "WAKTU HABIS" || (!hasValidEndTime && remaining <= 0 && tv.status === "DIGUNAKAN");
+
+    if (expired) {
+      const sessionKey = String(tv.id) + "|" +
+        (hasValidEndTime ? String(endTime) : String(tv.tenant || "expired"));
+
+      // Kunci hanya setelah popup berhasil ditampilkan. Jika terjadi kegagalan
+      // sementara, pemeriksaan 1 detik berikutnya akan mencoba lagi.
+      if (!timeupAlertedSessions.has(sessionKey)) {
+        try {
+          const shown = announceTimeup(tv);
+          if (shown) {
+            timeupAlertedSessions.add(sessionKey);
+            lastAlerted[tv.id] = true;
+          }
+        } catch (error) {
+          console.error("Gagal menampilkan notifikasi waktu habis; akan dicoba lagi:", error);
+        }
+      }
     }
   });
 }
+
+// Timer browser dapat melambat saat tab tidak aktif. Periksa lagi seketika
+// ketika Chrome kembali ke halaman, tanpa menunggu interval berikutnya.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    updateTimers();
+    try { if (window.speechSynthesis) window.speechSynthesis.resume(); } catch (e) {}
+  }
+});
+window.addEventListener("focus", updateTimers);
+window.addEventListener("pageshow", updateTimers);
+window.addEventListener("online", updateTimers);
 
 
 
