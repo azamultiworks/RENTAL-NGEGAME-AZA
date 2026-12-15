@@ -2803,30 +2803,55 @@ function unlockTimeupAudio() {
 });
 
 async function playTimeupSound() {
+  // Chime pengumuman bergaya public-address (stasiun/rumah sakit),
+  // dibuat secara lokal agar tidak membutuhkan file audio atau layanan berbayar.
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     if (!timeupAudioContext) timeupAudioContext = new AudioContextClass();
     const ctx = timeupAudioContext;
     if (ctx.state === "suspended") await ctx.resume();
-    const startAt = ctx.currentTime + 0.05;
 
-    [880, 660, 880, 1046].forEach((frequency, index) => {
+    const startAt = ctx.currentTime + 0.08;
+    // Empat nada jernih seperti tanda sebelum pengumuman: naik, lalu turun.
+    const chimeNotes = [659.25, 783.99, 987.77, 783.99];
+    const noteGap = 0.38;
+    const noteLength = 0.62;
+
+    chimeNotes.forEach((frequency, index) => {
+      const start = startAt + index * noteGap;
       const oscillator = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
       const gain = ctx.createGain();
-      const start = startAt + index * 0.30;
+      const overtoneGain = ctx.createGain();
+
       oscillator.type = "sine";
-      oscillator.frequency.value = frequency;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(frequency * 2.01, start);
+
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.24, start + 0.035);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+      gain.gain.exponentialRampToValueAtTime(0.17, start + 0.045);
+      gain.gain.setValueAtTime(0.13, start + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + noteLength);
+      overtoneGain.gain.setValueAtTime(0.0001, start);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.035, start + 0.05);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, start + noteLength * 0.82);
+
       oscillator.connect(gain);
+      overtone.connect(overtoneGain);
       gain.connect(ctx.destination);
+      overtoneGain.connect(ctx.destination);
       oscillator.start(start);
-      oscillator.stop(start + 0.25);
+      overtone.start(start);
+      oscillator.stop(start + noteLength + 0.02);
+      overtone.stop(start + noteLength + 0.02);
     });
+
+    // Tunggu sampai chime selesai sebelum memulai voice.
+    await new Promise(resolve => setTimeout(resolve, 1750));
   } catch (error) {
-    console.warn("Bunyi notifikasi tidak tersedia:", error);
+    console.warn("Bunyi chime notifikasi tidak tersedia:", error);
   }
 }
 
@@ -3934,8 +3959,10 @@ function announceTimeup(tv, manual = false) {
   if (!overlay.classList.contains("show")) return false;
 
   scheduleTimeupAutoClose();
-  playTimeupSound();
-  speakTimeupThreeTimes(tv);
+  // Chime harus selesai lebih dahulu, baru voice pengumuman dimulai.
+  playTimeupSound().then(() => {
+    if (overlay.classList.contains("show")) speakTimeupThreeTimes(tv);
+  });
   return true;
 }
 
@@ -3944,7 +3971,11 @@ function repeatTimeupNotification() {
     const tvName = document.getElementById("timeupTV")?.textContent || "PlayStation";
     activeTimeupTV = tvs.find(tv => tv.name === tvName) || { name: tvName, tenant: "-" };
   }
-  speakTimeupThreeTimes(activeTimeupTV);
+  playTimeupSound().then(() => {
+    if (document.getElementById("timeupOverlay")?.classList.contains("show")) {
+      speakTimeupThreeTimes(activeTimeupTV);
+    }
+  });
 }
 
 // Kunci notifikasi berdasarkan sesi (TV + waktu selesai), bukan hanya TV.
