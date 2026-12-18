@@ -2691,15 +2691,17 @@ if (sidebarLogo) {
 
     function renderTVs() {
       const grid = document.getElementById("tvGrid");
+      if (!grid) return;
       const reportTV = document.getElementById("reportTV");
-const selectedTV = reportTV.value;
+      const selectedTV = reportTV ? reportTV.value : "";
 
-reportTV.innerHTML = '<option value="">Semua TV</option>' +
-  tvs.map(tv =>
-    `<option value="${escapeHtml(tv.id)}">${escapeHtml(tv.name)}</option>`
-  ).join("");
-
-reportTV.value = selectedTV;
+      if (reportTV) {
+        reportTV.innerHTML = '<option value="">Semua TV</option>' +
+          tvs.map(tv =>
+            `<option value="${escapeHtml(tv.id)}">${escapeHtml(tv.name)}</option>`
+          ).join("");
+        reportTV.value = selectedTV;
+      }
 
       grid.innerHTML = tvs.map(tv => {
         const statusClass = tv.status === "DIGUNAKAN"
@@ -3624,16 +3626,7 @@ function printMemberCard() {
 @media(max-width:600px) { .note-section-heading { align-items:stretch; } .note-toggle { flex-basis:100%; } .note-add-button { width:100% !important; } }
 </style>
 
-</head><body><div class="card"><div class="glow"></div><div class="scanlines"></div><div class="info"><div class="brand">${logo ? `<div class="logo-wrap"><img class="logo" src="${logo}" alt="Logo"></div>` : `<div class="logo-wrap" style="display:grid;place-items:center;color:#35edff;font-size:2.4mm;font-weight:900">NA</div>`}<div><div class="brandname">NGEGAME AZA</div><div class="sub">MEMBER · LEVEL UP</div></div></div><div><div class="label">MEMBER NAME</div><div class="name">${escapeHtml(name)}</div><div class="phone">${escapeHtml(phone)}</div></div><div><div class="label">MEMBER ID</div><div class="id">${escapeHtml(id)}</div></div></div><div class="scan"><img class="qr" src="${qr}" alt="QR Member"><div class="scantext">SCAN MEMBER</div></div></div><script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script><script>
-  // PWA AZA: cache hanya shell aplikasi; transaksi tetap membutuhkan internet/API.
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function (err) {
-        console.warn('PWA service worker belum dapat dipasang:', err);
-      });
-    });
-  }
-</script>
+</head><body><div class="card"><div class="glow"></div><div class="scanlines"></div><div class="info"><div class="brand">${logo ? `<div class="logo-wrap"><img class="logo" src="${logo}" alt="Logo"></div>` : `<div class="logo-wrap" style="display:grid;place-items:center;color:#35edff;font-size:2.4mm;font-weight:900">NA</div>`}<div><div class="brandname">NGEGAME AZA</div><div class="sub">MEMBER · LEVEL UP</div></div></div><div><div class="label">MEMBER NAME</div><div class="name">${escapeHtml(name)}</div><div class="phone">${escapeHtml(phone)}</div></div><div><div class="label">MEMBER ID</div><div class="id">${escapeHtml(id)}</div></div></div><div class="scan"><img class="qr" src="${qr}" alt="QR Member"><div class="scantext">SCAN MEMBER</div></div></div><script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script>
 </body></html>`);
   w.document.close();
 }
@@ -4420,6 +4413,17 @@ function hentikanNotifWaktuHabis(namaTV) {
     }, 350);
   });
 })();
+</script>
+
+<script>
+  // PWA AZA: cache hanya shell aplikasi; transaksi tetap membutuhkan internet/API.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (err) {
+        console.warn('PWA service worker belum dapat dipasang:', err);
+      });
+    });
+  }
 </script>
 
 </body>
