@@ -1950,6 +1950,29 @@ html.remote-tv .tv-grid { align-content:start; }
   .azamp-foot { text-align:center; color:#657491; font-size:11px; margin-top:20px; }
   @media(max-width:480px){ #azaMemberPortal{padding:18px 12px 32px}.azamp-panel{padding:15px}.azamp-console{padding:12px} }
 </style>
+<style id="aza-member-public-portal-scroll-fix">
+  /* Khusus URL portal publik ?member=1; tidak menyentuh tampilan dashboard. */
+  html:has(body.aza-member-portal-mode) {
+    height: auto !important;
+    min-height: 100%;
+    overflow-y: auto !important;
+  }
+  body.aza-member-portal-mode {
+    height: auto !important;
+    min-height: 100dvh;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  body.aza-member-portal-mode #azaMemberPortal {
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+  }
+  body.aza-member-portal-mode .azamp-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+</style>
 <div id="azaMemberPortal">
   <div class="azamp-wrap">
     <header class="azamp-head">
