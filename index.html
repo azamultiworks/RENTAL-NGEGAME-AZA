@@ -1903,6 +1903,126 @@ html.remote-tv .tv-grid { align-content:start; }
 
 
 <body>
+
+<style id="aza-member-portal-style">
+  body.aza-member-portal-mode { margin:0; min-height:100vh; background:radial-gradient(ellipse at 15% 0%,#10274b 0,transparent 42%),radial-gradient(ellipse at 90% 90%,#281044 0,transparent 42%),#050816; color:#eef5ff; font-family:Arial,sans-serif; }
+  body.aza-member-portal-mode .app-shell { display:none !important; }
+  #azaMemberPortal { display:none; min-height:100vh; box-sizing:border-box; padding:28px 16px 44px; }
+  body.aza-member-portal-mode #azaMemberPortal { display:block; }
+  .azamp-wrap { width:min(760px,100%); margin:0 auto; }
+  .azamp-head { text-align:center; margin:8px 0 24px; }
+  .azamp-brand { color:#42eaff; font-weight:900; letter-spacing:3px; font-size:clamp(22px,5vw,32px); text-shadow:0 0 18px #00d9ff65; }
+  .azamp-sub { color:#a9b8d5; font-size:12px; letter-spacing:2px; margin-top:7px; }
+  .azamp-panel { background:linear-gradient(145deg,#0b1430eF,#11102aeF); border:1px solid #35edff55; border-radius:18px; padding:18px; box-shadow:0 12px 38px #0007,0 0 25px #00d9ff0c; margin-bottom:14px; }
+  .azamp-label { display:block; font-size:12px; color:#aabbd8; margin:0 0 8px; }
+  .azamp-input { width:100%; box-sizing:border-box; border:1px solid #3a557c; background:#050b1d; color:#fff; border-radius:10px; padding:13px 14px; font-size:16px; outline:none; }
+  .azamp-input:focus { border-color:#35edff; box-shadow:0 0 0 3px #35edff20; }
+  .azamp-btn { width:100%; border:0; border-radius:10px; margin-top:10px; padding:13px 16px; color:#03101a; font-weight:900; font-size:14px; background:linear-gradient(90deg,#35edff,#8b8cff); cursor:pointer; }
+  .azamp-btn:disabled { opacity:.55; cursor:wait; }
+  .azamp-message { color:#aebdd8; font-size:13px; min-height:18px; margin-top:10px; }
+  .azamp-error { color:#ff8d9a; }
+  .azamp-name { font-size:22px; font-weight:900; margin:0 0 4px; }
+  .azamp-id { color:#35edff; font:12px monospace; letter-spacing:1px; }
+  .azamp-total { margin-top:16px; padding:17px; border-radius:13px; background:linear-gradient(110deg,#092c43,#171b46); border:1px solid #35edff55; }
+  .azamp-total strong { display:block; color:#35edff; font-size:clamp(27px,7vw,38px); margin-bottom:3px; }
+  .azamp-muted { color:#9eacc8; font-size:12px; }
+  .azamp-filter { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin:14px 0; }
+  .azamp-filter select { flex:1; min-width:170px; padding:10px 12px; color:#fff; background:#080f25; border:1px solid #3a557c; border-radius:9px; }
+  .azamp-console { padding:15px; border:1px solid #34466b; background:#080f23; border-radius:13px; margin-top:10px; }
+  .azamp-console-top { display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; }
+  .azamp-console-name { font-size:16px; font-weight:800; }
+  .azamp-console-hours { color:#35edff; font-weight:900; font-size:20px; }
+  .azamp-progress { height:8px; background:#202c48; border-radius:20px; overflow:hidden; margin:12px 0 7px; }
+  .azamp-progress span { display:block; height:100%; background:linear-gradient(90deg,#35edff,#a78bfa); border-radius:20px; }
+  .azamp-bonus { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:11px; font-size:13px; }
+  .azamp-pill { display:inline-block; border-radius:30px; padding:5px 9px; font-size:11px; font-weight:800; background:#26324b; color:#dce8ff; }
+  .azamp-pill.good { color:#71ffc0; background:#0b493b; }
+  .azamp-pill.wait { color:#ffd783; background:#51401d; }
+  .azamp-empty { color:#aebbd3; text-align:center; padding:20px 8px; }
+  .azamp-foot { text-align:center; color:#657491; font-size:11px; margin-top:20px; }
+  @media(max-width:480px){ #azaMemberPortal{padding:18px 12px 32px}.azamp-panel{padding:15px}.azamp-console{padding:12px} }
+</style>
+<div id="azaMemberPortal">
+  <div class="azamp-wrap">
+    <header class="azamp-head">
+      <div class="azamp-brand">NGEGAME AZA</div>
+      <div class="azamp-sub">MEMBER PLAYTIME · CEK JAM & BONUS</div>
+    </header>
+    <section class="azamp-panel">
+      <label class="azamp-label" for="azampMemberId">MASUKKAN ID MEMBER</label>
+      <input id="azampMemberId" class="azamp-input" type="text" placeholder="Contoh: MBR-XXXXXXXX" autocomplete="off" autocapitalize="characters">
+      <button id="azampCheckBtn" class="azamp-btn" type="button" onclick="azaCheckMemberPublic()">CEK JAM MEMBER</button>
+      <div id="azampMessage" class="azamp-message" aria-live="polite">Masukkan ID member untuk melihat statistik bermain.</div>
+    </section>
+    <section id="azampResult" style="display:none">
+      <div class="azamp-panel">
+        <div id="azampMemberName" class="azamp-name"></div>
+        <div id="azampMemberCode" class="azamp-id"></div>
+        <div class="azamp-total"><strong id="azampGrandTotal">0 Jam</strong><span class="azamp-muted">TOTAL SELURUH WAKTU BERMAIN</span></div>
+      </div>
+      <div class="azamp-panel">
+        <div style="font-weight:900">RINCIAN KATEGORI KONSOL</div>
+        <div class="azamp-filter"><label class="azamp-label" for="azampConsoleFilter" style="margin:0">Filter kategori</label><select id="azampConsoleFilter" onchange="azaRenderPublicConsoles()"><option value="all">Semua konsol</option></select></div>
+        <div id="azampConsoleRows"></div>
+      </div>
+      <div class="azamp-foot">Data hanya untuk dilihat. Perubahan jam dan bonus hanya dapat dilakukan melalui sistem AZA.</div>
+    </section>
+    <footer class="azamp-foot">RENTAL PLAYSTATION · NGEGAME AZA</footer>
+  </div>
+</div>
+<script id="aza-member-public-portal-script">
+(function(){
+  const portalMode = new URLSearchParams(location.search).get('member') === '1';
+  if (!portalMode) return;
+  document.body.classList.add('aza-member-portal-mode');
+  let publicMemberData = null;
+  const $ = id => document.getElementById(id);
+  function fmtTime(minutes){
+    minutes = Math.max(0, Number(minutes)||0);
+    const h = Math.floor(minutes/60), m = minutes%60;
+    if (h && m) return h+' Jam '+m+' Menit';
+    if (h) return h+' Jam';
+    return m+' Menit';
+  }
+  window.azaCheckMemberPublic = function(){
+    const id = ($('azampMemberId').value||'').trim().toUpperCase();
+    const msg = $('azampMessage'), btn = $('azampCheckBtn');
+    if(!id){ msg.textContent='Masukkan ID member terlebih dahulu.'; msg.className='azamp-message azamp-error'; return; }
+    btn.disabled = true; btn.textContent='MEMERIKSA...';
+    msg.className='azamp-message'; msg.textContent='Mengambil data member...';
+    $('azampResult').style.display='none';
+    google.script.run.withSuccessHandler(data=>{
+      btn.disabled=false; btn.textContent='CEK JAM MEMBER';
+      publicMemberData=data;
+      $('azampMemberName').textContent=data.name||'Member AZA';
+      $('azampMemberCode').textContent='ID MEMBER: '+data.id;
+      $('azampGrandTotal').textContent=fmtTime(data.totalMinutes);
+      const filter=$('azampConsoleFilter');
+      filter.innerHTML='<option value="all">Semua konsol</option>'+(data.consoles||[]).map(c=>'<option value="'+String(c.consoleId).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(c.consoleType).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');
+      $('azampResult').style.display='block';
+      msg.textContent='Data berhasil ditemukan. Halaman ini hanya bisa melihat data.';
+      azaRenderPublicConsoles();
+    }).withFailureHandler(err=>{
+      btn.disabled=false; btn.textContent='CEK JAM MEMBER';
+      msg.className='azamp-message azamp-error'; msg.textContent=(err&&err.message)||'Data member tidak dapat ditemukan.';
+    }).getMemberPublicData(id);
+  };
+  window.azaRenderPublicConsoles = function(){
+    const target=$('azampConsoleRows'); if(!target||!publicMemberData)return;
+    const selected=$('azampConsoleFilter').value;
+    const consoles=(publicMemberData.consoles||[]).filter(c=>selected==='all'||c.consoleId===selected);
+    if(!consoles.length){target.innerHTML='<div class="azamp-empty">Belum ada catatan jam bermain untuk kategori ini.</div>';return;}
+    target.innerHTML=consoles.map(c=>{
+      const progress=(Number(c.totalMinutes||0)%600)/600*100;
+      const status=c.bonusStatus||'Belum mendapatkan bonus';
+      const pillClass=c.bonusAvailableCount>0?'good':(c.bonusUsedCount>0?'wait':'');
+      return '<article class="azamp-console"><div class="azamp-console-top"><div class="azamp-console-name">🎮 '+String(c.consoleType).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><div class="azamp-console-hours">'+fmtTime(c.totalMinutes)+'</div></div><div class="azamp-muted">Progress menuju bonus berikutnya</div><div class="azamp-progress"><span style="width:'+progress+'%"></span></div><div class="azamp-muted">'+(Number(c.totalMinutes||0)%600)+' dari 600 menit untuk bonus berikutnya</div><div class="azamp-bonus"><span>Status bonus</span><span class="azamp-pill '+pillClass+'">'+status+'</span></div><div class="azamp-muted" style="margin-top:8px">Bonus didapat: '+(c.bonusEarnedCount||0)+' · Sudah digunakan: '+(c.bonusUsedCount||0)+' · Tersedia: '+(c.bonusAvailableCount||0)+'</div></article>';
+    }).join('');
+  };
+  $('azampMemberId').addEventListener('keydown',e=>{if(e.key==='Enter')window.azaCheckMemberPublic();});
+})();
+</script>
+
 <div class="app-shell">
 
   <aside class="sidebar">

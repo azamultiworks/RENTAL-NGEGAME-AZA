@@ -75,6 +75,7 @@ function doGet(e) {
       getAppData: getAppData,
       getMembers: getMembers,
       getMemberProgress: getMemberProgress,
+      getMemberPublicData: getMemberPublicData,
       startRental: startRental,
       stopRental: stopRental,
       addMember: addMember,
@@ -568,6 +569,82 @@ function getMemberProgress() {
     return { id: String(m[0]), name: String(m[1] || ""), phone: String(m[2] || ""),
       totalMinutes, consoles };
   });
+}
+
+
+// Endpoint baca-saja untuk halaman cek jam member publik berdasarkan ID.
+// Tidak mengirim daftar member lain dan tidak menyediakan operasi perubahan data.
+function getMemberPublicData(memberId) {
+  const id = String(memberId || "").trim().toUpperCase();
+  if (!id) throw new Error("Masukkan ID member.");
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const memberSheet = ss.getSheetByName("Member");
+  const rentSheet = ss.getSheetByName("TransaksiSewa");
+  if (!memberSheet || !rentSheet) throw new Error("Data member belum tersedia.");
+
+  const memberRows = memberSheet.getLastRow() > 1
+    ? memberSheet.getRange(2, 1, memberSheet.getLastRow() - 1, Math.max(5, memberSheet.getLastColumn())).getValues()
+    : [];
+  const member = memberRows.find(r => String(r[0] || "").trim().toUpperCase() === id &&
+    String(r[4] || "AKTIF").trim().toUpperCase() === "AKTIF");
+  if (!member) throw new Error("ID member tidak ditemukan atau sudah tidak aktif.");
+
+  const rows = rentSheet.getDataRange().getValues();
+  const headers = rows.length ? rows[0].map(String) : [];
+  const memberIdx = headers.indexOf("MemberID");
+  const typeIdx = headers.indexOf("JenisPS");
+  const bonusIdx = headers.indexOf("BonusMemberMenit");
+  if (memberIdx < 0 || typeIdx < 0) {
+    return { id: String(member[0]), name: String(member[1] || ""), totalMinutes: 0, consoles: [] };
+  }
+
+  const psSheet = ss.getSheetByName("JenisPS");
+  const consoleNames = {};
+  if (psSheet && psSheet.getLastRow() > 1) {
+    psSheet.getRange(2, 1, psSheet.getLastRow() - 1, 2).getValues().forEach(r => {
+      if (r[0]) consoleNames[String(r[0]).trim().toUpperCase()] = String(r[1] || r[0]);
+    });
+  }
+
+  const totals = {};
+  rows.slice(1).forEach(r => {
+    if (String(r[memberIdx] || "").trim().toUpperCase() !== id) return;
+    const typeId = String(r[typeIdx] || "").trim().toUpperCase();
+    if (!typeId) return;
+    if (!totals[typeId]) totals[typeId] = { minutes: 0, redeemed: 0 };
+    // DurasiMenit (kolom H) adalah durasi berbayar; bonus tidak dihitung sebagai jam akumulasi.
+    totals[typeId].minutes += Math.max(0, Number(r[7]) || 0);
+    if (bonusIdx >= 0) totals[typeId].redeemed += Math.max(0, Number(r[bonusIdx]) || 0);
+  });
+
+  const consoles = Object.keys(totals).map(typeId => {
+    const t = totals[typeId];
+    const earnedCount = Math.floor(t.minutes / 600);
+    const earnedMinutes = earnedCount * 60;
+    const availableMinutes = Math.max(0, earnedMinutes - t.redeemed);
+    const usedCount = Math.min(earnedCount, Math.floor(t.redeemed / 60));
+    const availableCount = Math.floor(availableMinutes / 60);
+    let bonusStatus = "Belum mendapatkan bonus";
+    if (availableCount > 0) bonusStatus = "Bonus tersedia";
+    else if (usedCount > 0) bonusStatus = "Bonus sudah digunakan";
+    return {
+      consoleId: typeId,
+      consoleType: consoleNames[typeId] || typeId,
+      totalMinutes: t.minutes,
+      bonusEarnedCount: earnedCount,
+      bonusUsedCount: usedCount,
+      bonusAvailableCount: availableCount,
+      bonusAvailableMinutes: availableMinutes,
+      bonusStatus: bonusStatus
+    };
+  }).sort((a, b) => a.consoleType.localeCompare(b.consoleType));
+
+  return {
+    id: String(member[0]),
+    name: String(member[1] || ""),
+    totalMinutes: consoles.reduce((sum, c) => sum + c.totalMinutes, 0),
+    consoles: consoles
+  };
 }
 
 function stopRental(tvId) {
