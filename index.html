@@ -1913,7 +1913,8 @@ html.remote-tv .tv-grid { align-content:start; }
 <style id="member-card-template-layout">
 #memberCardSurface > div:last-child { flex:0 0 26% !important; width:26% !important; min-width:0 !important; padding:2% !important; background:transparent !important; border:0 !important; }
 #memberCardSurface #memberCardQr { flex:0 0 auto !important; width:100% !important; max-width:none !important; height:100% !important; max-height:none !important; padding:6% !important; border-radius:0 !important; box-shadow:none !important; background:#fff !important; box-sizing:border-box !important; }
-#memberCardSurface #memberCardQr img, #memberCardSurface #memberCardQr canvas { display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
+#memberCardSurface #memberCardQr img { display:none !important; }
+#memberCardSurface #memberCardQr canvas { display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
 </style>
 </head>
 
@@ -1999,13 +2000,17 @@ html.remote-tv .tv-grid { align-content:start; }
       <label class="azamp-label" for="azampMemberId">MASUKKAN ID MEMBER</label>
       <input id="azampMemberId" class="azamp-input" type="text" placeholder="Contoh: MBR-XXXXXXXX" autocomplete="off" autocapitalize="characters">
       <button id="azampCheckBtn" class="azamp-btn" type="button" onclick="azaCheckMemberPublic()">CEK JAM MEMBER</button>
-      <div class="azamp-scanbox"><div style="font-weight:900;color:#dffaff">ATAU SCAN QR / BARCODE MEMBER</div><div class="azamp-muted" style="margin-top:5px">Arahkan kamera ke QR pada kartu member.</div><button class="azamp-scanbtn" type="button" id="azampStartScan">📷 BUKA SCANNER KAMERA</button><button class="azamp-scanbtn" type="button" id="azampPickImage">PILIH FOTO QR DARI GALERI</button><input id="azampQrFile" type="file" accept="image/*" capture="environment" style="display:none"><div id="azampScanner"><div id="azampScannerCamera"></div><button class="azamp-scanbtn" type="button" id="azampStopScan">TUTUP SCANNER</button></div></div>
+      <div class="azamp-scanbox"><div style="font-weight:900;color:#dffaff">ATAU SCAN QR / BARCODE MEMBER</div><div class="azamp-muted" style="margin-top:5px">Arahkan kamera ke QR pada kartu member.</div><button class="azamp-scanbtn" type="button" id="azampStartScan">📷 BUKA SCANNER KAMERA</button><button class="azamp-scanbtn" type="button" id="azampPickImage">PILIH FOTO QR DARI GALERI</button><input id="azampQrFile" type="file" accept="image/*" style="display:none"><div id="azampScanner"><div id="azampScannerCamera"></div><button class="azamp-scanbtn" type="button" id="azampStopScan">TUTUP SCANNER</button></div></div>
       <div id="azampMessage" class="azamp-message" aria-live="polite">Masukkan ID member untuk melihat statistik bermain.</div>
     </section>
     <section id="azampResult" style="display:none">
       <div class="azamp-panel">
         <div id="azampMemberName" class="azamp-name"></div>
         <div id="azampMemberCode" class="azamp-id"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('png')">⬇ Download Kartu PNG</button>
+          <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('jpg')">⬇ Download Kartu JPG</button>
+        </div>
         <div class="azamp-total"><strong id="azampGrandTotal">0 Jam</strong><span class="azamp-muted">TOTAL SELURUH WAKTU BERMAIN</span></div>
       </div>
       <div class="azamp-panel">
@@ -2081,6 +2086,42 @@ html.remote-tv .tv-grid { align-content:start; }
       btn.disabled=false; btn.textContent='CEK JAM MEMBER';
       msg.className='azamp-message azamp-error'; msg.textContent=(err&&err.message)||'Data member tidak dapat ditemukan.';
     }).getMemberPublicData(id);
+  };
+  window.azaDownloadPublicMemberCard = async function(format){
+    if(!publicMemberData || !publicMemberData.id){ alert('Silakan cek data member terlebih dahulu.'); return; }
+    if(typeof QRCode === 'undefined'){ alert('Library QR belum termuat. Muat ulang halaman.'); return; }
+    const name=String(publicMemberData.name||'Member AZA');
+    const id=String(publicMemberData.id);
+    const qrHost=document.createElement('div');
+    qrHost.style.cssText='position:fixed;left:-10000px;top:0;width:640px;height:640px;background:#fff';
+    document.body.appendChild(qrHost);
+    try{
+      new QRCode(qrHost,{text:id,width:640,height:640,correctLevel:QRCode.CorrectLevel.H});
+      await new Promise(resolve=>setTimeout(resolve,80));
+      const qrCanvas=qrHost.querySelector('canvas');
+      const qrImage=qrHost.querySelector('img');
+      const qrSource=qrCanvas||qrImage;
+      if(!qrSource) throw new Error('QR belum berhasil dibuat.');
+      const canvas=document.createElement('canvas'); canvas.width=2008; canvas.height=1276;
+      const ctx=canvas.getContext('2d');
+      const template=new Image(); template.src=MEMBER_CARD_TEMPLATE;
+      await new Promise((resolve,reject)=>{template.onload=resolve;template.onerror=reject;});
+      ctx.drawImage(template,0,0,canvas.width,canvas.height);
+      ctx.textAlign='left'; ctx.fillStyle='#fff'; ctx.shadowColor='#17234a'; ctx.shadowBlur=5; ctx.shadowOffsetX=2; ctx.shadowOffsetY=3;
+      let shownName=name; ctx.font='900 76px Arial,Helvetica,sans-serif';
+      while(ctx.measureText(shownName).width>1050 && shownName.length>3) shownName=shownName.slice(0,-1);
+      if(shownName!==name) shownName=shownName.slice(0,-1)+'…';
+      ctx.fillText(shownName||'-',180,640);
+      ctx.font='900 66px Arial,Helvetica,sans-serif'; ctx.fillText(id,180,880);
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+      ctx.fillStyle='#fff';ctx.fillRect(1350,383,520,520);
+      ctx.drawImage(qrSource,1381,414,458,458);
+      const jpg=String(format).toLowerCase()==='jpg';
+      const link=document.createElement('a'); link.href=canvas.toDataURL(jpg?'image/jpeg':'image/png',jpg?0.95:undefined);
+      link.download='Kartu-Member-'+id.replace(/[^a-z0-9_-]/gi,'_')+(jpg?'.jpg':'.png');
+      document.body.appendChild(link);link.click();link.remove();
+    }catch(err){ alert(err.message||'Kartu member gagal dibuat.'); }
+    finally{qrHost.remove();}
   };
   window.azaRenderPublicConsoles = function(){
     const target=$('azampConsoleRows'); if(!target||!publicMemberData)return;
