@@ -1912,8 +1912,8 @@ html.remote-tv .tv-grid { align-content:start; }
 
 <style id="member-card-template-layout">
 #memberCardSurface > div:last-child { flex:0 0 26% !important; width:26% !important; min-width:0 !important; padding:2% !important; background:transparent !important; border:0 !important; }
-#memberCardSurface #memberCardQr { flex:0 0 auto !important; width:100% !important; max-width:none !important; height:100% !important; max-height:none !important; padding:0 !important; border-radius:0 !important; box-shadow:none !important; background:#fff !important; }
-#memberCardSurface #memberCardQr img, #memberCardSurface #memberCardQr canvas { width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
+#memberCardSurface #memberCardQr { flex:0 0 auto !important; width:100% !important; max-width:none !important; height:100% !important; max-height:none !important; padding:6% !important; border-radius:0 !important; box-shadow:none !important; background:#fff !important; box-sizing:border-box !important; }
+#memberCardSurface #memberCardQr img, #memberCardSurface #memberCardQr canvas { display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
 </style>
 </head>
 
@@ -3643,7 +3643,7 @@ async function downloadMemberCard(format) {
   const qrSize = 520;
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(1350, 383, qrSize, qrSize);
-  ctx.drawImage(qrSource, 1362, 395, qrSize - 24, qrSize - 24);
+  ctx.drawImage(qrSource, 1381, 414, qrSize - 62, qrSize - 62);
 
   const type = String(format || "png").toLowerCase() === "jpg" ? "jpeg" : "png";
   const mime = type === "jpeg" ? "image/jpeg" : "image/png";
@@ -3672,7 +3672,7 @@ function printMemberCard() {
     .template{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
     .name,.id{position:absolute;left:9%;width:52%;color:#fff;font-weight:900;text-shadow:.2mm .3mm .5mm #17234a;overflow-wrap:anywhere;line-height:1.08}
     .name{top:47%;font-size:4.4mm}.id{top:66%;font-size:3.7mm}
-    .qr-wrap{position:absolute;left:67.2%;top:30%;width:26%;aspect-ratio:1;background:#fff;padding:2%;border-radius:1.5mm;display:flex;align-items:center;justify-content:center}
+    .qr-wrap{position:absolute;left:67.2%;top:30%;width:26%;aspect-ratio:1;background:#fff;padding:6%;border-radius:1.5mm;display:flex;align-items:center;justify-content:center}
     .qr{width:100%;height:100%;object-fit:contain}
     @media screen{body{margin:0 auto;background:#ddd}.card{box-shadow:0 1mm 4mm #555}}
   </style></head><body><div class="card"><img class="template" src="${MEMBER_CARD_TEMPLATE}" alt=""><div class="name">${escapeHtml(name)}</div><div class="id">${escapeHtml(id)}</div><div class="qr-wrap"><img class="qr" src="${qr}" alt="QR Member"></div></div><script>window.onload=()=>setTimeout(()=>window.print(),700)<\/script></body></html>`);
