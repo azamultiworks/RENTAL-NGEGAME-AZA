@@ -1911,6 +1911,14 @@ html.remote-tv .tv-grid { align-content:start; }
   body.aza-member-portal-mode #azaMemberPortal { display:block; }
   .azamp-wrap { width:min(760px,100%); margin:0 auto; }
   .azamp-head { text-align:center; margin:8px 0 24px; }
+  .azamp-logo { width:clamp(92px,22vw,142px); height:auto; display:block; margin:0 auto 12px; filter:drop-shadow(0 0 18px #13cfff70); border-radius:18px; }
+  .azamp-scanbox { margin-top:14px; padding:13px; border:1px solid #35edff45; border-radius:13px; background:linear-gradient(145deg,#07152a,#11102a); }
+  .azamp-scanbtn { width:100%; border:1px solid #35edff88; border-radius:10px; padding:12px; margin-top:8px; color:#eafaff; background:linear-gradient(90deg,#075b78,#44318a); font-weight:800; cursor:pointer; }
+  .azamp-scroll { max-height:none; overflow:visible; }
+  #azampConsoleRows { display:flex; flex-direction:column; gap:10px; }
+  #azampScanner { display:none; margin-top:12px; }
+  #azampScannerCamera { width:100%; max-width:460px; margin:auto; overflow:hidden; border-radius:12px; }
+  @media(max-width:600px){ body.aza-member-portal-mode{overflow-x:hidden} #azaMemberPortal{min-height:100dvh} .azamp-panel{box-shadow:0 10px 28px #0008} }
   .azamp-brand { color:#42eaff; font-weight:900; letter-spacing:3px; font-size:clamp(22px,5vw,32px); text-shadow:0 0 18px #00d9ff65; }
   .azamp-sub { color:#a9b8d5; font-size:12px; letter-spacing:2px; margin-top:7px; }
   .azamp-panel { background:linear-gradient(145deg,#0b1430eF,#11102aeF); border:1px solid #35edff55; border-radius:18px; padding:18px; box-shadow:0 12px 38px #0007,0 0 25px #00d9ff0c; margin-bottom:14px; }
@@ -1945,13 +1953,14 @@ html.remote-tv .tv-grid { align-content:start; }
 <div id="azaMemberPortal">
   <div class="azamp-wrap">
     <header class="azamp-head">
-      <div class="azamp-brand">NGEGAME AZA</div>
+      <img class="azamp-logo" src="assets/logo-ngegame-aza.png" alt="Logo NgeGame AZA"><div class="azamp-brand">NGEGAME AZA</div>
       <div class="azamp-sub">MEMBER PLAYTIME · CEK JAM & BONUS</div>
     </header>
     <section class="azamp-panel">
       <label class="azamp-label" for="azampMemberId">MASUKKAN ID MEMBER</label>
       <input id="azampMemberId" class="azamp-input" type="text" placeholder="Contoh: MBR-XXXXXXXX" autocomplete="off" autocapitalize="characters">
       <button id="azampCheckBtn" class="azamp-btn" type="button" onclick="azaCheckMemberPublic()">CEK JAM MEMBER</button>
+      <div class="azamp-scanbox"><div style="font-weight:900;color:#dffaff">ATAU SCAN QR / BARCODE MEMBER</div><div class="azamp-muted" style="margin-top:5px">Arahkan kamera ke QR pada kartu member.</div><button class="azamp-scanbtn" type="button" id="azampStartScan">📷 BUKA SCANNER KAMERA</button><button class="azamp-scanbtn" type="button" id="azampPickImage">PILIH FOTO QR DARI GALERI</button><input id="azampQrFile" type="file" accept="image/*" capture="environment" style="display:none"><div id="azampScanner"><div id="azampScannerCamera"></div><button class="azamp-scanbtn" type="button" id="azampStopScan">TUTUP SCANNER</button></div></div>
       <div id="azampMessage" class="azamp-message" aria-live="polite">Masukkan ID member untuk melihat statistik bermain.</div>
     </section>
     <section id="azampResult" style="display:none">
@@ -1963,7 +1972,7 @@ html.remote-tv .tv-grid { align-content:start; }
       <div class="azamp-panel">
         <div style="font-weight:900">RINCIAN KATEGORI KONSOL</div>
         <div class="azamp-filter"><label class="azamp-label" for="azampConsoleFilter" style="margin:0">Filter kategori</label><select id="azampConsoleFilter" onchange="azaRenderPublicConsoles()"><option value="all">Semua konsol</option></select></div>
-        <div id="azampConsoleRows"></div>
+        <div id="azampConsoleRows" class="azamp-scroll"></div>
       </div>
       <div class="azamp-foot">Data hanya untuk dilihat. Perubahan jam dan bonus hanya dapat dilakukan melalui sistem AZA.</div>
     </section>
@@ -1972,11 +1981,9 @@ html.remote-tv .tv-grid { align-content:start; }
 </div>
 <script id="aza-member-public-portal-script">
 (function(){
-  function startMemberPortal(){
-    const portalMode = new URLSearchParams(location.search).get('member') === '1';
-    if (!portalMode) return;
-
-    document.body.classList.add('aza-member-portal-mode');
+  const portalMode = new URLSearchParams(location.search).get('member') === '1';
+  if (!portalMode) return;
+  document.body.classList.add('aza-member-portal-mode');
   let publicMemberData = null;
   const $ = id => document.getElementById(id);
   function fmtTime(minutes){
@@ -1985,6 +1992,33 @@ html.remote-tv .tv-grid { align-content:start; }
     if (h && m) return h+' Jam '+m+' Menit';
     if (h) return h+' Jam';
     return m+' Menit';
+  }
+  let azaPortalScanner = null;
+  function extractMemberId(raw){
+    const value=String(raw||'').trim();
+    try { const u=new URL(value); const fromUrl=u.searchParams.get('id')||u.searchParams.get('member')||u.searchParams.get('memberId'); if(fromUrl)return fromUrl.trim().toUpperCase(); } catch(e) {}
+    const match=value.match(/(?:ID\s*MEMBER\s*[:=]?\s*)?([A-Z]{2,8}[-_]?[A-Z0-9]{3,})/i);
+    return (match?match[1]:value).trim().toUpperCase();
+  }
+  async function azaPortalScanSuccess(decoded){
+    const id=extractMemberId(decoded);
+    $('azampMemberId').value=id;
+    $('azampMessage').textContent='QR terbaca. Memuat data member...';
+    if(azaPortalScanner){ try{await azaPortalScanner.stop();}catch(e){} try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
+    $('azampScanner').style.display='none';
+    window.azaCheckMemberPublic();
+  }
+  async function startAzaPortalScanner(){
+    if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Scanner belum termuat. Periksa koneksi internet lalu refresh.'; $('azampMessage').className='azamp-message azamp-error'; return; }
+    $('azampScanner').style.display='block';
+    if(!azaPortalScanner) azaPortalScanner=new Html5Qrcode('azampScannerCamera');
+    try{
+      const cameras=await Html5Qrcode.getCameras();
+      if(!cameras||!cameras.length) throw new Error('Kamera tidak ditemukan. Gunakan pilihan foto dari galeri.');
+      const camera=cameras.find(c=>/back|rear|environment/i.test(c.label))||cameras[cameras.length-1];
+      await azaPortalScanner.start(camera.id,{fps:10,qrbox:{width:230,height:230},aspectRatio:1.0},azaPortalScanSuccess,()=>{});
+      $('azampMessage').textContent='Kamera aktif. Arahkan ke QR pada kartu member.';
+    }catch(err){ $('azampMessage').textContent=(err&&err.message)||'Kamera tidak dapat dibuka. Izinkan akses kamera atau gunakan foto QR.'; $('azampMessage').className='azamp-message azamp-error'; }
   }
   window.azaCheckMemberPublic = function(){
     const id = ($('azampMemberId').value||'').trim().toUpperCase();
@@ -2021,14 +2055,11 @@ html.remote-tv .tv-grid { align-content:start; }
       return '<article class="azamp-console"><div class="azamp-console-top"><div class="azamp-console-name">🎮 '+String(c.consoleType).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><div class="azamp-console-hours">'+fmtTime(c.totalMinutes)+'</div></div><div class="azamp-muted">Progress menuju bonus berikutnya</div><div class="azamp-progress"><span style="width:'+progress+'%"></span></div><div class="azamp-muted">'+(Number(c.totalMinutes||0)%600)+' dari 600 menit untuk bonus berikutnya</div><div class="azamp-bonus"><span>Status bonus</span><span class="azamp-pill '+pillClass+'">'+status+'</span></div><div class="azamp-muted" style="margin-top:8px">Bonus didapat: '+(c.bonusEarnedCount||0)+' · Sudah digunakan: '+(c.bonusUsedCount||0)+' · Tersedia: '+(c.bonusAvailableCount||0)+'</div></article>';
     }).join('');
   };
+  $('azampStartScan').addEventListener('click',startAzaPortalScanner);
+  $('azampStopScan').addEventListener('click',async()=>{ if(azaPortalScanner){try{await azaPortalScanner.stop();}catch(e){} try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null;} $('azampScanner').style.display='none'; });
+  $('azampPickImage').addEventListener('click',()=>$('azampQrFile').click());
+  $('azampQrFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Scanner belum termuat.';return;}try{const reader=new Html5Qrcode('azampScannerCamera');const decoded=await reader.scanFile(file,true);await azaPortalScanSuccess(decoded); }catch(err){$('azampMessage').textContent='QR tidak terbaca. Pastikan foto jelas dan QR tidak terpotong.';$('azampMessage').className='azamp-message azamp-error';}finally{e.target.value='';}});
   $('azampMemberId').addEventListener('keydown',e=>{if(e.key==='Enter')window.azaCheckMemberPublic();});
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startMemberPortal);
-  } else {
-    startMemberPortal();
-  }
 })();
 </script>
 
