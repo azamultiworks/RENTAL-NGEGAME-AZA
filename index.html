@@ -1972,9 +1972,11 @@ html.remote-tv .tv-grid { align-content:start; }
 </div>
 <script id="aza-member-public-portal-script">
 (function(){
-  const portalMode = new URLSearchParams(location.search).get('member') === '1';
-  if (!portalMode) return;
-  document.body.classList.add('aza-member-portal-mode');
+  function startMemberPortal(){
+    const portalMode = new URLSearchParams(location.search).get('member') === '1';
+    if (!portalMode) return;
+
+    document.body.classList.add('aza-member-portal-mode');
   let publicMemberData = null;
   const $ = id => document.getElementById(id);
   function fmtTime(minutes){
@@ -2020,6 +2022,13 @@ html.remote-tv .tv-grid { align-content:start; }
     }).join('');
   };
   $('azampMemberId').addEventListener('keydown',e=>{if(e.key==='Enter')window.azaCheckMemberPublic();});
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startMemberPortal);
+  } else {
+    startMemberPortal();
+  }
 })();
 </script>
 
