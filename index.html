@@ -1911,7 +1911,7 @@ html.remote-tv .tv-grid { align-content:start; }
 </style>
 
 <style id="member-card-template-layout">
-#memberCardSurface > div:last-child { flex:0 0 27.5% !important; width:27.5% !important; min-width:0 !important; padding:0 !important; background:transparent !important; border:0 !important; }
+#memberCardSurface > div:last-child { flex:0 0 26% !important; width:26% !important; min-width:0 !important; padding:2% !important; background:transparent !important; border:0 !important; }
 #memberCardSurface #memberCardQr { flex:0 0 auto !important; width:100% !important; max-width:none !important; height:100% !important; max-height:none !important; padding:0 !important; border-radius:0 !important; box-shadow:none !important; background:#fff !important; }
 #memberCardSurface #memberCardQr img, #memberCardSurface #memberCardQr canvas { width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
 </style>
@@ -3561,10 +3561,10 @@ function showMemberCard(memberId) {
       <div id="memberCardSurface" style="width:100%;aspect-ratio:1.574/1;max-width:700px;margin:0 auto 18px;border-radius:12px;overflow:hidden;position:relative;text-align:left;background:#3516a5;box-shadow:0 0 12px #35edff66;color:#fff">
         <img src="${MEMBER_CARD_TEMPLATE}" alt="Desain Member Card" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill">
         <div style="position:absolute;inset:0;z-index:1;pointer-events:none">
-          <div id="memberCardName" style="position:absolute;left:9%;top:44%;width:52%;font:900 clamp(12px,3.2vw,22px) Arial,sans-serif;color:#fff;line-height:1.08;overflow-wrap:anywhere;text-shadow:1px 2px 3px #17234a"></div>
-          <div id="memberCardId" style="position:absolute;left:9%;top:63%;width:52%;font:900 clamp(10px,2.5vw,18px) Arial,sans-serif;color:#fff;overflow-wrap:anywhere;text-shadow:1px 2px 3px #17234a"></div>
+          <div id="memberCardName" style="position:absolute;left:9%;top:47%;width:52%;font:900 clamp(12px,3.2vw,22px) Arial,sans-serif;color:#fff;line-height:1.08;overflow-wrap:anywhere;text-shadow:1px 2px 3px #17234a"></div>
+          <div id="memberCardId" style="position:absolute;left:9%;top:66%;width:52%;font:900 clamp(10px,2.5vw,18px) Arial,sans-serif;color:#fff;overflow-wrap:anywhere;text-shadow:1px 2px 3px #17234a"></div>
         </div>
-        <div style="position:absolute;z-index:2;left:66.8%;top:29%;width:27.5%;aspect-ratio:1;background:#fff;padding:1%;box-sizing:border-box;border-radius:5%;display:flex;align-items:center;justify-content:center;overflow:hidden">
+        <div style="position:absolute;z-index:2;left:67.2%;top:30%;width:26%;aspect-ratio:1;background:#fff;padding:2%;box-sizing:border-box;border-radius:5%;display:flex;align-items:center;justify-content:center;overflow:hidden">
           <div id="memberCardQr" aria-label="QR Code Member" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff"></div>
         </div>
       </div>
@@ -3634,16 +3634,16 @@ async function downloadMemberCard(format) {
   ctx.font = "900 76px Arial, Helvetica, sans-serif";
   while (ctx.measureText(displayName).width > 1050 && displayName.length > 3) displayName = displayName.slice(0, -1);
   if (displayName !== name) displayName = displayName.slice(0, -1) + "…";
-  ctx.fillText(displayName || "-", 180, 600);
+  ctx.fillText(displayName || "-", 180, 640);
   ctx.font = "900 66px Arial, Helvetica, sans-serif";
-  ctx.fillText(id, 180, 840);
+  ctx.fillText(id, 180, 880);
   ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
 
   const qrSource = qrCanvas || qrImage;
-  const qrSize = 540;
+  const qrSize = 520;
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(1330, 360, qrSize, qrSize);
-  ctx.drawImage(qrSource, 1342, 372, qrSize - 24, qrSize - 24);
+  ctx.fillRect(1350, 383, qrSize, qrSize);
+  ctx.drawImage(qrSource, 1362, 395, qrSize - 24, qrSize - 24);
 
   const type = String(format || "png").toLowerCase() === "jpg" ? "jpeg" : "png";
   const mime = type === "jpeg" ? "image/jpeg" : "image/png";
@@ -3671,8 +3671,8 @@ function printMemberCard() {
     .card{width:85.6mm;height:54mm;position:relative;overflow:hidden;background:#3516a5}
     .template{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
     .name,.id{position:absolute;left:9%;width:52%;color:#fff;font-weight:900;text-shadow:.2mm .3mm .5mm #17234a;overflow-wrap:anywhere;line-height:1.08}
-    .name{top:44%;font-size:4.4mm}.id{top:63%;font-size:3.7mm}
-    .qr-wrap{position:absolute;left:66.8%;top:29%;width:27.5%;aspect-ratio:1;background:#fff;padding:1%;border-radius:1.5mm;display:flex;align-items:center;justify-content:center}
+    .name{top:47%;font-size:4.4mm}.id{top:66%;font-size:3.7mm}
+    .qr-wrap{position:absolute;left:67.2%;top:30%;width:26%;aspect-ratio:1;background:#fff;padding:2%;border-radius:1.5mm;display:flex;align-items:center;justify-content:center}
     .qr{width:100%;height:100%;object-fit:contain}
     @media screen{body{margin:0 auto;background:#ddd}.card{box-shadow:0 1mm 4mm #555}}
   </style></head><body><div class="card"><img class="template" src="${MEMBER_CARD_TEMPLATE}" alt=""><div class="name">${escapeHtml(name)}</div><div class="id">${escapeHtml(id)}</div><div class="qr-wrap"><img class="qr" src="${qr}" alt="QR Member"></div></div><script>window.onload=()=>setTimeout(()=>window.print(),700)<\/script></body></html>`);
