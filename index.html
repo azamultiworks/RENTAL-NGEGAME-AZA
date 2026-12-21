@@ -1673,48 +1673,6 @@ footer {
   }
 }
 
-
-/* FIX KHUSUS: area daftar member dapat di-scroll vertikal tanpa mengubah bagian lain */
-#page-member {
-  min-height: 0 !important;
-}
-#page-member > .member-list-panel {
-  min-height: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-}
-#page-member > .member-list-panel #memberList {
-  display: block !important;
-  flex: 1 1 0% !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  max-height: 100% !important;
-  overflow-y: scroll !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  touch-action: pan-y;
-  scrollbar-width: thin;
-}
-#page-member > .member-list-panel #memberList > div {
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: visible;
-}
-@media (max-width: 900px) {
-  #page-member > .member-list-panel {
-    flex: 1 1 auto !important;
-    height: 62vh !important;
-    max-height: 620px !important;
-    min-height: 260px !important;
-  }
-  #page-member > .member-list-panel #memberList {
-    height: 0 !important;
-    min-height: 0 !important;
-  }
-}
-
 </style>
 
   
@@ -1956,7 +1914,7 @@ html.remote-tv .tv-grid { align-content:start; }
   .azamp-logo { width:clamp(92px,22vw,142px); height:auto; display:block; margin:0 auto 12px; filter:drop-shadow(0 0 18px #13cfff70); border-radius:18px; }
   .azamp-scanbox { margin-top:14px; padding:13px; border:1px solid #35edff45; border-radius:13px; background:linear-gradient(145deg,#07152a,#11102a); }
   .azamp-scanbtn { width:100%; border:1px solid #35edff88; border-radius:10px; padding:12px; margin-top:8px; color:#eafaff; background:linear-gradient(90deg,#075b78,#44318a); font-weight:800; cursor:pointer; }
-  .azamp-scroll { max-height:none; overflow:visible; }
+  .azamp-scroll { max-height:55vh; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding-right:6px; scrollbar-width:thin; scrollbar-color:#35edff55 transparent; }
   #azampConsoleRows { display:flex; flex-direction:column; gap:10px; }
   #azampScanner { display:none; margin-top:12px; }
   #azampScannerCamera { width:100%; max-width:460px; margin:auto; overflow:hidden; border-radius:12px; }
