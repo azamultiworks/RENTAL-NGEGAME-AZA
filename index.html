@@ -1994,12 +1994,12 @@ html.remote-tv .tv-grid { align-content:start; }
   <div class="azamp-wrap">
     <header class="azamp-head">
       <img class="azamp-logo" src="assets/logo-ngegame-aza.png" alt="Logo NgeGame AZA"><div class="azamp-brand">NGEGAME AZA</div>
-      <div class="azamp-sub">MEMBER PLAYTIME · CEK JAM & BONUS</div>
+      <div class="azamp-sub">MEMBER PLAYTIME · CEK POINT & BONUS</div>
     </header>
     <section class="azamp-panel">
       <label class="azamp-label" for="azampMemberId">MASUKKAN ID MEMBER</label>
       <input id="azampMemberId" class="azamp-input" type="text" placeholder="Contoh: MBR-XXXXXXXX" autocomplete="off" autocapitalize="characters">
-      <button id="azampCheckBtn" class="azamp-btn" type="button" onclick="azaCheckMemberPublic()">CEK JAM MEMBER</button>
+      <button id="azampCheckBtn" class="azamp-btn" type="button" onclick="azaCheckMemberPublic()">CEK POINT MEMBER</button>
       <div class="azamp-scanbox"><div style="font-weight:900;color:#dffaff">ATAU SCAN QR / BARCODE MEMBER</div><div class="azamp-muted" style="margin-top:5px">Arahkan kamera ke QR pada kartu member.</div><button class="azamp-scanbtn" type="button" id="azampStartScan">📷 BUKA SCANNER KAMERA</button><button class="azamp-scanbtn" type="button" id="azampPickImage">PILIH FOTO QR DARI GALERI</button><input id="azampQrFile" type="file" accept="image/*" style="display:none"><div id="azampScanner"><div id="azampScannerCamera"></div><button class="azamp-scanbtn" type="button" id="azampStopScan">TUTUP SCANNER</button></div></div>
       <div id="azampMessage" class="azamp-message" aria-live="polite">Masukkan ID member untuk melihat statistik bermain.</div>
     </section>
@@ -2011,14 +2011,14 @@ html.remote-tv .tv-grid { align-content:start; }
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('png')">⬇ Download Kartu PNG</button>
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('jpg')">⬇ Download Kartu JPG</button>
         </div>
-        <div class="azamp-total"><strong id="azampGrandTotal">0 Jam</strong><span class="azamp-muted">TOTAL SELURUH WAKTU BERMAIN</span></div>
+        <div class="azamp-total"><strong id="azampGrandTotal">0 Point</strong><span class="azamp-muted">TOTAL POINT BERMAIN</span></div>
       </div>
       <div class="azamp-panel">
         <div style="font-weight:900">RINCIAN KATEGORI KONSOL</div>
         <div class="azamp-filter"><label class="azamp-label" for="azampConsoleFilter" style="margin:0">Filter kategori</label><select id="azampConsoleFilter" onchange="azaRenderPublicConsoles()"><option value="all">Semua konsol</option></select></div>
         <div id="azampConsoleRows" class="azamp-scroll"></div>
       </div>
-      <div class="azamp-foot">Data hanya untuk dilihat. Perubahan jam dan bonus hanya dapat dilakukan melalui sistem AZA.</div>
+      <div class="azamp-foot">Data hanya untuk dilihat. Perubahan Point dan bonus hanya dapat dilakukan melalui sistem AZA.</div>
     </section>
     <footer class="azamp-foot">RENTAL PLAYSTATION · NGEGAME AZA</footer>
   </div>
@@ -2032,10 +2032,8 @@ html.remote-tv .tv-grid { align-content:start; }
   const $ = id => document.getElementById(id);
   function fmtTime(minutes){
     minutes = Math.max(0, Number(minutes)||0);
-    const h = Math.floor(minutes/60), m = minutes%60;
-    if (h && m) return h+' Jam '+m+' Menit';
-    if (h) return h+' Jam';
-    return m+' Menit';
+    const points = minutes / 60;
+    return points.toLocaleString('id-ID', {minimumFractionDigits: points % 1 ? 1 : 0, maximumFractionDigits: 1}) + ' Point';
   }
   let azaPortalScanner = null;
   function extractMemberId(raw){
@@ -2072,7 +2070,7 @@ html.remote-tv .tv-grid { align-content:start; }
     msg.className='azamp-message'; msg.textContent='Mengambil data member...';
     $('azampResult').style.display='none';
     google.script.run.withSuccessHandler(data=>{
-      btn.disabled=false; btn.textContent='CEK JAM MEMBER';
+      btn.disabled=false; btn.textContent='CEK POINT MEMBER';
       publicMemberData=data;
       $('azampMemberName').textContent=data.name||'Member AZA';
       $('azampMemberCode').textContent='ID MEMBER: '+data.id;
@@ -2083,7 +2081,7 @@ html.remote-tv .tv-grid { align-content:start; }
       msg.textContent='Data berhasil ditemukan. Halaman ini hanya bisa melihat data.';
       azaRenderPublicConsoles();
     }).withFailureHandler(err=>{
-      btn.disabled=false; btn.textContent='CEK JAM MEMBER';
+      btn.disabled=false; btn.textContent='CEK POINT MEMBER';
       msg.className='azamp-message azamp-error'; msg.textContent=(err&&err.message)||'Data member tidak dapat ditemukan.';
     }).getMemberPublicData(id);
   };
@@ -2127,12 +2125,12 @@ html.remote-tv .tv-grid { align-content:start; }
     const target=$('azampConsoleRows'); if(!target||!publicMemberData)return;
     const selected=$('azampConsoleFilter').value;
     const consoles=(publicMemberData.consoles||[]).filter(c=>selected==='all'||c.consoleId===selected);
-    if(!consoles.length){target.innerHTML='<div class="azamp-empty">Belum ada catatan jam bermain untuk kategori ini.</div>';return;}
+    if(!consoles.length){target.innerHTML='<div class="azamp-empty">Belum ada catatan point bermain untuk kategori ini.</div>';return;}
     target.innerHTML=consoles.map(c=>{
       const progress=(Number(c.totalMinutes||0)%600)/600*100;
       const status=c.bonusStatus||'Belum mendapatkan bonus';
       const pillClass=c.bonusAvailableCount>0?'good':(c.bonusUsedCount>0?'wait':'');
-      return '<article class="azamp-console"><div class="azamp-console-top"><div class="azamp-console-name">🎮 '+String(c.consoleType).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><div class="azamp-console-hours">'+fmtTime(c.totalMinutes)+'</div></div><div class="azamp-muted">Progress menuju bonus berikutnya</div><div class="azamp-progress"><span style="width:'+progress+'%"></span></div><div class="azamp-muted">'+(Number(c.totalMinutes||0)%600)+' dari 600 menit untuk bonus berikutnya</div><div class="azamp-bonus"><span>Status bonus</span><span class="azamp-pill '+pillClass+'">'+status+'</span></div><div class="azamp-muted" style="margin-top:8px">Bonus didapat: '+(c.bonusEarnedCount||0)+' · Sudah digunakan: '+(c.bonusUsedCount||0)+' · Tersedia: '+(c.bonusAvailableCount||0)+'</div></article>';
+      return '<article class="azamp-console"><div class="azamp-console-top"><div class="azamp-console-name">🎮 '+String(c.consoleType).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><div class="azamp-console-hours">'+fmtTime(c.totalMinutes)+'</div></div><div class="azamp-muted">Progress menuju bonus berikutnya · Target 10 Point</div><div class="azamp-progress"><span style="width:'+progress+'%"></span></div><div class="azamp-muted">'+(Number(c.totalMinutes||0)%600)+' dari 600 menit untuk bonus berikutnya</div><div class="azamp-bonus"><span>Status bonus</span><span class="azamp-pill '+pillClass+'">'+status+'</span></div><div class="azamp-muted" style="margin-top:8px">Bonus didapat: '+(c.bonusEarnedCount||0)+' · Sudah digunakan: '+(c.bonusUsedCount||0)+' · Tersedia: '+(c.bonusAvailableCount||0)+'</div></article>';
     }).join('');
   };
   $('azampStartScan').addEventListener('click',startAzaPortalScanner);
