@@ -1673,6 +1673,48 @@ footer {
   }
 }
 
+
+/* FIX KHUSUS: area daftar member dapat di-scroll vertikal tanpa mengubah bagian lain */
+#page-member {
+  min-height: 0 !important;
+}
+#page-member > .member-list-panel {
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#page-member > .member-list-panel #memberList {
+  display: block !important;
+  flex: 1 1 0% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow-y: scroll !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+#page-member > .member-list-panel #memberList > div {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+@media (max-width: 900px) {
+  #page-member > .member-list-panel {
+    flex: 1 1 auto !important;
+    height: 62vh !important;
+    max-height: 620px !important;
+    min-height: 260px !important;
+  }
+  #page-member > .member-list-panel #memberList {
+    height: 0 !important;
+    min-height: 0 !important;
+  }
+}
+
 </style>
 
   
