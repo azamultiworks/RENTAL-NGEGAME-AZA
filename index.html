@@ -2054,71 +2054,72 @@ html.remote-tv .tv-grid { align-content:start; }
 </div>
 
 <style id="aza-member-portal-desktop-landscape">
-/* Portal member: tata letak landscape hanya untuk layar PC; tampilan HP tetap memakai layout semula. */
-@media (min-width: 901px) and (orientation: landscape) {
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azaMemberPortal {
-    padding: 14px 22px 20px;
+/* Desktop landscape untuk portal biasa DAN mode asisten. HP tidak berubah. */
+@media screen and (min-width: 901px) and (orientation: landscape) {
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal {
+    padding: 12px 22px 18px;
+    min-height: 100vh;
+    height: auto;
   }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-wrap {
-    width: min(1500px, 100%);
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap,
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap {
+    width: min(1560px, 100%);
+    margin: 0 auto;
     display: grid;
-    grid-template-columns: minmax(320px, .88fr) minmax(480px, 1.12fr);
+    grid-template-columns: minmax(340px, .88fr) minmax(500px, 1.12fr);
     grid-template-rows: auto auto 1fr auto;
-    gap: 12px 16px;
+    gap: 12px 18px;
     align-items: start;
   }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-head {
+  body.aza-member-portal-mode .azamp-head,
+  body.aza-member-assistant-mode .azamp-head {
     grid-column: 1 / -1;
     margin: 0 0 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 18px;
+    gap: 16px;
     text-align: left;
   }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-logo {
-    width: 64px;
+  body.aza-member-portal-mode .azamp-logo,
+  body.aza-member-assistant-mode .azamp-logo { width: 62px; margin: 0; }
+  body.aza-member-portal-mode .azamp-sub,
+  body.aza-member-assistant-mode .azamp-sub { margin-top: 3px; }
+  body.aza-member-assistant-mode #azaAssistantPanel {
+    grid-column: 1;
+    grid-row: 2;
     margin: 0;
+    padding: 16px;
   }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-sub { margin-top: 3px; }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-wrap > section.azamp-panel {
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel),
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel) {
     grid-column: 1;
     margin: 0;
   }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampResult {
+  body.aza-member-portal-mode #azampResult,
+  body.aza-member-assistant-mode #azampResult {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 2 / span 3;
     display: grid;
     grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     gap: 12px;
     align-items: start;
   }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampResult > .azamp-panel {
-    margin: 0;
-    min-width: 0;
-  }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampResult > .azamp-panel:first-child {
-    grid-column: 1;
-  }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampRemainingPanel {
-    grid-column: 1;
-  }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampResult > .azamp-panel:last-of-type {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-scroll {
-    max-height: min(48vh, 430px);
-    overflow-y: auto;
-  }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-panel {
-    padding: 14px;
-    margin-bottom: 0;
-  }
-  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-foot {
-    grid-column: 1 / -1;
-    margin-top: 0;
-  }
+  body.aza-member-portal-mode #azampResult > .azamp-panel,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel { margin: 0; min-width: 0; }
+  body.aza-member-portal-mode #azampResult > .azamp-panel:first-child,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel:first-child { grid-column: 1; }
+  body.aza-member-portal-mode #azampRemainingPanel,
+  body.aza-member-assistant-mode #azampRemainingPanel { grid-column: 1; }
+  body.aza-member-portal-mode #azampResult > .azamp-panel:last-of-type,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel:last-of-type { grid-column: 2; grid-row: 1 / span 2; }
+  body.aza-member-portal-mode .azamp-scroll,
+  body.aza-member-assistant-mode .azamp-scroll { max-height: min(48vh, 430px); overflow-y: auto; }
+  body.aza-member-portal-mode .azamp-panel,
+  body.aza-member-assistant-mode .azamp-panel { padding: 14px; margin-bottom: 0; }
+  body.aza-member-portal-mode .azamp-foot,
+  body.aza-member-assistant-mode .azamp-foot { grid-column: 1 / -1; margin-top: 0; }
 }
 </style>
 
