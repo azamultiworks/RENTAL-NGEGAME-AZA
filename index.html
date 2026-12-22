@@ -2533,7 +2533,7 @@ function openNoteModal(type,index=null) {
   editingNote = {type,index};
   const old = index===null ? {} : (operationalNotes[type]||[])[index]||{};
   const fields = type==='remaining'
-    ? [['memberId','Pilih Member','member'],['name','Nama pemain','text'],['console','Console','select',['PS3','PS4','NS','XBOX']],['time','Sisa waktu (contoh: 30 menit / 1 jam)','text']]
+    ? [['memberId','Jenis pemain','member'],['name','Nama pemain','text'],['console','Console','select',['PS3','PS4','NS','XBOX']],['time','Sisa waktu (contoh: 30 menit / 1 jam)','text']]
     : type==='booking'
       ? [['tv','TV','select',['TV 1','TV 2','TV 3','TV 4']],['name','Nama pemesan','text'],['date','Tanggal','date'],['time','Jam booking','time'],['details','Catatan (opsional)','text']]
       : [['tv','TV','select',['TV 1','TV 2','TV 3','TV 4']],['name','Nama penyewa','text'],['amount','Nominal belum dibayar (Rp)','number'],['details','Keterangan (opsional)','text']];
@@ -2541,8 +2541,8 @@ function openNoteModal(type,index=null) {
   fields.forEach(([key,label,kind,options])=>{
     html+='<div><label for="noteField_'+key+'">'+label+'</label>';
     if(kind==='select') html+='<select id="noteField_'+key+'">'+options.map(v=>'<option '+(old[key]===v?'selected':'')+'>'+v+'</option>').join('')+'</select>';
-    else if(kind==='member') html+='<select id="noteField_memberId" onchange="syncRemainingMemberName()"><option value="">Pilih member terdaftar</option>'+((cachedMemberRows||[]).map(m=>'<option value="'+escapeHtml(String(m.id||''))+'" '+(String(old.memberId||'')===String(m.id||'')?'selected':'')+'>'+escapeHtml(String(m.name||''))+' · '+escapeHtml(String(m.id||''))+'</option>').join(''))+'</select>';
-    else html+='<input id="noteField_'+key+'" type="'+kind+'" value="'+escapeHtml(String(old[key]||''))+'" placeholder="'+label+'" '+(type==='remaining'&&key==='name'?'readonly':'')+'>';
+    else if(kind==='member') html+='<select id="noteField_memberId" onchange="syncRemainingMemberName()"><option value="" '+(!old.memberId?'selected':'')+'>Non-member / input manual</option><optgroup label="Member terdaftar">'+((cachedMemberRows||[]).map(m=>'<option value="'+escapeHtml(String(m.id||''))+'" '+(String(old.memberId||'')===String(m.id||'')?'selected':'')+'>'+escapeHtml(String(m.name||''))+' · '+escapeHtml(String(m.id||''))+'</option>').join(''))+'</optgroup></select>';
+    else html+='<input id="noteField_'+key+'" type="'+kind+'" value="'+escapeHtml(String(old[key]||''))+'" placeholder="'+label+'" '+(type==='remaining'&&key==='name'&&old.memberId?'readonly':'')+'>';
     html+='</div>';
   });
   html+='</div><div class="note-modal-actions"><button type="button" onclick="closeNoteModal()">Batal</button><button type="button" class="primary" style="width:auto" onclick="saveOperationalNote()">Simpan</button></div><div id="noteModalMessage"></div></div></div>';
@@ -2552,7 +2552,7 @@ function openNoteModal(type,index=null) {
     if(!cachedMemberRows.length) google.script.run.withSuccessHandler(rows=>{
       cachedMemberRows=rows||[];
       const select=document.getElementById('noteField_memberId');
-      if(select){const keep=String(old.memberId||'');select.innerHTML='<option value="">Pilih member terdaftar</option>'+cachedMemberRows.map(m=>'<option value="'+escapeHtml(String(m.id||''))+'" '+(keep===String(m.id||'')?'selected':'')+'>'+escapeHtml(String(m.name||''))+' · '+escapeHtml(String(m.id||''))+'</option>').join('');syncRemainingMemberName();}
+      if(select){const keep=String(old.memberId||'');select.innerHTML='<option value="" '+(!keep?'selected':'')+'>Non-member / input manual</option><optgroup label="Member terdaftar">'+cachedMemberRows.map(m=>'<option value="'+escapeHtml(String(m.id||''))+'" '+(keep===String(m.id||'')?'selected':'')+'>'+escapeHtml(String(m.name||''))+' · '+escapeHtml(String(m.id||''))+'</option>').join('');syncRemainingMemberName();}
     }).getMembers();
     else syncRemainingMemberName();
   }
@@ -2563,7 +2563,7 @@ function syncRemainingMemberName(){
   const name=document.getElementById('noteField_name');
   if(!select||!name)return;
   const member=(cachedMemberRows||[]).find(m=>String(m.id)===String(select.value));
-  name.value=member?member.name:'';
+  if(member){name.value=member.name;name.readOnly=true;}else{name.readOnly=false;if(!name.value)name.placeholder='Masukkan nama pemain non-member';}
 }
 
 function closeNoteModal(){document.getElementById('noteModalBackdrop')?.remove();editingNote=null;}
@@ -2575,7 +2575,6 @@ function saveOperationalNote(){
   const item={}; keys.forEach(k=>item[k]=document.getElementById('noteField_'+k)?.value.trim()||'');
   if(type==='remaining'&&item.memberId){const member=(cachedMemberRows||[]).find(m=>String(m.id)===String(item.memberId));if(member)item.name=member.name;}
   if(!item.name){document.getElementById('noteModalMessage').textContent='Nama wajib diisi.';return;}
-  if(type==='remaining'&&!item.memberId){document.getElementById('noteModalMessage').textContent='Pilih member agar sisa waktu muncul di Portal Member.';return;}
   if(type==='remaining'&&!item.time){document.getElementById('noteModalMessage').textContent='Sisa waktu wajib diisi.';return;}
   if(index===null) operationalNotes[type].push(item); else operationalNotes[type][index]=item;
   persistOperationalNotes();
