@@ -2542,7 +2542,7 @@ function openNoteModal(type,index=null) {
   fields.forEach(([key,label,kind,options])=>{
     html+='<div><label for="noteField_'+key+'">'+label+'</label>';
     if(kind==='select') html+='<select id="noteField_'+key+'">'+options.map(v=>'<option '+(old[key]===v?'selected':'')+'>'+v+'</option>').join('')+'</select>';
-    else if(kind==='member') html+='<select id="noteField_memberId" onchange="syncRemainingMemberName()"><option value="" '+(!old.memberId?'selected':'')+'>Non-member / input manual</option><optgroup label="Member terdaftar">'+((cachedMemberRows||[]).map(m=>'<option value="'+escapeHtml(String(m.id||''))+'" '+(String(old.memberId||'')===String(m.id||'')?'selected':'')+'>'+escapeHtml(String(m.name||''))+' · '+escapeHtml(String(m.id||''))+'</option>').join(''))+'</optgroup></select>';
+    else if(kind==='member') html+='<input id="noteMemberSearch" type="search" autocomplete="off" placeholder="Cari nama, ID, atau tempel QR member..." oninput="filterRemainingMemberOptions()" style="margin-bottom:8px"><select id="noteField_memberId" onchange="syncRemainingMemberName()"><option value="" '+(!old.memberId?'selected':'')+'>Non-member / input manual</option>'+remainingMemberOptionHtml('',old.memberId||'')+'</select><small style="display:block;margin-top:5px;color:#9aa4b2">Ketik nama, ID, atau isi QR untuk menyaring daftar member.</small>';
     else html+='<input id="noteField_'+key+'" type="'+kind+'" value="'+escapeHtml(String(old[key]||''))+'" placeholder="'+label+'" '+(type==='remaining'&&key==='name'&&old.memberId?'readonly':'')+'>';
     html+='</div>';
   });
@@ -2553,10 +2553,30 @@ function openNoteModal(type,index=null) {
     if(!cachedMemberRows.length) google.script.run.withSuccessHandler(rows=>{
       cachedMemberRows=rows||[];
       const select=document.getElementById('noteField_memberId');
-      if(select){const keep=String(old.memberId||'');select.innerHTML='<option value="" '+(!keep?'selected':'')+'>Non-member / input manual</option><optgroup label="Member terdaftar">'+cachedMemberRows.map(m=>'<option value="'+escapeHtml(String(m.id||''))+'" '+(keep===String(m.id||'')?'selected':'')+'>'+escapeHtml(String(m.name||''))+' · '+escapeHtml(String(m.id||''))+'</option>').join('');syncRemainingMemberName();}
+      if(select){const keep=String(old.memberId||'');select.innerHTML='<option value="" '+(!keep?'selected':'')+'>Non-member / input manual</option>'+remainingMemberOptionHtml('',keep);syncRemainingMemberName();}
     }).getMembers();
     else syncRemainingMemberName();
   }
+}
+
+
+function remainingMemberOptionHtml(query='',selectedId=''){
+  const q=String(query||'').trim().toLowerCase();
+  const rows=(cachedMemberRows||[]).filter(m=>{
+    const vals=[m.name,m.id,m.qr,m.qrCode,m.qrUrl,m.qrURL,m.qr_code].map(v=>String(v||'').toLowerCase());
+    return !q||vals.some(v=>v.includes(q));
+  }).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'id',{sensitivity:'base'}));
+  return '<optgroup label="Member terdaftar">'+rows.map(m=>'<option value="'+escapeHtml(String(m.id||''))+'" '+(String(selectedId)===String(m.id||'')?'selected':'')+'>'+escapeHtml(String(m.name||''))+' · '+escapeHtml(String(m.id||''))+'</option>').join('')+'</optgroup>';
+}
+
+function filterRemainingMemberOptions(){
+  const search=document.getElementById('noteMemberSearch');
+  const select=document.getElementById('noteField_memberId');
+  if(!search||!select)return;
+  const keep=select.value;
+  select.innerHTML='<option value="">Non-member / input manual</option>'+remainingMemberOptionHtml(search.value,keep);
+  if(keep && !Array.from(select.options).some(o=>o.value===keep))select.value='';
+  syncRemainingMemberName();
 }
 
 function syncRemainingMemberName(){
