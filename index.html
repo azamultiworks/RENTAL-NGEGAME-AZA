@@ -11,7 +11,8 @@
     (function () {
       var manifestLink = document.createElement('link');
       manifestLink.rel = 'manifest';
-      manifestLink.href = new URLSearchParams(window.location.search).get('member') === '1'
+      var pageParams = new URLSearchParams(window.location.search);
+      manifestLink.href = (pageParams.get('member') === '1' || pageParams.get('assistant') === '1')
         ? './manifest-member.webmanifest'
         : './manifest.webmanifest';
       document.head.appendChild(manifestLink);
@@ -1924,6 +1925,15 @@ html.remote-tv .tv-grid { align-content:start; }
 <style id="aza-member-portal-style">
   body.aza-member-portal-mode { margin:0; min-height:100vh; background:radial-gradient(ellipse at 15% 0%,#10274b 0,transparent 42%),radial-gradient(ellipse at 90% 90%,#281044 0,transparent 42%),#050816; color:#eef5ff; font-family:Arial,sans-serif; }
   body.aza-member-portal-mode .app-shell { display:none !important; }
+  /* Mode asisten berjalan sebagai overlay di atas Dashboard billing. */
+  body.aza-member-assistant-mode #azaMemberPortal { display:none; position:fixed; inset:0; z-index:999999; min-height:100dvh; height:100dvh; overflow:auto; box-sizing:border-box; padding:24px 16px 40px; background:radial-gradient(ellipse at 15% 0%,#10274b 0,transparent 42%),radial-gradient(ellipse at 90% 90%,#281044 0,transparent 42%),rgba(5,8,22,.97); color:#eef5ff; }
+  body.aza-member-assistant-mode.aza-assistant-session #azaMemberPortal { display:block; }
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap > :not(.azamp-head):not(#azaAssistantPanel) { display:none !important; }
+  body.aza-member-assistant-mode.aza-assistant-session #azaMemberPortal > .azamp-wrap > :not(.azamp-head):not(#azaAssistantPanel) { display:block !important; }
+  body.aza-member-assistant-mode.aza-assistant-session #azaAssistantPanel { display:block !important; }
+  #azaAssistantWakeEnable { display:none; }
+  body.aza-member-assistant-mode #azaAssistantWakeEnable { display:block; position:fixed; right:18px; bottom:18px; z-index:999998; border:1px solid #35edff; border-radius:999px; padding:12px 17px; background:linear-gradient(90deg,#075b78,#44318a); color:#fff; font-weight:900; box-shadow:0 6px 22px #0008; cursor:pointer; }
+  body.aza-member-assistant-mode.aza-assistant-session #azaMemberPortal > .azamp-wrap > .azamp-head { display:block !important; }
   #azaMemberPortal { display:none; min-height:100vh; box-sizing:border-box; padding:28px 16px 44px; }
   body.aza-member-portal-mode #azaMemberPortal { display:block; }
   .azamp-wrap { width:min(760px,100%); margin:0 auto; }
@@ -1936,6 +1946,11 @@ html.remote-tv .tv-grid { align-content:start; }
   #azampScanner { display:none; margin-top:12px; }
   #azampScannerCamera { width:100%; max-width:460px; margin:auto; overflow:hidden; border-radius:12px; }
   @media(max-width:600px){ body.aza-member-portal-mode{overflow-x:hidden} #azaMemberPortal{min-height:100dvh} .azamp-panel{box-shadow:0 10px 28px #0008} }
+  body.aza-member-assistant-mode #azaAssistantPanel { display:none !important; border-color:#35edff99; box-shadow:0 0 30px #00d9ff20; }
+  body.aza-member-assistant-mode.aza-assistant-session #azaAssistantPanel { display:block !important; }
+  #azaAssistantWakeEnable { display:none; }
+  body.aza-member-assistant-mode #azaAssistantWakeEnable { display:block; position:fixed; right:18px; bottom:18px; z-index:999998; border:1px solid #35edff; border-radius:999px; padding:12px 17px; background:linear-gradient(90deg,#075b78,#44318a); color:#fff; font-weight:900; box-shadow:0 6px 22px #0008; cursor:pointer; }
+  body.aza-member-assistant-mode .azamp-head { margin-bottom:16px; }
   .azamp-brand { color:#42eaff; font-weight:900; letter-spacing:3px; font-size:clamp(22px,5vw,32px); text-shadow:0 0 18px #00d9ff65; }
   .azamp-sub { color:#a9b8d5; font-size:12px; letter-spacing:2px; margin-top:7px; }
   .azamp-panel { background:linear-gradient(145deg,#0b1430eF,#11102aeF); border:1px solid #35edff55; border-radius:18px; padding:18px; box-shadow:0 12px 38px #0007,0 0 25px #00d9ff0c; margin-bottom:14px; }
@@ -1990,12 +2005,21 @@ html.remote-tv .tv-grid { align-content:start; }
     overflow: visible !important;
   }
 </style>
+<button id="azaAssistantWakeEnable" type="button">🎙️ Aktifkan Asisten Member AZA</button>
 <div id="azaMemberPortal">
   <div class="azamp-wrap">
     <header class="azamp-head">
       <img class="azamp-logo" src="assets/logo-ngegame-aza.png" alt="Logo NgeGame AZA"><div class="azamp-brand">NGEGAME AZA</div>
       <div class="azamp-sub">MEMBER PLAYTIME · CEK POINT & BONUS</div>
     </header>
+    <section id="azaAssistantPanel" class="azamp-panel" style="display:none;text-align:center">
+      <div style="font-size:34px;margin-bottom:8px">🎙️</div>
+      <div style="font-size:20px;font-weight:900;color:#42eaff">ASISTEN MEMBER AZA</div>
+      <div id="azaAssistantStatus" style="margin:12px 0;color:#eafaff;font-size:15px">Asisten siap mendengarkan.</div>
+      <div class="azamp-muted">Ucapkan “Halo Member AZA”, sebutkan ID, atau tunjukkan QR kartu member ke kamera.</div>
+      <button id="azaAssistantRestart" class="azamp-scanbtn" type="button">🎙️ AKTIFKAN / AKTIFKAN ULANG MIC</button>
+      <button id="azaAssistantExit" class="azamp-scanbtn" type="button" style="background:#26324b;border-color:#52617d">KEMBALI KE DASHBOARD</button>
+    </section>
     <section class="azamp-panel">
       <label class="azamp-label" for="azampMemberId">MASUKKAN ID MEMBER</label>
       <input id="azampMemberId" class="azamp-input" type="text" placeholder="Contoh: MBR-XXXXXXXX" autocomplete="off" autocapitalize="characters">
@@ -2029,9 +2053,12 @@ html.remote-tv .tv-grid { align-content:start; }
 </div>
 <script id="aza-member-public-portal-script">
 (function(){
-  const portalMode = new URLSearchParams(location.search).get('member') === '1';
-  if (!portalMode) return;
-  document.body.classList.add('aza-member-portal-mode');
+  const pageParams = new URLSearchParams(location.search);
+  const assistantMode = pageParams.get('assistant') === '1';
+  const portalMode = pageParams.get('member') === '1';
+  if (!portalMode && !assistantMode) return;
+  if (portalMode) document.body.classList.add('aza-member-portal-mode');
+  if (assistantMode) document.body.classList.add('aza-member-assistant-mode');
   let publicMemberData = null;
   const $ = id => document.getElementById(id);
   function fmtTime(minutes){
@@ -2145,6 +2172,129 @@ html.remote-tv .tv-grid { align-content:start; }
   $('azampPickImage').addEventListener('click',()=>$('azampQrFile').click());
   $('azampQrFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Scanner belum termuat.';return;}try{const reader=new Html5Qrcode('azampScannerCamera');const decoded=await reader.scanFile(file,true);await azaPortalScanSuccess(decoded); }catch(err){$('azampMessage').textContent='QR tidak terbaca. Pastikan foto jelas dan QR tidak terpotong.';$('azampMessage').className='azamp-message azamp-error';}finally{e.target.value='';}});
   $('azampMemberId').addEventListener('keydown',e=>{if(e.key==='Enter')window.azaCheckMemberPublic();});
+})();
+</script>
+<script id="aza-voice-assistant-controller">
+(function(){
+  const params = new URLSearchParams(location.search);
+  if (params.get('assistant') !== '1') return;
+  const $ = id => document.getElementById(id);
+  const status = $('azaAssistantStatus');
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognizer = null, listeningForId = false, wakeEnabled = true, resetTimer = null, cameraRequested = false;
+  const say = (message, done) => {
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.lang = 'id-ID'; utterance.rate = 0.96; utterance.pitch = 1;
+      utterance.onend = () => { if (done) done(); };
+      utterance.onerror = () => { if (done) done(); };
+      window.speechSynthesis.speak(utterance);
+    } catch (e) { if (done) done(); }
+  };
+  function setStatus(message){ if(status) status.textContent = message; }
+  function stopRecognition(){
+    if (recognizer) { try { recognizer.onend = null; recognizer.stop(); } catch(e) {} recognizer = null; }
+  }
+  function normalizeSpokenId(transcript){
+    let t = String(transcript || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    t = t.replace(/EM\s*BE\s*ER|EM\s*BI\s*AR|EMBER|M\s*B\s*R/g,'MBR');
+    t = t.replace(/DASH|STRIP|GARIS/g,'-');
+    const direct = t.match(/MBR[\s-]*([A-Z0-9]{8})/);
+    if (direct) return 'MBR-' + direct[1].replace(/[^A-Z0-9]/g,'');
+    const compact = t.replace(/[^A-Z0-9]/g,'');
+    const at = compact.indexOf('MBR');
+    if (at >= 0 && compact.length >= at + 11) return 'MBR-' + compact.slice(at + 3, at + 11);
+    return '';
+  }
+  function startWakeListener(){
+    if (!wakeEnabled) return;
+    if (!SpeechRecognition) { setStatus('Pengenalan suara belum didukung. Gunakan tombol scan QR atau input ID.'); return; }
+    stopRecognition();
+    const r = new SpeechRecognition(); recognizer = r;
+    r.lang = 'id-ID'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+    r.onresult = event => {
+      let text = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) text += ' ' + event.results[i][0].transcript;
+      if (/halo[\s,.-]*member[\s,.-]*aza|halo[\s,.-]*member[\s,.-]*a[\s,.-]*za/i.test(text)) beginMemberSession();
+    };
+    r.onerror = event => {
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') setStatus('Izin mikrofon ditolak. Klik Aktifkan Ulang Mic dan izinkan mikrofon di Chrome.');
+    };
+    r.onend = () => { if (recognizer === r) recognizer = null; if (wakeEnabled && !listeningForId) setTimeout(startWakeListener, 900); };
+    try { r.start(); setStatus('Mendengarkan “Halo Member AZA”…'); }
+    catch(e) { setStatus('Klik Aktifkan Ulang Mic untuk memberi izin mikrofon.'); }
+  }
+  function startIdListener(){
+    if (!SpeechRecognition) return;
+    listeningForId = true; stopRecognition();
+    const r = new SpeechRecognition(); recognizer = r;
+    r.lang = 'id-ID'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 4;
+    r.onresult = event => {
+      let id = '';
+      for (let i=0; i<event.results[0].length; i++) { id = normalizeSpokenId(event.results[0][i].transcript); if (id) break; }
+      if (id) {
+        $('azampMemberId').value = id;
+        setStatus('ID ' + id + ' terbaca. Memeriksa data member…');
+        if (window.azaCheckMemberPublic) window.azaCheckMemberPublic();
+      } else {
+        setStatus('ID belum terbaca jelas. Silakan ulangi ID perlahan atau scan QR di kamera.');
+        say('Maaf, nomor ID belum terbaca. Silakan ulangi perlahan atau scan QR di kamera.');
+      }
+    };
+    r.onerror = event => { if(event.error !== 'no-speech') setStatus('Suara belum terbaca. Silakan ulangi atau scan QR.'); };
+    r.onend = () => { if (recognizer === r) recognizer = null; listeningForId = false; };
+    try { r.start(); } catch(e) { listeningForId = false; setStatus('Mikrofon belum siap. Gunakan scan QR atau input ID.'); }
+  }
+  function beginMemberSession(){
+    if (listeningForId) return;
+    wakeEnabled = false; stopRecognition();
+    if (resetTimer) clearTimeout(resetTimer);
+    document.body.classList.add('aza-assistant-session');
+    $('azampResult').style.display = 'none';
+    $('azampMemberId').value = '';
+    setStatus('Halo! Silakan sebutkan nomor ID member kamu, atau arahkan QR kartu ke kamera.');
+    say('Selamat datang di Asisten Member AZA. Silakan sebutkan nomor ID member kamu, atau scan QR code di kamera.', startIdListener);
+    if (!cameraRequested) {
+      cameraRequested = true;
+      setTimeout(() => { const b=$('azampStartScan'); if(b) b.click(); }, 700);
+    }
+    resetTimer = setTimeout(resetSession, 65000);
+  }
+  function resetSession(){
+    if (resetTimer) clearTimeout(resetTimer);
+    if ($('azampStopScan')) $('azampStopScan').click();
+    $('azampMemberId').value = ''; $('azampResult').style.display = 'none';
+    $('azampMessage').textContent = 'Menunggu member berikutnya.';
+    document.body.classList.remove('aza-assistant-session');
+    listeningForId = false; cameraRequested = false; wakeEnabled = true;
+    say('Terima kasih. Asisten Member AZA kembali siaga.');
+    setTimeout(startWakeListener, 1200);
+  }
+  const result = $('azampResult');
+  if (result && window.MutationObserver) {
+    const observer = new MutationObserver(() => {
+      if (result.style.display !== 'none' && result.querySelector('#azampMemberName').textContent) {
+        const name = result.querySelector('#azampMemberName').textContent;
+        const point = result.querySelector('#azampGrandTotal').textContent;
+        setStatus('Data ditemukan. Halo ' + name + '!');
+        say('Halo ' + name + '. Data member kamu berhasil ditemukan. Total point bermain kamu ' + point + '.');
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(resetSession, 45000);
+      }
+    });
+    observer.observe(result, {attributes:true, attributeFilter:['style']});
+  }
+  function activateAssistant(){
+    wakeEnabled = true; listeningForId = false; stopRecognition();
+    say('Asisten Member AZA aktif. Katakan Halo Member AZA.');
+    setTimeout(startWakeListener, 700);
+  }
+  $('azaAssistantRestart').addEventListener('click', activateAssistant);
+  $('azaAssistantWakeEnable').addEventListener('click', activateAssistant);
+  $('azaAssistantExit').addEventListener('click', () => { wakeEnabled=false; stopRecognition(); if(resetTimer) clearTimeout(resetTimer); if($('azampStopScan')) $('azampStopScan').click(); document.body.classList.remove('aza-assistant-session'); document.body.classList.remove('aza-member-assistant-mode'); });
+  window.addEventListener('beforeunload', () => { wakeEnabled=false; stopRecognition(); if(resetTimer) clearTimeout(resetTimer); });
+  setTimeout(startWakeListener, 1100);
 })();
 </script>
 
