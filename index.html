@@ -4119,7 +4119,29 @@ function printMemberCard() {
     .qr-wrap{position:absolute;left:67.2%;top:30%;width:26%;aspect-ratio:1;background:#fff;padding:6%;border-radius:1.5mm;display:flex;align-items:center;justify-content:center}
     .qr{width:100%;height:100%;object-fit:contain}
     @media screen{body{margin:0 auto;background:#ddd}.card{box-shadow:0 1mm 4mm #555}}
-  </style></head><body><div class="card"><img class="template" src="${MEMBER_CARD_TEMPLATE}" alt=""><div class="name">${escapeHtml(name)}</div><div class="id">${escapeHtml(id)}</div><div class="qr-wrap"><img class="qr" src="${qr}" alt="QR Member"></div></div><script>window.onload=()=>setTimeout(()=>window.print(),700)<\/script></body></html>`);
+  </style></head><body><div class="card"><img class="template" src="${MEMBER_CARD_TEMPLATE}" alt=""><div class="name">${escapeHtml(name)}</div><div class="id">${escapeHtml(id)}</div><div class="qr-wrap"><img class="qr" src="${qr}" alt="QR Member"></div></div><script>window.onload=()=>setTimeout(()=>window.print(),700)<\/script>
+
+<style id="aza-member-desktop-150-scroll-fix">
+/* Desktop/mini-PC: tetap dua kolom pada zoom Windows 150%, tetapi halaman bisa discroll bila tinggi viewport tidak cukup. */
+@media screen and (min-width: 901px) and (orientation: landscape) {
+  html:has(body.aza-member-portal-mode),
+  html:has(body.aza-member-assistant-mode) { height:auto !important; min-height:100% !important; overflow-x:hidden !important; overflow-y:auto !important; }
+  body.aza-member-portal-mode, body.aza-member-assistant-mode { height:auto !important; min-height:100dvh !important; overflow-x:hidden !important; overflow-y:auto !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal { height:auto !important; min-height:100dvh !important; overflow:visible !important; padding-bottom:22px !important; }
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap,
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap { height:auto !important; min-height:calc(100dvh - 24px) !important; grid-template-rows:auto auto !important; align-content:start !important; }
+  body.aza-member-portal-mode #azampResult,
+  body.aza-member-assistant-mode #azampResult { height:auto !important; min-height:0 !important; overflow:visible !important; grid-template-rows:auto auto !important; align-content:start !important; }
+  body.aza-member-portal-mode #azampResult > .azamp-panel,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel { overflow:visible !important; min-height:fit-content !important; }
+  body.aza-member-portal-mode .azamp-scroll,
+  body.aza-member-assistant-mode .azamp-scroll { max-height:min(38vh, 360px) !important; overflow-y:auto !important; overscroll-behavior:contain !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
+}
+</style>
+\n</body></html>`);
   w.document.close();
 }
 
@@ -4997,5 +5019,27 @@ function hentikanNotifWaktuHabis(namaTV) {
   body.aza-member-assistant-mode .azamp-foot { display:none !important; }
 }
 </style>
-</body>
+
+
+<style id="aza-member-desktop-150-scroll-fix">
+/* Desktop/mini-PC: tetap dua kolom pada zoom Windows 150%, tetapi halaman bisa discroll bila tinggi viewport tidak cukup. */
+@media screen and (min-width: 901px) and (orientation: landscape) {
+  html:has(body.aza-member-portal-mode),
+  html:has(body.aza-member-assistant-mode) { height:auto !important; min-height:100% !important; overflow-x:hidden !important; overflow-y:auto !important; }
+  body.aza-member-portal-mode, body.aza-member-assistant-mode { height:auto !important; min-height:100dvh !important; overflow-x:hidden !important; overflow-y:auto !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal { height:auto !important; min-height:100dvh !important; overflow:visible !important; padding-bottom:22px !important; }
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap,
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap { height:auto !important; min-height:calc(100dvh - 24px) !important; grid-template-rows:auto auto !important; align-content:start !important; }
+  body.aza-member-portal-mode #azampResult,
+  body.aza-member-assistant-mode #azampResult { height:auto !important; min-height:0 !important; overflow:visible !important; grid-template-rows:auto auto !important; align-content:start !important; }
+  body.aza-member-portal-mode #azampResult > .azamp-panel,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel { overflow:visible !important; min-height:fit-content !important; }
+  body.aza-member-portal-mode .azamp-scroll,
+  body.aza-member-assistant-mode .azamp-scroll { max-height:min(38vh, 360px) !important; overflow-y:auto !important; overscroll-behavior:contain !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
+}
+</style>
+\n</body>
 </html>
