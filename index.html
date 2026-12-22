@@ -2502,14 +2502,15 @@ function renderOperationalNotes() {
     if(cfg.key==='remaining') {
       const consoleFilter=operationalNoteFilters.console;
       const nameFilter=operationalNoteFilters.name.trim().toLowerCase();
-      const filtered=rows.map((r,i)=>({r,i})).filter(({r})=>
-        (consoleFilter==='ALL' || String(r.console||'').toUpperCase()===consoleFilter) &&
-        String(r.name||'').toLowerCase().includes(nameFilter)
-      );
+      const filtered=rows.map((r,i)=>({r,i})).filter(({r})=>{
+        const searchable=[r.name,r.memberId,r.id,r.qr,r.qrCode,r.qrUrl].map(v=>String(v||'').toLowerCase());
+        return (consoleFilter==='ALL' || String(r.console||'').toUpperCase()===consoleFilter) &&
+          (!nameFilter || searchable.some(v=>v.includes(nameFilter)));
+      });
       const toolbar='<div class="note-filter-bar">'+
         '<label>Filter Konsol<select id="noteConsoleFilter" onchange="setOperationalNoteFilter(\'console\',this.value)">'+
         [['ALL','Semua Konsol'],['PS3','PS3'],['PS4','PS4'],['NS','Nintendo Switch'],['XBOX','XBOX']].map(([v,l])=>'<option value="'+v+'" '+(consoleFilter===v?'selected':'')+'>'+l+'</option>').join('')+
-        '</select></label><label class="note-search-label">Cari Nama<input id="noteNameSearch" type="search" value="'+escapeHtml(operationalNoteFilters.name)+'" placeholder="Ketik nama pemain..." oninput="setOperationalNoteFilter(\'name\',this.value)"></label></div>';
+        '</select></label><label class="note-search-label">Cari QR / ID / Nama<input id="noteNameSearch" type="search" value="'+escapeHtml(operationalNoteFilters.name)+'" placeholder="Ketik atau tempel hasil QR, ID, atau nama..." oninput="setOperationalNoteFilter(\'name\',this.value)"></label></div>';
       if(!rows.length){target.innerHTML=toolbar+'<div class="note-empty">Belum ada catatan.</div>';return;}
       if(!filtered.length){target.innerHTML=toolbar+'<div class="note-empty">Tidak ada pemain yang cocok dengan filter.</div>';return;}
       target.innerHTML=toolbar+'<div class="note-table-wrap"><table class="note-table"><thead><tr>'+cfg.heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+filtered.map(({r,i})=>'<tr>'+cfg.fields.map(f=>'<td>'+escapeHtml(String(r[f]||'-'))+'</td>').join('')+'<td><button class="note-action" onclick="openNoteModal(\'remaining\','+i+')">Edit</button><button class="note-action" onclick="deleteOperationalNote(\'remaining\','+i+')">Hapus</button></td></tr>').join('')+'</tbody></table></div>';
@@ -3563,7 +3564,7 @@ function filterMemberList() {
     String(m.name || "").toLowerCase().includes(query) ||
     String(m.phone || "").toLowerCase().includes(query) ||
     String(m.id || "").toLowerCase().includes(query)
-  );
+  ).sort((a,b) => String(a.name || "").localeCompare(String(b.name || ""), "id", { sensitivity: "base" }));
   const count = document.getElementById("memberCount");
   if (count) count.textContent = `Menampilkan ${rows.length} dari ${cachedMemberRows.length} member`;
   if (!cachedMemberRows.length) {
