@@ -2032,6 +2032,7 @@ html.remote-tv .tv-grid { align-content:start; }
         <div id="azampMemberName" class="azamp-name"></div>
         <div id="azampMemberCode" class="azamp-id"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaSpeakPublicMemberDetails()">🔊 BACAKAN DETAIL MEMBER</button>
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('png')">⬇ Download Kartu PNG</button>
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('jpg')">⬇ Download Kartu JPG</button>
         </div>
@@ -2051,6 +2052,76 @@ html.remote-tv .tv-grid { align-content:start; }
     <footer class="azamp-foot">RENTAL PLAYSTATION · NGEGAME AZA</footer>
   </div>
 </div>
+
+<style id="aza-member-portal-desktop-landscape">
+/* Portal member: tata letak landscape hanya untuk layar PC; tampilan HP tetap memakai layout semula. */
+@media (min-width: 901px) and (orientation: landscape) {
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azaMemberPortal {
+    padding: 14px 22px 20px;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-wrap {
+    width: min(1500px, 100%);
+    display: grid;
+    grid-template-columns: minmax(320px, .88fr) minmax(480px, 1.12fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 12px 16px;
+    align-items: start;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-head {
+    grid-column: 1 / -1;
+    margin: 0 0 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: left;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-logo {
+    width: 64px;
+    margin: 0;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-sub { margin-top: 3px; }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-wrap > section.azamp-panel {
+    grid-column: 1;
+    margin: 0;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampResult {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampResult > .azamp-panel {
+    margin: 0;
+    min-width: 0;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampResult > .azamp-panel:first-child {
+    grid-column: 1;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampRemainingPanel {
+    grid-column: 1;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) #azampResult > .azamp-panel:last-of-type {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-scroll {
+    max-height: min(48vh, 430px);
+    overflow-y: auto;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-panel {
+    padding: 14px;
+    margin-bottom: 0;
+  }
+  body.aza-member-portal-mode:not(.aza-member-assistant-mode) .azamp-foot {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+}
+</style>
+
 <script id="aza-member-public-portal-script">
 (function(){
   const pageParams = new URLSearchParams(location.search);
@@ -2083,15 +2154,36 @@ html.remote-tv .tv-grid { align-content:start; }
   }
   window.azaStartAssistantCamera = startAzaPortalScanner;
   async function startAzaPortalScanner(){
-    if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Scanner belum termuat. Periksa koneksi internet lalu refresh.'; $('azampMessage').className='azamp-message azamp-error'; return; }
+    if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Library scanner belum termuat. Periksa internet lalu muat ulang halaman.'; $('azampMessage').className='azamp-message azamp-error'; return; }
     $('azampScanner').style.display='block';
-    if(!azaPortalScanner) azaPortalScanner=new Html5Qrcode('azampScannerCamera');
+    $('azampMessage').className='azamp-message';
+    $('azampMessage').textContent='Meminta akses kamera… Pastikan izin kamera Chrome diizinkan.';
+    if(azaPortalScanner){ try{await azaPortalScanner.stop();}catch(e){} try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
+    const config={fps:10,qrbox:{width:230,height:230},aspectRatio:1.0};
+    let lastError=null;
     try{
       const cameras=await Html5Qrcode.getCameras();
-      if(!cameras||!cameras.length) throw new Error('Kamera tidak ditemukan. Gunakan pilihan foto dari galeri.');
-      const camera=cameras.find(c=>/back|rear|environment/i.test(c.label))||cameras[cameras.length-1];
-      await azaPortalScanner.start(camera.id,{fps:10,qrbox:{width:230,height:230},aspectRatio:1.0},azaPortalScanSuccess,()=>{});
-      $('azampMessage').textContent='Kamera aktif. Arahkan ke QR pada kartu member.';
+      if(!cameras||!cameras.length) throw new Error('Chrome tidak menemukan webcam. Periksa koneksi webcam dan izin kamera situs.');
+      // Coba setiap kamera yang terdeteksi; jangan mengasumsikan kamera terakhir adalah webcam yang benar.
+      for(const camera of cameras){
+        try{
+          azaPortalScanner=new Html5Qrcode('azampScannerCamera');
+          await azaPortalScanner.start(camera.id,config,azaPortalScanSuccess,()=>{});
+          $('azampMessage').textContent='Kamera aktif: '+(camera.label||'Webcam')+'. Arahkan ke QR kartu member.';
+          return;
+        }catch(err){ lastError=err; try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
+      }
+      // Fallback jika browser tidak menerima deviceId yang dikembalikan enumerasi.
+      for(const facing of ['environment','user']){
+        try{
+          azaPortalScanner=new Html5Qrcode('azampScannerCamera');
+          await azaPortalScanner.start({facingMode:facing},config,azaPortalScanSuccess,()=>{});
+          $('azampMessage').textContent='Kamera aktif. Arahkan ke QR kartu member.';
+          return;
+        }catch(err){ lastError=err; try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
+      }
+      const detail=lastError&& (lastError.name||lastError.message) ? String(lastError.name||lastError.message) : 'akses kamera gagal';
+      throw new Error('Webcam gagal dibuka ('+detail+'). Klik ikon gembok di Chrome, izinkan Kamera, lalu pilih webcam yang benar. Tutup aplikasi lain yang sedang memakai kamera.');
     }catch(err){ $('azampMessage').textContent=(err&&err.message)||'Kamera tidak dapat dibuka. Izinkan akses kamera atau gunakan foto QR.'; $('azampMessage').className='azamp-message azamp-error'; }
   }
   window.azaCheckMemberPublic = function(){
@@ -2119,6 +2211,33 @@ html.remote-tv .tv-grid { align-content:start; }
       btn.disabled=false; btn.textContent='CEK POINT MEMBER';
       msg.className='azamp-message azamp-error'; msg.textContent=(err&&err.message)||'Data member tidak dapat ditemukan.';
     }).getMemberPublicData(id);
+  };
+  window.azaSpeakPublicMemberDetails = function(){
+    if(!publicMemberData){return;}
+    const d=publicMemberData;
+    const total=fmtTime(d.totalMinutes||0);
+    const parts=['Halo '+(d.name||'Member AZA')+'. Total point bermain kamu '+total+'.'];
+    const consoles=Array.isArray(d.consoles)?d.consoles:[];
+    if(consoles.length){
+      parts.push('Rincian konsol.');
+      consoles.forEach(c=>{
+        parts.push((c.consoleType||'Konsol')+'. Total bermain '+fmtTime(c.totalMinutes||0)+'.');
+        const available=Number(c.bonusAvailableMinutes||0);
+        const earned=Number(c.bonusEarnedCount||0);
+        const used=Number(c.bonusUsedCount||0);
+        if(available>0) parts.push('Bonus tersedia '+fmtTime(available)+'.');
+        else if(earned>0) parts.push('Bonus telah didapat '+earned+' kali, dan '+used+' kali sudah digunakan. Saat ini tidak ada bonus yang tersedia.');
+        else parts.push('Bonus belum tersedia.');
+      });
+    }
+    const remaining=Array.isArray(d.remaining)?d.remaining:[];
+    if(remaining.length){
+      parts.push('Catatan sisa waktu.');
+      remaining.forEach(n=>parts.push((n.console||'Konsol')+', sisa waktu '+(n.time||'tidak tercatat')+'.'));
+    }else parts.push('Tidak ada catatan sisa waktu tambahan.');
+    parts.push('Terima kasih sudah bermain di NGEGAME AZA.');
+    const message=parts.join(' ');
+    if('speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang='id-ID';u.rate=0.94;window.speechSynthesis.speak(u);}
   };
   window.azaDownloadPublicMemberCard = async function(format){
     if(!publicMemberData || !publicMemberData.id){ alert('Silakan cek data member terlebih dahulu.'); return; }
@@ -2367,7 +2486,7 @@ html.remote-tv .tv-grid { align-content:start; }
         const name = result.querySelector('#azampMemberName').textContent;
         const point = result.querySelector('#azampGrandTotal').textContent;
         setStatus('Data ditemukan. Halo ' + name + '!');
-        say('Halo ' + name + '. Data member kamu berhasil ditemukan. Total point bermain kamu ' + point + '.');
+        if (window.azaSpeakPublicMemberDetails) window.azaSpeakPublicMemberDetails(); else say('Halo ' + name + '. Data member kamu berhasil ditemukan. Total point bermain kamu ' + point + '.');
         if (resetTimer) clearTimeout(resetTimer);
         resetTimer = setTimeout(resetSession, 45000);
       }
