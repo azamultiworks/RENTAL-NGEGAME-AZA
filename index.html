@@ -2081,6 +2081,7 @@ html.remote-tv .tv-grid { align-content:start; }
     $('azampScanner').style.display='none';
     window.azaCheckMemberPublic();
   }
+  window.azaStartAssistantCamera = startAzaPortalScanner;
   async function startAzaPortalScanner(){
     if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Scanner belum termuat. Periksa koneksi internet lalu refresh.'; $('azampMessage').className='azamp-message azamp-error'; return; }
     $('azampScanner').style.display='block';
@@ -2198,31 +2199,34 @@ html.remote-tv .tv-grid { align-content:start; }
   }
   function normalizeSpokenId(transcript){
     let t = String(transcript || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    // Bentuk ID langsung: MBR-9A54FB40, MBR 9A54FB40, atau hasil OCR/transkripsi serupa.
-    t = t.replace(/EM\s*BE\s*ER|EM\s*BI\s*AR|EMBER|M\s*B\s*R/g,' MBR ')
-         .replace(/DASH|STRIP|GARIS/g,' ');
-    const direct = t.match(/MBR[\s:_-]*([A-Z0-9]{8})/);
-    if (direct) return 'MBR-' + direct[1].replace(/[^A-Z0-9]/g,'');
-
-    // Chrome sering mengubah karakter ID menjadi nama huruf/angka berbahasa Indonesia.
-    const words = t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
+    // Terima ID tertulis langsung, termasuk pemisah spasi/tanda baca.
+    const direct = t.match(/M\s*B\s*R[\s:_-]*([A-Z0-9][A-Z0-9\s-]{5,20})/);
+    if (direct) {
+      const tail = direct[1].replace(/[^A-Z0-9]/g,'');
+      if (tail.length >= 8) return 'MBR-' + tail.slice(0,8);
+    }
+    // Chrome dapat mentranskripsikan nama huruf secara fonetik dalam bahasa Indonesia.
+    const rawWords = t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
     const digit = {nol:'0',kosong:'0',zero:'0',satu:'1',dua:'2',tiga:'3',empat:'4',lima:'5',enam:'6',tujuh:'7',delapan:'8',sembilan:'9'};
-    const letter = {a:'A',aah:'A',be:'B',bi:'B',ce:'C',ci:'C',de:'D',di:'D',e:'E',i:'E',ef:'F',eff:'F',ge:'G',ji:'G',ha:'H',h:'H',i:'I',ai:'I',je:'J',jay:'J',ka:'K',ke:'K',el:'L',em:'M',en:'N',o:'O',pe:'P',pi:'P',ki:'Q',er:'R',ar:'R',es:'S',eska:'S',te:'T',ti:'T',yu:'U',u:'U',ve:'V',fe:'V',we:'W',eks:'X',ex:'X',ye:'Y',zet:'Z',zed:'Z'};
+    const letter = {a:'A',ah:'A',aah:'A',be:'B',bi:'B',b:'B',ce:'C',ci:'C',de:'D',di:'D',e:'E',i:'I',ai:'I',ef:'F',eff:'F',fe:'F',ge:'G',ji:'G',ha:'H',h:'H',je:'J',jay:'J',ka:'K',ke:'K',el:'L',em:'M',en:'N',o:'O',pe:'P',pi:'P',ki:'Q',er:'R',ar:'R',es:'S',te:'T',ti:'T',yu:'U',u:'U',ve:'V',we:'W',eks:'X',ex:'X',ye:'Y',zet:'Z',zed:'Z'};
     let marker = -1;
-    for (let i=0;i<words.length;i++) {
-      if (words[i] === 'mbr' || (words[i] === 'em' && ['be','bi'].includes(words[i+1]) && ['er','ar'].includes(words[i+2]))) { marker = words[i] === 'mbr' ? i+1 : i+3; break; }
-      if (words[i] === 'ember') { marker=i+1; break; }
+    for (let i=0;i<rawWords.length;i++) {
+      const w=rawWords[i];
+      if (w==='mbr' || w==='ember' || (w==='em' && ['be','bi'].includes(rawWords[i+1]) && ['er','ar'].includes(rawWords[i+2]))) {
+        marker = w==='em' ? i+3 : i+1; break;
+      }
+      // Kenali ucapan awalan yang digabung oleh ASR menjadi satu token.
+      if (/^(?:ember|embee?r|embeer)$/.test(w)) { marker=i+1; break; }
     }
     if (marker < 0) return '';
     let code='';
-    for (let i=marker;i<words.length && code.length<8;i++) {
-      const w=words[i];
-      if (/^[0-9]$/.test(w)) code+=w;
-      else if (/^[A-Z]$/.test(w.toUpperCase()) && w.length===1) code+=w.toUpperCase();
-      else if (digit[w] !== undefined) code+=digit[w];
-      else if (letter[w] !== undefined) code+=letter[w];
-      // abaikan kata penghubung pendek, hentikan jika masuk kalimat lain
-      else if (['strip','dash','garis','minus'].includes(w)) continue;
+    for (let i=marker;i<rawWords.length && code.length<8;i++) {
+      const w=rawWords[i];
+      if (digit[w] !== undefined) code += digit[w];
+      else if (letter[w] !== undefined) code += letter[w];
+      else if (/^[0-9]$/.test(w)) code += w;
+      else if (/^[a-z]$/.test(w)) code += w.toUpperCase();
+      else if (['strip','dash','garis','minus','tanda'].includes(w)) continue;
       else if (code.length) break;
     }
     return code.length===8 ? 'MBR-'+code : '';
@@ -2283,41 +2287,48 @@ html.remote-tv .tv-grid { align-content:start; }
     if (!SpeechRecognition) return;
     listeningForId = true; stopRecognition();
     const r = new SpeechRecognition(); recognizer = r;
-    r.lang = 'id-ID'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 8;
+    r.lang = 'id-ID'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
     let latestText = '';
+    let accepted = false;
     r.onresult = event => {
-      let id = '';
+      // Gabungkan potongan interim/final, jangan hanya memeriksa satu potongan terakhir.
+      const parts=[];
       for (let i=0; i<event.results.length; i++) {
-        const result = event.results[i];
-        for (let j=0; j<result.length; j++) {
-          const phrase = result[j].transcript || '';
-          latestText = phrase;
-          id = normalizeSpokenId(phrase);
-          if (id) break;
-        }
-        if (id) break;
+        const result=event.results[i];
+        if (result && result[0] && result[0].transcript) parts.push(result[0].transcript);
       }
-      if (id) {
-        listeningForId = false;
-        $('azampMemberId').value = id;
-        setStatus('ID ' + id + ' terbaca. Memeriksa data member…');
+      latestText=parts.join(' ').trim();
+      let id=normalizeSpokenId(latestText);
+      if (!id) {
+        // Periksa semua alternatif transkripsi jika hasil utama kurang tepat.
+        for (let i=0;i<event.results.length && !id;i++) {
+          for (let j=0;j<event.results[i].length && !id;j++) id=normalizeSpokenId(event.results[i][j].transcript||'');
+        }
+      }
+      if (id && !accepted) {
+        accepted=true; listeningForId=false;
+        $('azampMemberId').value=id;
+        setStatus('ID '+id+' terbaca. Memeriksa data member…');
         if (window.azaCheckMemberPublic) window.azaCheckMemberPublic();
         try { r.stop(); } catch(e) {}
       }
     };
-    r.onerror = event => { if(event.error !== 'no-speech') setStatus('Suara belum terbaca. Silakan ulangi ID atau scan QR.'); };
+    r.onerror = event => { if(event.error !== 'no-speech') setStatus('Suara belum terbaca ('+event.error+'). Silakan ulangi ID atau scan QR.'); };
     r.onend = () => {
       if (recognizer === r) recognizer = null;
+      if (accepted) return;
       listeningForId = false;
-      if (!normalizeSpokenId(latestText) && latestText) {
-        setStatus('Yang terdengar: “'+latestText+'”. Ucapkan: em-be-er, sembilan, a, lima, empat, ef, be, empat, nol.');
-        say('ID belum terbaca. Ucapkan perlahan: em be er, sembilan, a, lima, empat, ef, be, empat, nol. Atau scan QR kartu member.');
-      } else if (!latestText) {
+      if (latestText) {
+        setStatus('Yang terdengar: “'+latestText+'”. Coba sebut huruf dan angka satu per satu, atau gunakan scan QR.');
+        say('ID belum terbaca. Sebutkan em be er, sembilan, a, lima, empat, ef, be, empat, nol. Atau scan QR kartu member.');
+      } else {
         setStatus('Belum ada ID yang tertangkap. Silakan ulangi atau scan QR.');
         say('Saya belum mendengar nomor ID. Silakan ulangi atau scan QR.');
       }
+      // Beri kesempatan mengulang tanpa memanggil wake word lagi.
+      if (wakeEnabled===false) setTimeout(()=>{ if(!accepted && !listeningForId && document.body.classList.contains('aza-assistant-session')) startIdListener(); },1800);
     };
-    try { r.start(); setStatus('Silakan sebutkan ID perlahan. Contoh: em be er, sembilan, a, lima, empat, ef, be, empat, nol.'); }
+    try { r.start(); setStatus('Silakan sebutkan ID. Contoh: em be er, sembilan, a, lima, empat, ef, be, empat, nol.'); }
     catch(e) { listeningForId = false; setStatus('Mikrofon belum siap. Gunakan scan QR atau input ID.'); }
   }
   function beginMemberSession(){
@@ -2331,7 +2342,11 @@ html.remote-tv .tv-grid { align-content:start; }
     say('Selamat datang di Asisten Member AZA. Silakan sebutkan nomor ID member kamu, atau scan QR code di kamera.', startIdListener);
     if (!cameraRequested) {
       cameraRequested = true;
-      setTimeout(() => { const b=$('azampStartScan'); if(b) b.click(); }, 700);
+      // Jalankan fungsi scanner langsung; klik sintetis pada tombol sering tidak andal.
+      setTimeout(() => {
+        if (typeof window.azaStartAssistantCamera === 'function') window.azaStartAssistantCamera();
+        else setStatus('Scanner kamera belum siap. Tekan tombol BUKA SCANNER KAMERA.');
+      }, 900);
     }
     resetTimer = setTimeout(resetSession, 65000);
   }
