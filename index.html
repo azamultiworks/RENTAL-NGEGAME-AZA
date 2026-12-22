@@ -2213,16 +2213,50 @@ html.remote-tv .tv-grid { align-content:start; }
     stopRecognition();
     const r = new SpeechRecognition(); recognizer = r;
     r.lang = 'id-ID'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+    // Chrome/Windows sering menulis ucapan AZA sebagai "aja", "A Z A",
+    // atau memecahnya menjadi beberapa hasil. Cocokkan per hasil dan secara fleksibel.
+    let wakeBuffer = '';
+    let wakeBufferAt = 0;
+    function isWakePhrase(value){
+      const raw = String(value || '').toLocaleLowerCase('id-ID');
+      const compact = raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+      const hasGreeting = /halo/.test(compact) || /hello/.test(compact);
+      const hasMember = /member/.test(compact);
+      // AZA dapat dikenali Chrome sebagai aza, aja, a za, atau huruf terpisah.
+      const hasAza = /aza|aja|asaza|azha/.test(compact) || /\ba\s*z\s*a\b/i.test(raw);
+      return hasGreeting && hasMember && hasAza;
+    }
     r.onresult = event => {
-      let text = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) text += ' ' + event.results[i][0].transcript;
-      if (/halo[\s,.-]*member[\s,.-]*aza|halo[\s,.-]*member[\s,.-]*a[\s,.-]*za/i.test(text)) beginMemberSession();
+      const now = Date.now();
+      if (now - wakeBufferAt > 5000) wakeBuffer = '';
+      wakeBufferAt = now;
+      let heard = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        for (let j = 0; j < Math.min(event.results[i].length, 3); j++) {
+          const phrase = event.results[i][j].transcript || '';
+          heard += ' ' + phrase;
+          if (isWakePhrase(phrase) || isWakePhrase(wakeBuffer + ' ' + phrase)) {
+            beginMemberSession();
+            return;
+          }
+        }
+      }
+      wakeBuffer = (wakeBuffer + ' ' + heard).slice(-180);
+      if (isWakePhrase(wakeBuffer)) beginMemberSession();
     };
     r.onerror = event => {
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') setStatus('Izin mikrofon ditolak. Klik Aktifkan Ulang Mic dan izinkan mikrofon di Chrome.');
+      const messages = {
+        'not-allowed':'Izin mikrofon ditolak. Klik Aktifkan Ulang Mic lalu izinkan mikrofon di Chrome.',
+        'service-not-allowed':'Layanan pengenalan suara Chrome diblokir. Periksa izin mikrofon dan layanan Google.',
+        'audio-capture':'Mikrofon tidak ditemukan atau sedang dipakai aplikasi lain.',
+        'network':'Koneksi layanan pengenalan suara bermasalah. Periksa internet mini PC.',
+        'no-speech':'Belum ada suara yang tertangkap. Dekatkan mikrofon dan coba lagi.'
+      };
+      setStatus(messages[event.error] || ('Pengenalan suara: ' + event.error + '. Coba aktifkan ulang mikrofon.'));
     };
     r.onend = () => { if (recognizer === r) recognizer = null; if (wakeEnabled && !listeningForId) setTimeout(startWakeListener, 900); };
-    try { r.start(); setStatus('Mendengarkan “Halo Member AZA”…'); }
+    r.onstart = () => setStatus('Mikrofon aktif. Ucapkan “Halo Member AZA” dengan jeda jelas.');
+    try { r.start(); setStatus('Mengaktifkan pendengaran “Halo Member AZA”…'); }
     catch(e) { setStatus('Klik Aktifkan Ulang Mic untuk memberi izin mikrofon.'); }
   }
   function startIdListener(){
