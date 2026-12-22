@@ -4918,5 +4918,84 @@ function hentikanNotifWaktuHabis(namaTV) {
   }
 </script>
 
+
+<style id="aza-member-desktop-one-screen">
+/* Layout desktop ringkas: seluruh area portal terlihat dalam satu viewport. HP tidak disentuh. */
+@media screen and (min-width: 901px) and (orientation: landscape) {
+  html:has(body.aza-member-portal-mode), html:has(body.aza-member-assistant-mode) { height:100% !important; overflow:hidden !important; }
+  body.aza-member-portal-mode, body.aza-member-assistant-mode { height:100dvh !important; min-height:0 !important; overflow:hidden !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal {
+    height:100dvh !important; min-height:0 !important; overflow:hidden !important;
+    padding:8px 16px 10px !important;
+  }
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap,
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap {
+    width:100% !important; max-width:1700px !important; height:100% !important;
+    margin:0 auto !important; display:grid !important;
+    grid-template-columns:minmax(330px, .82fr) minmax(0, 1.65fr) !important;
+    grid-template-rows:auto minmax(0,1fr) !important;
+    grid-template-areas:
+      "head head"
+      "left result" !important;
+    gap:8px 14px !important; align-items:stretch !important;
+  }
+  body.aza-member-portal-mode .azamp-head,
+  body.aza-member-assistant-mode .azamp-head {
+    grid-area:head !important; display:flex !important; flex-direction:row !important;
+    align-items:center !important; justify-content:center !important; gap:12px !important;
+    margin:0 !important; min-height:48px !important; text-align:left !important;
+  }
+  body.aza-member-portal-mode .azamp-logo,
+  body.aza-member-assistant-mode .azamp-logo { width:44px !important; margin:0 !important; border-radius:9px !important; }
+  body.aza-member-portal-mode .azamp-brand,
+  body.aza-member-assistant-mode .azamp-brand { font-size:23px !important; line-height:1 !important; letter-spacing:2px !important; }
+  body.aza-member-portal-mode .azamp-sub,
+  body.aza-member-assistant-mode .azamp-sub { font-size:9px !important; margin-top:3px !important; letter-spacing:1.3px !important; }
+  body.aza-member-assistant-mode #azaAssistantPanel {
+    grid-column:1 !important; grid-row:2 !important; align-self:start !important;
+    margin:0 0 8px !important; padding:10px 12px !important;
+  }
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel),
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel) {
+    grid-column:1 !important; margin:0 !important; padding:12px !important; align-self:start !important;
+  }
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel) { grid-row:2 !important; }
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel) { grid-row:2 !important; margin-top:0 !important; }
+  body.aza-member-portal-mode #azampResult,
+  body.aza-member-assistant-mode #azampResult {
+    grid-area:result !important; min-height:0 !important; height:100% !important;
+    display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    grid-template-rows:auto minmax(0,1fr) !important; gap:8px !important;
+    overflow:hidden !important; align-content:stretch !important;
+  }
+  body.aza-member-portal-mode #azampResult > .azamp-panel,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel {
+    min-width:0 !important; margin:0 !important; padding:11px !important; overflow:hidden !important;
+  }
+  body.aza-member-portal-mode #azampResult > .azamp-panel:first-child,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel:first-child { grid-column:1 / -1 !important; grid-row:1 !important; }
+  body.aza-member-portal-mode #azampRemainingPanel,
+  body.aza-member-assistant-mode #azampRemainingPanel { grid-column:1 !important; grid-row:2 !important; min-height:0 !important; }
+  body.aza-member-portal-mode #azampResult > .azamp-panel:last-child,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel:last-child { grid-column:2 !important; grid-row:2 !important; min-height:0 !important; }
+  body.aza-member-portal-mode .azamp-scroll,
+  body.aza-member-assistant-mode .azamp-scroll { max-height:calc(100% - 28px) !important; overflow:auto !important; }
+  body.aza-member-portal-mode .azamp-panel,
+  body.aza-member-assistant-mode .azamp-panel { border-radius:13px !important; }
+  body.aza-member-portal-mode .azamp-total,
+  body.aza-member-assistant-mode .azamp-total { margin-top:8px !important; padding:10px 13px !important; }
+  body.aza-member-portal-mode .azamp-total strong,
+  body.aza-member-assistant-mode .azamp-total strong { font-size:27px !important; }
+  body.aza-member-portal-mode .azamp-scanbtn,
+  body.aza-member-assistant-mode .azamp-scanbtn,
+  body.aza-member-portal-mode .azamp-btn,
+  body.aza-member-assistant-mode .azamp-btn { padding:9px 10px !important; margin-top:6px !important; font-size:12px !important; }
+  body.aza-member-portal-mode .azamp-input,
+  body.aza-member-assistant-mode .azamp-input { padding:9px 11px !important; font-size:14px !important; }
+  body.aza-member-portal-mode .azamp-foot,
+  body.aza-member-assistant-mode .azamp-foot { display:none !important; }
+}
+</style>
 </body>
 </html>
