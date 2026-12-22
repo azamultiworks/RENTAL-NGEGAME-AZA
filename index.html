@@ -2307,7 +2307,7 @@ html.remote-tv .tv-grid { align-content:start; }
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(message);
-      utterance.lang = 'id-ID'; utterance.rate = 0.96; utterance.pitch = 1;
+      utterance.lang = 'id-ID'; utterance.rate = 1.08; utterance.pitch = 1.20;
       utterance.onend = () => { if (done) done(); };
       utterance.onerror = () => { if (done) done(); };
       window.speechSynthesis.speak(utterance);
