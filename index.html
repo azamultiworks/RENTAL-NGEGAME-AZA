@@ -2238,7 +2238,7 @@ html.remote-tv .tv-grid { align-content:start; }
     }else parts.push('Tidak ada catatan sisa waktu tambahan.');
     parts.push('Terima kasih sudah bermain di NGEGAME AZA.');
     const message=parts.join(' ');
-    if('speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang='id-ID';u.rate=0.94;window.speechSynthesis.speak(u);}
+    if('speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang='id-ID';u.rate=1.35;window.speechSynthesis.speak(u);}
   };
   window.azaDownloadPublicMemberCard = async function(format){
     if(!publicMemberData || !publicMemberData.id){ alert('Silakan cek data member terlebih dahulu.'); return; }
