@@ -2016,13 +2016,13 @@ html.remote-tv .tv-grid { align-content:start; }
       <div style="font-size:34px;margin-bottom:8px">🎙️</div>
       <div style="font-size:20px;font-weight:900;color:#42eaff">ASISTEN MEMBER AZA</div>
       <div id="azaAssistantStatus" style="margin:12px 0;color:#eafaff;font-size:15px">Asisten siap mendengarkan.</div>
-      <div class="azamp-muted">Ucapkan “Halo Member AZA”, sebutkan ID, atau tunjukkan QR kartu member ke kamera.</div>
+      <div class="azamp-muted">Ucapkan “Halo AZA”, sebutkan ID, atau tunjukkan QR kartu member ke kamera.</div>
       <button id="azaAssistantRestart" class="azamp-scanbtn" type="button">🎙️ AKTIFKAN / AKTIFKAN ULANG MIC</button>
       <button id="azaAssistantExit" class="azamp-scanbtn" type="button" style="background:#26324b;border-color:#52617d">KEMBALI KE DASHBOARD</button>
     </section>
     <section class="azamp-panel">
       <label class="azamp-label" for="azampMemberId">MASUKKAN ID MEMBER</label>
-      <input id="azampMemberId" class="azamp-input" type="text" placeholder="Contoh: MBR-XXXXXXXX" autocomplete="off" autocapitalize="characters">
+      <input id="azampMemberId" class="azamp-input" type="text" placeholder="Contoh: AZA-XXXXXXXX" autocomplete="off" autocapitalize="characters">
       <button id="azampCheckBtn" class="azamp-btn" type="button" onclick="azaCheckMemberPublic()">CEK POINT MEMBER</button>
       <div class="azamp-scanbox"><div style="font-weight:900;color:#dffaff">ATAU SCAN QR / BARCODE MEMBER</div><div class="azamp-muted" style="margin-top:5px">Arahkan kamera ke QR pada kartu member.</div><button class="azamp-scanbtn" type="button" id="azampStartScan">📷 BUKA SCANNER KAMERA</button><button class="azamp-scanbtn" type="button" id="azampPickImage">PILIH FOTO QR DARI GALERI</button><input id="azampQrFile" type="file" accept="image/*" style="display:none"><div id="azampScanner"><div id="azampScannerCamera"></div><button class="azamp-scanbtn" type="button" id="azampStopScan">TUTUP SCANNER</button></div></div>
       <div id="azampMessage" class="azamp-message" aria-live="polite">Masukkan ID member untuk melihat statistik bermain.</div>
@@ -2323,7 +2323,7 @@ html.remote-tv .tv-grid { align-content:start; }
     const direct = t.match(/M\s*B\s*R[\s:_-]*([A-Z0-9][A-Z0-9\s-]{5,20})/);
     if (direct) {
       const tail = direct[1].replace(/[^A-Z0-9]/g,'');
-      if (tail.length >= 8) return 'MBR-' + tail.slice(0,8);
+      if (tail.length >= 8) return 'AZA-' + tail.slice(0,8);
     }
     // Chrome dapat mentranskripsikan nama huruf secara fonetik dalam bahasa Indonesia.
     const rawWords = t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
@@ -2349,7 +2349,7 @@ html.remote-tv .tv-grid { align-content:start; }
       else if (['strip','dash','garis','minus','tanda'].includes(w)) continue;
       else if (code.length) break;
     }
-    return code.length===8 ? 'MBR-'+code : '';
+    return code.length===8 ? 'AZA-'+code : '';
   }
   function startWakeListener(){
     if (!wakeEnabled) return;
@@ -2365,10 +2365,9 @@ html.remote-tv .tv-grid { align-content:start; }
       const raw = String(value || '').toLocaleLowerCase('id-ID');
       const compact = raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
       const hasGreeting = /halo/.test(compact) || /hello/.test(compact);
-      const hasMember = /member/.test(compact);
       // AZA dapat dikenali Chrome sebagai aza, aja, a za, atau huruf terpisah.
       const hasAza = /aza|aja|asaza|azha/.test(compact) || /\ba\s*z\s*a\b/i.test(raw);
-      return hasGreeting && hasMember && hasAza;
+      return hasGreeting && hasAza;
     }
     r.onresult = event => {
       const now = Date.now();
@@ -2399,8 +2398,8 @@ html.remote-tv .tv-grid { align-content:start; }
       setStatus(messages[event.error] || ('Pengenalan suara: ' + event.error + '. Coba aktifkan ulang mikrofon.'));
     };
     r.onend = () => { if (recognizer === r) recognizer = null; if (wakeEnabled && !listeningForId) setTimeout(startWakeListener, 900); };
-    r.onstart = () => setStatus('Mikrofon aktif. Ucapkan “Halo Member AZA” dengan jeda jelas.');
-    try { r.start(); setStatus('Mengaktifkan pendengaran “Halo Member AZA”…'); }
+    r.onstart = () => setStatus('Mikrofon aktif. Ucapkan “Halo AZA” dengan jeda jelas.');
+    try { r.start(); setStatus('Mengaktifkan pendengaran “Halo AZA”…'); }
     catch(e) { setStatus('Klik Aktifkan Ulang Mic untuk memberi izin mikrofon.'); }
   }
   function startIdListener(){
@@ -2496,7 +2495,7 @@ html.remote-tv .tv-grid { align-content:start; }
   }
   function activateAssistant(){
     wakeEnabled = true; listeningForId = false; stopRecognition();
-    say('Asisten Member AZA aktif. Katakan Halo Member AZA.');
+    say('Asisten Member AZA aktif. Katakan Halo AZA.');
     setTimeout(startWakeListener, 700);
   }
   $('azaAssistantRestart').addEventListener('click', activateAssistant);
@@ -2637,7 +2636,7 @@ html.remote-tv .tv-grid { align-content:start; }
         </div>
         <div class="panel member-list-panel">
           <h3>Daftar Member & Pemakaian Console</h3>
-          <p>Setiap 10 jam transaksi berbayar pada jenis console yang sama, member mendapat 1 jam bonus untuk jenis console tersebut.</p>
+          <p>Setiap 10 Point transaksi berbayar pada jenis console yang sama, member mendapat 1 Point bonus untuk jenis console tersebut.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 8px">
             <input id="memberSearch" type="search" placeholder="Cari nama, nomor HP, atau ID member..." oninput="filterMemberList()" style="width:100%;max-width:420px">
             <button type="button" class="primary" onclick="lookupMemberById()">Cari ID</button>
@@ -3759,7 +3758,7 @@ function updateRentalMemberProgress() {
   if (!box) return;
   if (!memberId) { box.style.display = "none"; box.innerHTML = ""; return; }
   box.style.display = "block";
-  box.textContent = "Memeriksa jam member...";
+  box.textContent = "Memeriksa Point member...";
   google.script.run.withSuccessHandler(rows => {
     const member = (rows || []).find(m => String(m.id).toUpperCase() === String(memberId).toUpperCase());
     if (!member) {
@@ -3770,7 +3769,7 @@ function updateRentalMemberProgress() {
       String(c.consoleType).toUpperCase() === String(selectedRentalConsole).toUpperCase()
     );
     if (!consoleRow) {
-      box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>Belum ada jam pemakaian tercatat pada konsol ini.`;
+      box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>Belum ada Point pemakaian tercatat pada konsol ini.`;
       return;
     }
     const total = Number(consoleRow.totalMinutes || 0);
@@ -3781,8 +3780,8 @@ function updateRentalMemberProgress() {
       box.innerHTML = `<strong style="color:#36f5ad">🎉 BONUS GRATIS TERSEDIA!</strong><br>
         Member: <strong>${escapeHtml(member.name)}</strong><br>
         Konsol: <strong>${escapeHtml(selectedRentalConsole)}</strong><br>
-        Jam tercatat: <strong>${(total / 60).toFixed(1)} jam</strong><br>
-        Bonus siap digunakan: <strong style="color:#36f5ad">${bonusHours} jam${bonusRemainder ? " " + bonusRemainder + " menit" : ""}</strong><br>
+        Point tercatat: <strong>${(total / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point</strong><br>
+        Bonus siap digunakan: <strong style="color:#36f5ad">${(bonus / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point (setara ${bonusHours} jam${bonusRemainder ? " " + bonusRemainder + " menit" : ""})</strong><br>
         <small>Bonus akan diperhitungkan oleh sistem saat transaksi sewa dimulai.</small>`;
       if (window._lastBonusNoticeId !== memberId + "|" + selectedRentalConsole + "|" + bonus) {
         window._lastBonusNoticeId = memberId + "|" + selectedRentalConsole + "|" + bonus;
@@ -3791,8 +3790,8 @@ function updateRentalMemberProgress() {
     } else {
       box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>
         Member: <strong>${escapeHtml(member.name)}</strong><br>
-        Jam tercatat: <strong>${(total / 60).toFixed(1)} jam</strong><br>
-        Bonus gratis belum tersedia pada konsol ini.`;
+        Point tercatat: <strong>${(total / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point</strong><br>
+        Bonus Point belum tersedia pada konsol ini.`;
     }
   }).withFailureHandler(err => {
     box.textContent = "Gagal memeriksa bonus member: " + (err.message || err);
@@ -3955,15 +3954,15 @@ function filterMemberList() {
     return;
   }
   target.innerHTML = `<div style="overflow-x:auto"><table><thead><tr>
-    <th>Nama Member / ID</th><th>No. HP</th><th>Total Semua Console</th><th>Rincian Console & Bonus</th><th>Kartu</th>
+    <th>Nama Member / ID</th><th>No. HP</th><th>Total Point Semua Console</th><th>Rincian Console & Bonus</th><th>Kartu</th>
   </tr></thead><tbody>${rows.map(m => `<tr>
     <td><strong>${escapeHtml(m.name)}</strong><br><small style="color:#35edff">${escapeHtml(m.id)}</small></td>
     <td>${escapeHtml(m.phone || "-")}</td>
-    <td><strong>${(m.totalMinutes / 60).toFixed(1)} jam</strong></td>
+    <td><strong>${(m.totalMinutes / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point</strong></td>
     <td>${m.consoles.length ? m.consoles.map(c =>
       `<div style="padding:5px 0;border-bottom:1px solid rgba(150,160,190,.18)">
-        <strong>${escapeHtml(c.consoleType)}</strong> · ${(c.totalMinutes / 60).toFixed(1)} jam
-        <span style="color:#9ca9c9">(bonus tersedia: ${Math.floor(c.bonusAvailable / 60)} jam)</span>
+        <strong>${escapeHtml(c.consoleType)}</strong> · ${(c.totalMinutes / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point
+        <span style="color:#9ca9c9">(bonus tersedia: ${(c.bonusAvailable / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point)</span>
       </div>`
     ).join("") : "Belum ada transaksi member"}</td>
     <td><button type="button" onclick="showMemberCard('${escapeHtml(m.id)}')">Lihat Kartu</button></td>
