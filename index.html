@@ -2022,7 +2022,7 @@ html.remote-tv .tv-grid { align-content:start; }
     </section>
     <section class="azamp-panel">
       <label class="azamp-label" for="azampMemberId">MASUKKAN ID MEMBER</label>
-      <input id="azampMemberId" class="azamp-input" type="text" placeholder="Contoh: AZA-XXXXXXXX" autocomplete="off" autocapitalize="characters">
+      <input id="azampMemberId" class="azamp-input" type="text" placeholder="Contoh: MBR-XXXXXXXX" autocomplete="off" autocapitalize="characters">
       <button id="azampCheckBtn" class="azamp-btn" type="button" onclick="azaCheckMemberPublic()">CEK POINT MEMBER</button>
       <div class="azamp-scanbox"><div style="font-weight:900;color:#dffaff">ATAU SCAN QR / BARCODE MEMBER</div><div class="azamp-muted" style="margin-top:5px">Arahkan kamera ke QR pada kartu member.</div><button class="azamp-scanbtn" type="button" id="azampStartScan">📷 BUKA SCANNER KAMERA</button><button class="azamp-scanbtn" type="button" id="azampPickImage">PILIH FOTO QR DARI GALERI</button><input id="azampQrFile" type="file" accept="image/*" style="display:none"><div id="azampScanner"><div id="azampScannerCamera"></div><button class="azamp-scanbtn" type="button" id="azampStopScan">TUTUP SCANNER</button></div></div>
       <div id="azampMessage" class="azamp-message" aria-live="polite">Masukkan ID member untuk melihat statistik bermain.</div>
@@ -2330,7 +2330,7 @@ html.remote-tv .tv-grid { align-content:start; }
     const direct = t.match(/M\s*B\s*R[\s:_-]*([A-Z0-9][A-Z0-9\s-]{5,20})/);
     if (direct) {
       const tail = direct[1].replace(/[^A-Z0-9]/g,'');
-      if (tail.length >= 8) return 'AZA-' + tail.slice(0,8);
+      if (tail.length >= 8) return 'MBR-' + tail.slice(0,8);
     }
     // Chrome dapat mentranskripsikan nama huruf secara fonetik dalam bahasa Indonesia.
     const rawWords = t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
@@ -2356,7 +2356,7 @@ html.remote-tv .tv-grid { align-content:start; }
       else if (['strip','dash','garis','minus','tanda'].includes(w)) continue;
       else if (code.length) break;
     }
-    return code.length===8 ? 'AZA-'+code : '';
+    return code.length===8 ? 'MBR-'+code : '';
   }
   function startWakeListener(){
     if (!wakeEnabled) return;
