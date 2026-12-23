@@ -2162,26 +2162,33 @@ html.remote-tv .tv-grid { align-content:start; }
     if(azaPortalScanner){ try{await azaPortalScanner.stop();}catch(e){} try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
     const config={fps:10,qrbox:{width:230,height:230},aspectRatio:1.0};
     let lastError=null;
+    const tryStart=async cameraChoice=>{
+      try{
+        azaPortalScanner=new Html5Qrcode('azampScannerCamera');
+        await azaPortalScanner.start(cameraChoice,config,azaPortalScanSuccess,()=>{});
+        return true;
+      }catch(err){ lastError=err; try{await azaPortalScanner?.clear();}catch(e){} azaPortalScanner=null; return false; }
+    };
     try{
-      const cameras=await Html5Qrcode.getCameras();
-      if(!cameras||!cameras.length) throw new Error('Chrome tidak menemukan webcam. Periksa koneksi webcam dan izin kamera situs.');
-      // Coba setiap kamera yang terdeteksi; jangan mengasumsikan kamera terakhir adalah webcam yang benar.
-      for(const camera of cameras){
-        try{
-          azaPortalScanner=new Html5Qrcode('azampScannerCamera');
-          await azaPortalScanner.start(camera.id,config,azaPortalScanSuccess,()=>{});
-          $('azampMessage').textContent='Kamera aktif: '+(camera.label||'Webcam')+'. Arahkan ke QR kartu member.';
-          return;
-        }catch(err){ lastError=err; try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
+      // Prioritas utama selalu kamera belakang HP, bukan device pertama dari Chrome.
+      if(await tryStart({facingMode:{exact:'environment'}})){
+        $('azampMessage').textContent='Kamera belakang aktif. Arahkan ke QR kartu member.'; return;
       }
-      // Fallback jika browser tidak menerima deviceId yang dikembalikan enumerasi.
-      for(const facing of ['environment','user']){
-        try{
-          azaPortalScanner=new Html5Qrcode('azampScannerCamera');
-          await azaPortalScanner.start({facingMode:facing},config,azaPortalScanSuccess,()=>{});
-          $('azampMessage').textContent='Kamera aktif. Arahkan ke QR kartu member.';
-          return;
-        }catch(err){ lastError=err; try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
+      if(await tryStart({facingMode:{ideal:'environment'}})){
+        $('azampMessage').textContent='Kamera belakang aktif. Arahkan ke QR kartu member.'; return;
+      }
+      const cameras=await Html5Qrcode.getCameras();
+      if(!cameras||!cameras.length) throw new Error('Chrome tidak menemukan kamera. Periksa izin kamera situs.');
+      const rear=cameras.filter(camera=>/back|rear|environment|belakang|world/i.test(camera.label||''));
+      const ordered=[...rear,...cameras.filter(camera=>!rear.includes(camera))];
+      for(const camera of ordered){
+        if(await tryStart({deviceId:{exact:camera.id}})){
+          $('azampMessage').textContent='Kamera aktif: '+(camera.label||'kamera belakang')+'. Arahkan ke QR kartu member.'; return;
+        }
+      }
+      // Kamera depan hanya dicoba sebagai pilihan terakhir jika HP tidak menyediakan kamera belakang.
+      if(await tryStart({facingMode:{ideal:'user'}})){
+        $('azampMessage').textContent='Kamera alternatif aktif. Arahkan ke QR kartu member.'; return;
       }
       const detail=lastError&& (lastError.name||lastError.message) ? String(lastError.name||lastError.message) : 'akses kamera gagal';
       throw new Error('Webcam gagal dibuka ('+detail+'). Klik ikon gembok di Chrome, izinkan Kamera, lalu pilih webcam yang benar. Tutup aplikasi lain yang sedang memakai kamera.');
@@ -3559,7 +3566,7 @@ function startSession(tvId) {
   document.getElementById("rentalMember").value = "";
   const memberProgressBox = document.getElementById("rentalMemberProgress");
   if (memberProgressBox) { memberProgressBox.style.display = "none"; memberProgressBox.innerHTML = ""; }
-  document.getElementById("rentalMemberSearch").value = "";
+  document.getElementById("rentalMemberIdSearch").value = "";
   loadMembersForRental();
 
   if (!selectedRentalConsole) {
@@ -3717,13 +3724,10 @@ function renderRentalMemberOptions() {
   const select = document.getElementById("rentalMember");
   if (!select) return;
   const previous = select.value;
-  const query = (document.getElementById("rentalMemberSearch")?.value || "").trim().toLowerCase();
-  const filtered = rentalMembers.filter(m =>
-    String(m.name || "").toLowerCase().includes(query) ||
-    String(m.id || "").toLowerCase().includes(query)
-  );
+  const query = (document.getElementById("rentalMemberIdSearch")?.value || "").trim().toLowerCase();
+  const filtered = rentalMembers.filter(m => String(m.id || "").toLowerCase().includes(query));
   select.innerHTML = '<option value="">Penyewa biasa / bukan member</option>' +
-    filtered.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} · ${escapeHtml(m.id)}</option>`).join("");
+    filtered.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)}</option>`).join("");
   if (filtered.some(m => m.id === previous)) select.value = previous;
 }
 
@@ -3744,7 +3748,7 @@ function selectRentalMember() {
 function clearRentalMember() {
   stopRentalMemberScanner();
   document.getElementById("rentalMember").value = "";
-  document.getElementById("rentalMemberSearch").value = "";
+  document.getElementById("rentalMemberIdSearch").value = "";
   const tenant = document.getElementById("rentalTenant");
   tenant.readOnly = false;
   tenant.value = "";
@@ -3881,8 +3885,8 @@ function handleRentalMemberQrDecoded(decodedText) {
     return;
   }
   stopRentalMemberScanner();
-  const search = document.getElementById("rentalMemberSearch");
-  if (search) search.value = member.name;
+  const search = document.getElementById("rentalMemberIdSearch");
+  if (search) search.value = member.id;
   renderRentalMemberOptions();
   document.getElementById("rentalMember").value = member.id;
   selectRentalMember();
@@ -4224,22 +4228,39 @@ function startMemberScanner() {
   }
 
   memberQrScanner = new Html5Qrcode("memberScannerCamera");
-  const startWithCamera = cameraId => memberQrScanner.start(
-    cameraId || { facingMode: { ideal: "environment" } },
-    config,
-    decodedText => window.handleMemberQrDecoded(decodedText),
-    () => {}
-  );
-
-  Html5Qrcode.getCameras().then(async cameras => {
-    const backCamera = cameras?.find(c => /back|rear|environment|belakang/i.test(c.label || "")) || cameras?.[cameras.length - 1];
+  const startWithCamera = async cameraChoice => {
+    memberQrScanner = new Html5Qrcode("memberScannerCamera");
     try {
-      await startWithCamera(backCamera?.id);
-    } catch (firstError) {
-      // Retry the browser's rear-camera selector if camera enumeration returned a stale/unusable ID.
-      await startWithCamera({ facingMode: "environment" });
+      await memberQrScanner.start(
+        cameraChoice,
+        config,
+        decodedText => window.handleMemberQrDecoded(decodedText),
+        () => {}
+      );
+      return true;
+    } catch (err) {
+      try { await memberQrScanner.clear(); } catch (e) {}
+      memberQrScanner = null;
+      throw err;
     }
-  }).catch(err => {
+  };
+
+  (async () => {
+    // Paksa pilihan kamera belakang lebih dulu; jangan pilih kamera terakhir secara acak.
+    try { await startWithCamera({ facingMode: { exact: "environment" } }); return; } catch (e) {}
+    try { await startWithCamera({ facingMode: { ideal: "environment" } }); return; } catch (e) {}
+    const cameras = await Html5Qrcode.getCameras();
+    const rear = (cameras || []).filter(c => /back|rear|environment|belakang|world/i.test(c.label || ""));
+    const ordered = [...rear, ...(cameras || []).filter(c => !rear.includes(c))];
+    let lastError = null;
+    for (const camera of ordered) {
+      try { await startWithCamera({ deviceId: { exact: camera.id } }); return; }
+      catch (err) { lastError = err; }
+    }
+    // Kamera depan hanya fallback terakhir jika kamera belakang tidak tersedia.
+    if (lastError) throw lastError;
+    throw new Error("Kamera tidak ditemukan.");
+  })().catch(err => {
     const detail = String(err?.message || err || "");
     if (message) {
       message.textContent = /permission|denied|notallowed|policy|iframe|secure/i.test(detail)
@@ -4709,13 +4730,13 @@ function hentikanNotifWaktuHabis(namaTV) {
 
     <form id="rentalForm" onsubmit="submitRental(event)">
       <div class="rental-field">
-        <label for="rentalMemberSearch">Cari Nama Member (opsional)</label>
-        <input id="rentalMemberSearch" class="rental-input" type="search" placeholder="Ketik nama member..." oninput="renderRentalMemberOptions()" autocomplete="off">
-        <label for="rentalMember" style="display:block;margin-top:8px">Pilih Member</label>
+        <label for="rentalMemberIdSearch">ID Member (opsional)</label>
+        <input id="rentalMemberIdSearch" class="rental-input" type="text" placeholder="Ketik ID member, contoh MBR-XXXXXXXX" oninput="renderRentalMemberOptions()" autocomplete="off">
+        <label for="rentalMember" style="display:block;margin-top:8px">Hasil ID Member</label>
         <select id="rentalMember" class="rental-input" onchange="selectRentalMember()">
           <option value="">Penyewa biasa / bukan member</option>
         </select>
-        <small style="display:block;color:#9ca9c9;margin-top:6px">Pilih member, ketik ID, atau scan QR pada kartu member.</small>
+        <small style="display:block;color:#9ca9c9;margin-top:6px">Member hanya dapat dicari dengan ID atau scan QR kartu member.</small>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
           <button type="button" class="rental-btn" style="background:#123b55;color:#eafaff;border:1px solid #35edff70;flex:1" onclick="startRentalMemberScanner()">▦ Scan Kartu Member</button>
           <button type="button" class="rental-btn rental-btn-cancel" style="flex:1" onclick="clearRentalMember()">Bukan Member</button>
