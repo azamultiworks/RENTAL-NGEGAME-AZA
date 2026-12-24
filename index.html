@@ -2377,6 +2377,16 @@ html.remote-tv .tv-grid { align-content:start; }
       return hasGreeting && hasAza;
     }
     r.onresult = event => {
+      // Abaikan suara yang berasal dari notifikasi waktu habis / TTS halaman.
+      // Tanpa pengaman ini, ucapan notifikasi dapat tertangkap mikrofon sendiri
+      // dan keliru dianggap sebagai wake phrase “Halo AZA”.
+      const timeupOverlay = document.getElementById('timeupOverlay');
+      if ((timeupOverlay && timeupOverlay.classList.contains('show')) ||
+          (window.speechSynthesis && window.speechSynthesis.speaking)) {
+        wakeBuffer = '';
+        wakeBufferAt = 0;
+        return;
+      }
       const now = Date.now();
       if (now - wakeBufferAt > 5000) wakeBuffer = '';
       wakeBufferAt = now;
@@ -4435,7 +4445,7 @@ function speakTimeupThreeTimes(tv) {
       ? (tv.tenant || "penyewa")
       : "penyewa";
     const utterance = new SpeechSynthesisUtterance(
-      `Halo bro ${tenantName}!Sory ye,Waktu Sewa ${tvName} udah abis nih,Makasih bro ${tenantName}, udah maen di sini,jangan lupa balik lagi ye.`
+      `Halo bro ${tenantName}!Sory ye,Waktu Sewa ${tvName} udah abis nih,Makasih bro ${tenantName}, udah maen di Nge Game Aza.`
     );
     utterance.lang = 'id-ID';
     utterance.rate = 1.08;
