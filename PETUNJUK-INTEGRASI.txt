@@ -1,0 +1,35 @@
+AZA PORTAL MEMBER + AR EXPERIENCE
+
+Isi paket:
+- index.html : portal AZA dengan tombol AR EXPERIENCE pada hasil scan/cek member.
+- assets/aza-guardian.png : karakter Guardian yang tampil di AR.
+- assets/aza-card-target.webp : gambar acuan kartu (untuk arsip/pemeriksaan).
+
+PENTING - FILE TARGET AR:
+Aplikasi AR yang sudah Anda tes memakai file target hasil compiler MindAR bernama:
+assets/aza-card.mind
+File .mind ini tidak tersedia pada file sumber portal yang saya terima, jadi harus disalin dari repository AZA_AR_EXPERIENCE yang sudah berhasil Anda tes.
+
+CARA PASANG:
+1. Backup repository AZA rental/portal Anda terlebih dahulu.
+2. Ekstrak ZIP ini.
+3. Di repository portal AZA yang sekarang, ganti file index.html dengan index.html dari paket ini.
+4. Di folder assets repository portal, masukkan aza-guardian.png dari paket ini.
+5. Salin juga file assets/aza-card.mind dari repository AZA_AR_EXPERIENCE yang sudah berjalan ke folder assets repository portal.
+   Pastikan alamat akhirnya: assets/aza-card.mind
+6. Jangan hapus atau mengganti file lain di repository portal, termasuk Code.gs, manifest, ikon, logo, template kartu, dan service worker.
+7. Commit/push ke GitHub Pages dan tunggu deployment selesai.
+8. Buka URL portal member seperti biasa dengan ?member=1. Scan/cek member. Tombol AR EXPERIENCE akan muncul di samping tombol baca detail dan download kartu.
+
+CARA KERJA:
+- Tombol AR hanya ada di hasil Portal Member.
+- AR menggunakan data member yang sudah dimuat portal (nama, ID, total menit/point); tidak meminta scan QR kedua kali untuk mencari data.
+- Kamera AR aktif setelah tombol ditekan. Arahkan kamera ke bagian depan kartu.
+- Ketika kartu terdeteksi, Guardian menyapa nama member.
+- Tombol kembali menutup kamera dan kembali ke hasil portal.
+
+Catatan:
+- Dashboard utama tidak diubah secara sengaja; perubahan UI AR hanya berada di halaman Portal Member.
+- AR memakai kamera browser HTTPS dan perlu izin kamera.
+- Karakter pada tahap ini adalah gambar Guardian 2D yang dianimasikan dan ditambatkan pada target kartu. Belum model 3D penuh.
+- A-Frame/MindAR dimuat dari CDN, sehingga koneksi internet diperlukan.

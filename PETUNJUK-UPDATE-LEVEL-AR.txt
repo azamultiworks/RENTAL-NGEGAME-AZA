@@ -1,0 +1,20 @@
+UPDATE AR MEMBER AZA - LEVEL CHARACTER
+
+Isi ZIP ini adalah portal dari file AZA_PORTAL_AR_UPDATE.rar yang Anda kirim,
+dengan tambahan 4 bentuk Guardian berdasarkan level:
+- ROOKIE (0-49 point): Guardian armor hitam-biru, aura cyan, melayang ringan.
+- ELITE (50-99 point): Guardian armor silver-biru, aura biru, gerakan lebih aktif.
+- MASTER (100-149 point): Guardian armor ungu, aura ungu, efek power pulse.
+- LEGEND (150+ point): Guardian armor gold-ungu, aura emas, efek paling kuat.
+
+Cara pasang:
+1. Ekstrak ZIP.
+2. Ganti file index.html dan folder assets di repositori Portal Member dengan versi dari ZIP ini.
+3. Jangan menghapus file lain di repositori (manifest, icons, dan file pendukung lain).
+4. Pastikan assets/aza-card.mind dan assets/aza-card-target.webp ikut terunggah.
+5. Commit/push ke GitHub Pages, lalu buka Portal Member dan uji dengan tiap level.
+
+Catatan:
+- Target kartu dan sistem kamera MindAR tetap memakai file asli dari arsip Anda.
+- Animasi yang ditambahkan adalah gerakan melayang, rotasi, pulse, dan aura yang berbeda per level.
+- Ini belum merupakan animasi gerak tangan frame-by-frame.
