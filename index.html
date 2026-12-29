@@ -5153,7 +5153,7 @@ function hentikanNotifWaktuHabis(namaTV) {
       </a-entity>
     </a-scene>
   </div>
-  <div style="position:absolute;z-index:5;bottom:18px;left:12px;right:12px;text-align:center;padding:12px;border-radius:16px;background:rgba(5,12,31,.78);border:1px solid rgba(92,226,255,.35);font-size:13px">Posisikan <b>seluruh kartu member</b> di dalam bingkai kamera. Tidak perlu mengarahkan kamera hanya ke bagian atas kartu.</div>
+  <div style="position:absolute;z-index:5;bottom:18px;left:12px;right:12px;text-align:center;padding:12px;border-radius:16px;background:rgba(5,12,31,.78);border:1px solid rgba(92,226,255,.35);font-size:13px">Arahkan kamera ke <b>bagian header kartu AZA</b> (logo dan tulisan MEMBER CARD) sampai karakter muncul. Pastikan area ini terang dan tidak blur.</div>
 </div>
 <script>
 (function(){
@@ -5201,7 +5201,7 @@ window.azaOpenMemberAR=async function(){
     };
     document.getElementById('azaARTarget').addEventListener('targetFound',azaARTargetFoundHandler);
     await system.start(); azaARSystem=system;
-    status.textContent='Kamera aktif. Masukkan seluruh kartu ke dalam bingkai.';
+    status.textContent='Kamera aktif. Arahkan ke header kartu AZA (logo dan MEMBER CARD).';
   }catch(err){status.textContent='Gagal memulai AR: '+(err.message||err);console.error(err);}
 };
 window.azaCloseMemberAR=async function(){
