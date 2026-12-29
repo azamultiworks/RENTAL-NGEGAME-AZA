@@ -2075,19 +2075,14 @@ html.remote-tv .tv-grid { align-content:start; }
         animation__power="property: scale; dir: alternate; dur: 900; loop: true; to: 1.07 1.07 1.07"></a-image>
       <a-text id="azaArLevel" value="ROOKIE" align="center" color="#72f5ff" width="1.65" position="-0.27 0.29 0.10"></a-text>
       <!-- Panel status member melayang di sisi Guardian dan tetap terkunci pada target kartu. -->
-      <a-plane id="azaArInfoPanel" position="0.48 0.12 0.075" width="1.08" height="1.22" material="shader:flat; color:#061326; opacity:0.94; transparent:true"></a-plane>
-      <a-plane position="0.48 0.665 0.086" width="1.08" height="0.12" material="shader:flat; color:#123b58; opacity:1"></a-plane>
-      <a-plane position="0.48 0.665 0.091" width="1.02" height="0.012" material="shader:flat; color:#42eaff"></a-plane>
-      <a-text value="AZA // MEMBER PROFILE" font="exo2bold" align="left" color="#75efff" width="1.28" position="-0.015 0.64 0.105"></a-text>
-      <a-text id="azaArPanelName" value="MEMBER AZA" font="exo2bold" align="left" color="#ffffff" width="1.25" position="-0.015 0.48 0.105"></a-text>
-      <a-text id="azaArPoints" value="0 POINT" font="exo2bold" align="left" color="#ffe27a" width="1.25" position="-0.015 0.29 0.105"></a-text>
-      <a-text id="azaArBonus" value="BONUS: -" font="exo2bold" align="left" color="#78ffbd" width="1.25" position="-0.015 0.10 0.105"></a-text>
-      <a-text id="azaArRemaining" value="SISA: -" font="exo2bold" align="left" color="#d6eaff" width="1.25" position="-0.015 -0.09 0.105"></a-text>
-      <a-text id="azaArPanelLevel" value="LEVEL: ROOKIE" font="exo2bold" align="left" color="#72f5ff" width="1.25" position="-0.015 -0.28 0.105"></a-text>
-      <a-text id="azaArNextLevel" value="NEXT: ELITE · 0%" font="exo2bold" align="left" color="#ffffff" width="1.25" position="-0.015 -0.43 0.105"></a-text>
-      <a-plane position="0.48 -0.535 0.095" width="0.88" height="0.055" material="shader:flat; color:#20364d; opacity:1"></a-plane>
-      <a-plane id="azaArProgressFill" position="0.26 -0.535 0.102" width="0.44" height="0.035" material="shader:flat; color:#38eaff; opacity:1" geometry="primitive:plane; width:0.44; height:0.035"></a-plane>
-      <a-text id="azaArProgressCaption" value="0 / 50 POINT" font="exo2bold" align="center" color="#9cc8df" width="1.1" position="0.48 -0.625 0.105"></a-text>
+      <a-plane id="azaArInfoPanel" position="0.43 0.22 0.075" width="0.91" height="0.91" material="shader:flat; color:#071426; opacity:0.91; transparent:true"></a-plane>
+      <a-plane position="0.43 0.635 0.085" width="0.91" height="0.08" material="shader:flat; color:#123b58; opacity:1"></a-plane>
+      <a-text value="AZA MEMBER STATUS" align="left" color="#75efff" width="1.08" position="0.02 0.62 0.10"></a-text>
+      <a-text id="azaArPanelName" value="MEMBER AZA" align="left" color="#ffffff" width="1.05" position="0.02 0.48 0.10"></a-text>
+      <a-text id="azaArPoints" value="0 POINT" align="left" color="#ffe27a" width="1.05" position="0.02 0.31 0.10"></a-text>
+      <a-text id="azaArBonus" value="BONUS: - " align="left" color="#78ffbd" width="1.05" position="0.02 0.12 0.10"></a-text>
+      <a-text id="azaArRemaining" value="SISA WAKTU: -" align="left" color="#d6eaff" width="1.05" position="0.02 -0.09 0.10"></a-text>
+      <a-text id="azaArPanelLevel" value="LEVEL: ROOKIE" align="left" color="#72f5ff" width="1.05" position="0.02 -0.29 0.10"></a-text>
     </a-entity>
   </a-scene>
   <div style="position:absolute;z-index:6;bottom:0;left:0;right:0;padding:28px 16px 20px;text-align:center;background:linear-gradient(transparent,#030612ed);pointer-events:none">
@@ -2368,25 +2363,12 @@ html.remote-tv .tv-grid { align-content:start; }
     $('azaArBonus').setAttribute('value','BONUS: '+bonusLabel);
     $('azaArRemaining').setAttribute('value','SISA: '+remainingLabel.slice(0,42));
     $('azaArPanelLevel').setAttribute('value','LEVEL: '+currentLevel);
-    const pointValue=azaArPointValue(publicMemberData);
-    const levelFloor=currentLevel==='ROOKIE'?0:currentLevel==='ELITE'?50:currentLevel==='MASTER'?100:150;
-    const nextThreshold=currentLevel==='ROOKIE'?50:currentLevel==='ELITE'?100:currentLevel==='MASTER'?150:150;
-    const progressRatio=currentLevel==='LEGEND'?1:Math.max(0,Math.min(1,(pointValue-levelFloor)/(nextThreshold-levelFloor)));
-    const progressPct=Math.round(progressRatio*100);
-    const nextName=currentLevel==='ROOKIE'?'ELITE':currentLevel==='ELITE'?'MASTER':currentLevel==='MASTER'?'LEGEND':'MAX LEVEL';
-    $('azaArNextLevel').setAttribute('value',currentLevel==='LEGEND'?'MAX LEVEL · 100%':'NEXT: '+nextName+' · '+progressPct+'%');
-    $('azaArProgressCaption').setAttribute('value',currentLevel==='LEGEND'?'LEVEL MAKSIMUM':Math.floor(pointValue)+' / '+nextThreshold+' POINT');
-    const fill=$('azaArProgressFill');
-    const fillWidth=Math.max(0.008,0.88*progressRatio);
-    fill.setAttribute('width',fillWidth);
-    fill.setAttribute('position',{x:0.04-0.44+fillWidth/2,y:-0.535,z:0.102});
-    fill.setAttribute('material','shader:flat; color:'+(currentLevel==='MASTER'?'#bd55ff':currentLevel==='LEGEND'?'#ffd45c':'#38eaff')+'; opacity:1');
-    // Guardian tetap memakai ilustrasi PNG asli; efek gerak hanya memberi ilusi depth/parallax, bukan mengganti desain karakter.
+    // Set bentuk Guardian dan efek visual berdasarkan level member.
     const levelStyle={
-      ROOKIE:{image:'#azaArRookieImage',color:'#38eaff',float:'-0.27 0.88 0.09',floatMs:1700,spin:1,pulse:1.02},
-      ELITE:{image:'#azaArEliteImage',color:'#27a8ff',float:'-0.27 0.91 0.09',floatMs:1250,spin:2,pulse:1.025},
-      MASTER:{image:'#azaArMasterImage',color:'#bd55ff',float:'-0.27 0.94 0.09',floatMs:950,spin:3,pulse:1.03},
-      LEGEND:{image:'#azaArLegendImage',color:'#ffd45c',float:'-0.27 0.97 0.09',floatMs:760,spin:4,pulse:1.04}
+      ROOKIE:{image:'#azaArRookieImage',color:'#38eaff',float:'-0.27 0.88 0.09',floatMs:1700,spin:5,pulse:1.04},
+      ELITE:{image:'#azaArEliteImage',color:'#27a8ff',float:'-0.27 0.91 0.09',floatMs:1250,spin:9,pulse:1.08},
+      MASTER:{image:'#azaArMasterImage',color:'#bd55ff',float:'-0.27 0.94 0.09',floatMs:950,spin:14,pulse:1.12},
+      LEGEND:{image:'#azaArLegendImage',color:'#ffd45c',float:'-0.27 0.97 0.09',floatMs:760,spin:20,pulse:1.16}
     }[currentLevel];
     const guardian=$('azaArGuardianEntity');
     guardian.setAttribute('src',levelStyle.image);
