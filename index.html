@@ -21,8 +21,6 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- AZA GitHub Pages bridge: frontend tetap di GitHub, data tetap memakai Google Sheets melalui Apps Script API. -->
   <script>
@@ -1919,6 +1917,10 @@ html.remote-tv .tv-grid { align-content:start; }
 #memberCardSurface #memberCardQr img { display:none !important; }
 #memberCardSurface #memberCardQr canvas { display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
 </style>
+
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
 </head>
 
 
@@ -2035,7 +2037,7 @@ html.remote-tv .tv-grid { align-content:start; }
         <div id="azampMemberCode" class="azamp-id"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaSpeakPublicMemberDetails()">🔊 BACAKAN DETAIL MEMBER</button>
-          <button type="button" class="azamp-scanbtn" style="flex:1;margin:0;background:linear-gradient(90deg,#075b78,#44318a);border-color:#45eaff" onclick="azaOpenMemberAR()">✨ AR EXPERIENCE</button>
+          <button type="button" class="azamp-scanbtn" style="flex:1;margin:0;background:linear-gradient(120deg,#5526a8,#087b9a);border:1px solid #53efff" onclick="azaOpenMemberAR()">✨ AKTIFKAN AR MEMBER</button>
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('png')">⬇ Download Kartu PNG</button>
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('jpg')">⬇ Download Kartu JPG</button>
         </div>
@@ -2053,30 +2055,6 @@ html.remote-tv .tv-grid { align-content:start; }
       <div class="azamp-foot">Data hanya untuk dilihat. Perubahan Point dan bonus hanya dapat dilakukan melalui sistem AZA.</div>
     </section>
     <footer class="azamp-foot">RENTAL PLAYSTATION · NGEGAME AZA</footer>
-  </div>
-</div>
-
-<!-- AZA AR EXPERIENCE: hanya dibuka dari tombol di hasil scan Portal Member -->
-<div id="azaMemberAR" style="display:none;position:fixed;inset:0;z-index:2147483000;background:#030612;color:#fff">
-  <div style="position:absolute;z-index:5;top:0;left:0;right:0;padding:16px 14px 24px;text-align:center;background:linear-gradient(#030612dd,transparent);pointer-events:none">
-    <div style="font-weight:1000;letter-spacing:.14em;color:#48efff;font-size:12px">NGEGAME AZA · GUARDIAN ACTIVATED</div>
-    <div id="azaArMemberName" style="font-weight:900;font-size:20px;margin-top:5px"></div>
-    <div id="azaArMemberMeta" style="font-size:13px;color:#e4f7ff;margin-top:3px"></div>
-  </div>
-  <a-scene id="azaArScene" mindar-image="imageTargetSrc: ./assets/aza-card.mind; autoStart: false; uiLoading: no; uiScanning: no; filterMinCF: 0.00001; filterBeta: 0.0005" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded style="position:absolute!important;inset:0;width:100%;height:100%">
-    <a-assets><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"></a-assets>
-    <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
-    <a-entity id="azaArTarget" mindar-image-target="targetIndex: 0">
-      <a-image id="azaArGuardianSprite" src="#azaArGuardianImage" position="0 0.78 0.08" width="0.62" height="1.18" transparent="true" animation__float="property: position; dir: alternate; dur: 1500; loop: true; to: 0 0.88 0.08" animation__wave="property: rotation; dir: alternate; dur: 520; loop: true; to: 0 0 5" animation__welcome="property: scale; from: 0.01 0.01 0.01; to: 1 1 1; dur: 650; easing: easeOutBack; startEvents: azaguardianenter"></a-image>
-      <a-ring id="azaArAura" position="0 0.14 0.03" radius-inner="0.34" radius-outer="0.37" color="#38eaff" material="shader:flat; opacity:0.9" animation="property: rotation; to: 0 0 360; loop:true; dur:5000"></a-ring>
-      <a-ring id="azaArPulse" position="0 0.14 0.02" radius-inner="0.39" radius-outer="0.405" color="#38eaff" material="shader:flat; opacity:0.55" animation="property: scale; dir: alternate; from: 0.8 0.8 0.8; to: 1.25 1.25 1.25; loop: true; dur: 1100"></a-ring>
-      <a-text id="azaArLevel" value="ROOKIE" align="center" color="#72f5ff" width="2.8" position="0 -0.48 0.08"></a-text>
-      <a-text id="azaArPoints" value="0 POINT" align="center" color="#ffffff" width="2.6" position="0 -0.64 0.08"></a-text>
-    </a-entity>
-  </a-scene>
-  <div style="position:absolute;z-index:6;bottom:0;left:0;right:0;padding:28px 16px 20px;text-align:center;background:linear-gradient(transparent,#030612ed);pointer-events:none">
-    <div id="azaArStatus" style="font-size:13px;color:#d9f6ff;margin-bottom:10px">Masukkan SATU KARTU MEMBER UTUH ke dalam frame kamera.</div>
-    <button type="button" id="azaArClose" style="pointer-events:auto;border:1px solid #42eaff;border-radius:12px;padding:12px 28px;background:#10243b;color:#fff;font-weight:900">KEMBALI KE PORTAL MEMBER</button>
   </div>
 </div>
 
@@ -2230,7 +2208,7 @@ html.remote-tv .tv-grid { align-content:start; }
     $('azampResult').style.display='none';
     google.script.run.withSuccessHandler(data=>{
       btn.disabled=false; btn.textContent='CEK POINT MEMBER';
-      publicMemberData=data;
+      publicMemberData=data; window.azaCurrentPublicMemberData=data;
       $('azampMemberName').textContent=data.name||'Member AZA';
       $('azampMemberCode').textContent='ID MEMBER: '+data.id;
       $('azampGrandTotal').textContent=fmtTime(data.totalMinutes);
@@ -2327,51 +2305,6 @@ html.remote-tv .tv-grid { align-content:start; }
   $('azampPickImage').addEventListener('click',()=>$('azampQrFile').click());
   $('azampQrFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Scanner belum termuat.';return;}try{const reader=new Html5Qrcode('azampScannerCamera');const decoded=await reader.scanFile(file,true);await azaPortalScanSuccess(decoded); }catch(err){$('azampMessage').textContent='QR tidak terbaca. Pastikan foto jelas dan QR tidak terpotong.';$('azampMessage').className='azamp-message azamp-error';}finally{e.target.value='';}});
   $('azampMemberId').addEventListener('keydown',e=>{if(e.key==='Enter')window.azaCheckMemberPublic();});
-
-  // AR memakai data member yang sudah berhasil dimuat Portal Member; tidak scan ID atau mengambil data ulang.
-  let azaArStarted=false, azaArTargetBound=false, azaArGreeted=false;
-  function azaArPointValue(data){ return Math.max(0,Number(data&&data.totalMinutes)||0)/60; }
-  function azaArPointLabel(data){ const p=azaArPointValue(data); return p.toLocaleString('id-ID',{minimumFractionDigits:p%1?1:0,maximumFractionDigits:1})+' POINT'; }
-  function azaArLevel(data){ const p=azaArPointValue(data); return p>=150?'LEGEND':p>=100?'MASTER':p>=50?'ELITE':'ROOKIE'; }
-  window.azaOpenMemberAR=async function(){
-    if(!publicMemberData||!publicMemberData.id){alert('Silakan scan kartu atau cek ID member terlebih dahulu.');return;}
-    if(typeof AFRAME==='undefined'){alert('Library AR belum termuat. Periksa koneksi internet lalu muat ulang Portal Member.');return;}
-    const overlay=$('azaMemberAR'); overlay.style.display='block';
-    $('azaArMemberName').textContent=publicMemberData.name||'Member AZA';
-    $('azaArMemberMeta').textContent='ID '+publicMemberData.id+' · '+azaArPointLabel(publicMemberData)+' · LEVEL '+azaArLevel(publicMemberData);
-    $('azaArLevel').setAttribute('value',azaArLevel(publicMemberData));
-    $('azaArPoints').setAttribute('value',azaArPointLabel(publicMemberData));
-    $('azaArStatus').textContent='Menyiapkan kamera AR…';
-    try{
-      const scene=$('azaArScene');
-      await new Promise(resolve=>setTimeout(resolve,250));
-      if(scene.resize) scene.resize();
-      if(!scene.hasLoaded) await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('AR terlalu lama dimuat. Muat ulang halaman.')),15000);scene.addEventListener('loaded',()=>{clearTimeout(timer);resolve();},{once:true});});
-      const system=scene.systems['mindar-image-system'];
-      if(!system) throw new Error('Mesin AR belum siap. Periksa koneksi internet.');
-      await system.start(); azaArStarted=true;
-      $('azaArStatus').textContent='Kamera aktif. Arahkan ke bagian depan kartu MEMBER CARD AZA.';
-      if(!azaArTargetBound){
-        const target=$('azaArTarget');
-        target.addEventListener('targetFound',()=>{
-          $('azaArStatus').textContent='KARTU TERDETEKSI · GUARDIAN MELAMBAIKAN TANGAN!';
-          const level=azaArLevel(publicMemberData);
-          const aura=level==='LEGEND'?'#ffb52e':level==='MASTER'?'#c77dff':level==='ELITE'?'#36f2a2':'#38eaff';
-          $('azaArAura').setAttribute('color',aura); $('azaArPulse').setAttribute('color',aura);
-          $('azaArLevel').setAttribute('color',aura);
-          const sprite=$('azaArGuardianSprite');
-          sprite.emit('azaguardianenter');
-          // Gerakan sambutan: ayunan badan halus dan efek aura berbeda menurut level.
-          sprite.setAttribute('animation__wave','property: rotation; dir: alternate; dur: 420; loop: 4; to: 0 0 8');
-          if(!azaArGreeted){azaArGreeted=true;const msg='Halo '+(publicMemberData.name||'member AZA')+'. Selamat datang di NgeGame AZA. Kamu memiliki '+azaArPointLabel(publicMemberData)+' dan berada di level '+level+'.';if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='id-ID';u.rate=1.02;u.pitch=1.12;speechSynthesis.speak(u);}}
-        });
-        target.addEventListener('targetLost',()=>{$('azaArStatus').textContent='Kartu tidak terlihat. Pastikan seluruh kartu tetap terlihat, cukup cahaya, dan tidak silau.';});
-        azaArTargetBound=true;
-      }
-    }catch(err){$('azaArStatus').textContent='AR gagal dibuka: '+(err&&err.message?err.message:String(err));}
-  };
-  async function azaCloseMemberAR(){try{if(azaArStarted){const scene=$('azaArScene');const system=scene&&scene.systems&&scene.systems['mindar-image-system'];if(system)await system.stop();}}catch(e){}azaArStarted=false;azaArGreeted=false;$('azaMemberAR').style.display='none';if('speechSynthesis'in window)speechSynthesis.cancel();}
-  $('azaArClose').addEventListener('click',azaCloseMemberAR);
 })();
 </script>
 <script id="aza-voice-assistant-controller">
@@ -4277,7 +4210,86 @@ function printMemberCard() {
   body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
 }
 </style>
-\n</body></html>`);
+\n\n<!-- AZA AR EXPERIENCE: hanya aktif dari hasil scan Portal Member -->
+<div id="azaARModal" style="display:none;position:fixed;inset:0;z-index:999999;background:#030615;color:#fff;font-family:system-ui,sans-serif">
+  <div style="position:absolute;z-index:5;top:0;left:0;right:0;padding:12px 14px;background:linear-gradient(180deg,rgba(3,6,21,.96),rgba(3,6,21,.35));display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <div><b style="color:#61efff;letter-spacing:.08em">AZA GUARDIAN</b><div id="azaARStatus" style="font-size:12px;color:#d6e5ff">Arahkan seluruh kartu ke kamera</div></div>
+    <button type="button" onclick="azaCloseMemberAR()" style="border:1px solid #63eaff;background:#101b35;color:white;border-radius:12px;padding:10px 14px;font-weight:800">TUTUP ✕</button>
+  </div>
+  <div id="azaARSceneWrap" style="position:absolute;inset:0">
+    <a-scene id="azaARScene" embedded vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false" renderer="colorManagement:true; physicallyCorrectLights:true; alpha:true" mindar-image="imageTargetSrc: ./assets/aza-card.mind; autoStart:false; uiScanning:false; uiLoading:no; filterMinCF:0.00001; filterBeta:0.001" style="width:100%;height:100%">
+      <a-assets>
+        <img id="azaGuardianSheet" src="./assets/aza-guardian-wave-sheet.png" crossorigin="anonymous">
+      </a-assets>
+      <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
+      <a-entity id="azaARTarget" mindar-image-target="targetIndex:0">
+        <a-ring id="azaARAura" position="0 0 0.03" rotation="0 0 0" radius-inner="0.47" radius-outer="0.52" material="color:#38eaff;shader:flat;opacity:.9;transparent:true" animation="property:rotation;to:0 0 360;dur:9000;loop:true;easing:linear"></a-ring>
+        <a-ring id="azaARPulse" position="0 0 0.04" rotation="0 0 0" radius-inner="0.54" radius-outer="0.57" material="color:#38eaff;shader:flat;opacity:.55;transparent:true" animation="property:scale;from:0.72 0.72 0.72;to:1.18 1.18 1.18;dir:alternate;dur:1100;loop:true;easing:easeInOutSine"></a-ring>
+        <a-plane id="azaARGuardian" position="0 0.02 0.12" width="0.82" height="1.18" material="shader:flat;src:#azaGuardianSheet;transparent:true;side:double" aza-sprite="fps:9;cols:3;rows:3"></a-plane>
+        <a-text id="azaARName" value="MEMBER AZA" position="0 -0.72 0.15" align="center" color="#ffffff" width="2.2" shader="msdf"></a-text>
+        <a-text id="azaARLevel" value="ROOKIE" position="0 -0.86 0.15" align="center" color="#38eaff" width="1.8" shader="msdf"></a-text>
+      </a-entity>
+    </a-scene>
+  </div>
+  <div style="position:absolute;z-index:5;bottom:18px;left:12px;right:12px;text-align:center;padding:12px;border-radius:16px;background:rgba(5,12,31,.78);border:1px solid rgba(92,226,255,.35);font-size:13px">Posisikan <b>seluruh kartu member</b> di dalam bingkai kamera. Tidak perlu mengarahkan kamera hanya ke bagian atas kartu.</div>
+</div>
+<script>
+(function(){
+  if (window.AFRAME && !AFRAME.components['aza-sprite']) {
+    AFRAME.registerComponent('aza-sprite', {
+      schema:{fps:{default:9},cols:{default:3},rows:{default:3}},
+      init:function(){this.frame=-1;this.last=-1;},
+      tick:function(time){
+        const frame=Math.floor(time/(1000/this.data.fps))%9;
+        if(frame===this.last)return; this.last=frame;
+        const mesh=this.el.getObject3D('mesh'); if(!mesh||!mesh.material||!mesh.material.map)return;
+        const tex=mesh.material.map; const col=frame%this.data.cols; const row=Math.floor(frame/this.data.cols);
+        tex.repeat.set(1/this.data.cols,1/this.data.rows);
+        tex.offset.set(col/this.data.cols,1-(row+1)/this.data.rows);
+        tex.needsUpdate=true;
+      }
+    });
+  }
+})();
+let azaARSystem=null, azaARTargetFoundHandler=null;
+function azaLevelForPoints(points){if(points>=150)return 'LEGEND';if(points>=100)return 'MASTER';if(points>=50)return 'ELITE';return 'ROOKIE';}
+window.azaOpenMemberAR=async function(){
+  const d=window.azaCurrentPublicMemberData;
+  if(!d||!d.id){alert('Silakan cek data member terlebih dahulu.');return;}
+  if(!window.AFRAME){alert('Komponen AR belum berhasil dimuat. Periksa koneksi internet.');return;}
+  const modal=document.getElementById('azaARModal'); modal.style.display='block';
+  const status=document.getElementById('azaARStatus'); status.textContent='Menyiapkan kamera AR…';
+  const points=Number(d.totalMinutes||0)/60, level=azaLevelForPoints(points);
+  document.getElementById('azaARName').setAttribute('value',String(d.name||'MEMBER AZA').toUpperCase());
+  document.getElementById('azaARLevel').setAttribute('value',level+' · '+points.toFixed(1)+' POINT');
+  const palette={ROOKIE:'#38eaff',ELITE:'#36f2a2',MASTER:'#c77dff',LEGEND:'#ffb52e'};
+  const color=palette[level];
+  document.getElementById('azaARAura').setAttribute('material','color:'+color+';shader:flat;opacity:.9;transparent:true');
+  document.getElementById('azaARPulse').setAttribute('material','color:'+color+';shader:flat;opacity:.6;transparent:true');
+  document.getElementById('azaARLevel').setAttribute('color',color);
+  const scene=document.getElementById('azaARScene');
+  if(!scene.hasLoaded){await new Promise(resolve=>scene.addEventListener('loaded',resolve,{once:true}));}
+  try{
+    const system=scene.systems['mindar-image-system'];
+    if(!system) throw new Error('Sistem pelacak AR belum siap.');
+    if(azaARTargetFoundHandler) document.getElementById('azaARTarget').removeEventListener('targetFound',azaARTargetFoundHandler);
+    azaARTargetFoundHandler=function(){
+      status.textContent='Kartu terdeteksi · '+level+' aktif · Guardian menyapa!';
+      if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Halo '+(d.name||'Member AZA')+'. Selamat datang di Ngegame AZA. Kamu berada di level '+level+'.');u.lang='id-ID';u.rate=1.02;speechSynthesis.speak(u);}
+    };
+    document.getElementById('azaARTarget').addEventListener('targetFound',azaARTargetFoundHandler);
+    await system.start(); azaARSystem=system;
+    status.textContent='Kamera aktif. Masukkan seluruh kartu ke dalam bingkai.';
+  }catch(err){status.textContent='Gagal memulai AR: '+(err.message||err);console.error(err);}
+};
+window.azaCloseMemberAR=async function(){
+  const modal=document.getElementById('azaARModal'); modal.style.display='none';
+  try{if(azaARSystem){await azaARSystem.stop();azaARSystem=null;}}catch(e){console.warn(e);}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+};
+</script>
+
+</body></html>`);
   w.document.close();
 }
 
