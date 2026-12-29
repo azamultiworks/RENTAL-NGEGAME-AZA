@@ -2063,18 +2063,19 @@ html.remote-tv .tv-grid { align-content:start; }
     <div id="azaArMemberName" style="font-weight:900;font-size:20px;margin-top:5px"></div>
     <div id="azaArMemberMeta" style="font-size:13px;color:#e4f7ff;margin-top:3px"></div>
   </div>
-  <a-scene id="azaArScene" mindar-image="imageTargetSrc: ./assets/aza-card.mind; autoStart: false; uiLoading: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded style="position:absolute!important;inset:0;width:100%;height:100%">
+  <a-scene id="azaArScene" mindar-image="imageTargetSrc: ./assets/aza-card.mind; autoStart: false; uiLoading: no; uiScanning: no; filterMinCF: 0.00001; filterBeta: 0.0005" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded style="position:absolute!important;inset:0;width:100%;height:100%">
     <a-assets><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"></a-assets>
     <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
     <a-entity id="azaArTarget" mindar-image-target="targetIndex: 0">
-      <a-image src="#azaArGuardianImage" position="0 0.78 0.08" width="0.62" height="1.18" transparent="true" animation__float="property: position; dir: alternate; dur: 1700; loop: true; to: 0 0.88 0.08" animation__turn="property: rotation; dir: alternate; dur: 2600; loop: true; to: 0 9 0"></a-image>
-      <a-ring position="0 0.14 0.03" radius-inner="0.34" radius-outer="0.37" color="#38eaff" material="shader:flat; opacity:0.9" animation="property: rotation; to: 0 0 360; loop:true; dur:5000"></a-ring>
+      <a-image id="azaArGuardianSprite" src="#azaArGuardianImage" position="0 0.78 0.08" width="0.62" height="1.18" transparent="true" animation__float="property: position; dir: alternate; dur: 1500; loop: true; to: 0 0.88 0.08" animation__wave="property: rotation; dir: alternate; dur: 520; loop: true; to: 0 0 5" animation__welcome="property: scale; from: 0.01 0.01 0.01; to: 1 1 1; dur: 650; easing: easeOutBack; startEvents: azaguardianenter"></a-image>
+      <a-ring id="azaArAura" position="0 0.14 0.03" radius-inner="0.34" radius-outer="0.37" color="#38eaff" material="shader:flat; opacity:0.9" animation="property: rotation; to: 0 0 360; loop:true; dur:5000"></a-ring>
+      <a-ring id="azaArPulse" position="0 0.14 0.02" radius-inner="0.39" radius-outer="0.405" color="#38eaff" material="shader:flat; opacity:0.55" animation="property: scale; dir: alternate; from: 0.8 0.8 0.8; to: 1.25 1.25 1.25; loop: true; dur: 1100"></a-ring>
       <a-text id="azaArLevel" value="ROOKIE" align="center" color="#72f5ff" width="2.8" position="0 -0.48 0.08"></a-text>
       <a-text id="azaArPoints" value="0 POINT" align="center" color="#ffffff" width="2.6" position="0 -0.64 0.08"></a-text>
     </a-entity>
   </a-scene>
   <div style="position:absolute;z-index:6;bottom:0;left:0;right:0;padding:28px 16px 20px;text-align:center;background:linear-gradient(transparent,#030612ed);pointer-events:none">
-    <div id="azaArStatus" style="font-size:13px;color:#d9f6ff;margin-bottom:10px">Arahkan kamera ke bagian depan kartu member.</div>
+    <div id="azaArStatus" style="font-size:13px;color:#d9f6ff;margin-bottom:10px">Masukkan SATU KARTU MEMBER UTUH ke dalam frame kamera.</div>
     <button type="button" id="azaArClose" style="pointer-events:auto;border:1px solid #42eaff;border-radius:12px;padding:12px 28px;background:#10243b;color:#fff;font-weight:900">KEMBALI KE PORTAL MEMBER</button>
   </div>
 </div>
@@ -2353,10 +2354,18 @@ html.remote-tv .tv-grid { align-content:start; }
       if(!azaArTargetBound){
         const target=$('azaArTarget');
         target.addEventListener('targetFound',()=>{
-          $('azaArStatus').textContent='KARTU TERDETEKSI · GUARDIAN AKTIF!';
-          if(!azaArGreeted){azaArGreeted=true;const msg='Halo '+(publicMemberData.name||'member AZA')+'. Selamat datang kembali. Kamu memiliki '+azaArPointLabel(publicMemberData)+' dan berada di level '+azaArLevel(publicMemberData)+'.';if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='id-ID';u.rate=1.02;u.pitch=1.12;speechSynthesis.speak(u);}}
+          $('azaArStatus').textContent='KARTU TERDETEKSI · GUARDIAN MELAMBAIKAN TANGAN!';
+          const level=azaArLevel(publicMemberData);
+          const aura=level==='LEGEND'?'#ffb52e':level==='MASTER'?'#c77dff':level==='ELITE'?'#36f2a2':'#38eaff';
+          $('azaArAura').setAttribute('color',aura); $('azaArPulse').setAttribute('color',aura);
+          $('azaArLevel').setAttribute('color',aura);
+          const sprite=$('azaArGuardianSprite');
+          sprite.emit('azaguardianenter');
+          // Gerakan sambutan: ayunan badan halus dan efek aura berbeda menurut level.
+          sprite.setAttribute('animation__wave','property: rotation; dir: alternate; dur: 420; loop: 4; to: 0 0 8');
+          if(!azaArGreeted){azaArGreeted=true;const msg='Halo '+(publicMemberData.name||'member AZA')+'. Selamat datang di NgeGame AZA. Kamu memiliki '+azaArPointLabel(publicMemberData)+' dan berada di level '+level+'.';if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='id-ID';u.rate=1.02;u.pitch=1.12;speechSynthesis.speak(u);}}
         });
-        target.addEventListener('targetLost',()=>{$('azaArStatus').textContent='Kartu tidak terlihat. Arahkan kembali kamera ke bagian depan kartu.';});
+        target.addEventListener('targetLost',()=>{$('azaArStatus').textContent='Kartu tidak terlihat. Pastikan seluruh kartu tetap terlihat, cukup cahaya, dan tidak silau.';});
         azaArTargetBound=true;
       }
     }catch(err){$('azaArStatus').textContent='AR gagal dibuka: '+(err&&err.message?err.message:String(err));}
