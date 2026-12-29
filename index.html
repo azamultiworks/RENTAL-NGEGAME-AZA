@@ -3413,6 +3413,9 @@ let selectedRentalConsole = "PS3";
 let rentalSubmitting = false;
 let consoleTypes = [];
 let rentalMembers = [];
+window._rentalRemainingAppliedMinutes = 0;
+window._rentalManualExtraMinutes = 0;
+window._rentalProgressRequestId = 0;
 
 function renderRentalConsoleOptions() {
   const container = document.getElementById("rentalConsoleOptions");
@@ -3562,6 +3565,8 @@ function startSession(tvId) {
   rentalSubmitting = false;
 
   document.getElementById("rentalForm").reset();
+  window._rentalRemainingAppliedMinutes = 0;
+  window._rentalManualExtraMinutes = 0;
 
   selectedRentalConsole = consoleTypes.length
     ? consoleTypes[0].id
@@ -3606,8 +3611,13 @@ function chooseRentalConsole(consoleType) {
   if (!selected) return;
 
   selectedRentalConsole = selected.id;
+  window._rentalRemainingAppliedMinutes = 0;
+  window._rentalManualExtraMinutes = 0;
+  const manualInput = document.getElementById("rentalManualBonus");
+  if (manualInput) manualInput.value = 0;
   renderRentalConsoleOptions();
   updateRentalPrice();
+  updateRentalMemberProgress();
 }
 
 function updateRentalPrice() {
@@ -3697,7 +3707,9 @@ const rate = selected.rate;
     "\nPlayStation: " + selectedRentalConsole +
     "\nDurasi dibayar: " + duration + " menit" +
     "\nBonus member: " + (result.bonusMinutes || 0) + " menit" +
-    "\nBonus manual: " + (result.manualBonusMinutes || 0) + " menit" +
+    "\nSisa waktu terpakai: " + (result.remainingMinutes || 0) + " menit" +
+    "\nBonus manual tambahan: " + (result.manualExtraMinutes || 0) + " menit" +
+    "\nTotal bonus manual: " + (result.manualBonusMinutes || 0) + " menit" +
     "\nTotal waktu: " + result.totalDuration + " menit" +
     "\nTotal biaya: " + rupiah(result.price)
   );
@@ -3716,7 +3728,7 @@ const rate = selected.rate;
   tenant: tenant,
   memberId: memberId,
   duration: duration,
-  manualBonusMinutes: Number(document.getElementById("rentalManualBonus").value || 0),
+  manualBonusMinutes: Math.max(0, Number(document.getElementById("rentalManualBonus").value || 0) - Number(window._rentalRemainingAppliedMinutes || 0)),
   price: price,
   consoleType: selectedRentalConsole
 });
@@ -3742,6 +3754,10 @@ function renderRentalMemberOptions() {
 }
 
 function selectRentalMember() {
+  window._rentalRemainingAppliedMinutes = 0;
+  window._rentalManualExtraMinutes = 0;
+  const manualInput = document.getElementById("rentalManualBonus");
+  if (manualInput) manualInput.value = 0;
   const id = document.getElementById("rentalMember").value;
   const member = rentalMembers.find(m => m.id === id);
   const tenant = document.getElementById("rentalTenant");
@@ -3757,6 +3773,10 @@ function selectRentalMember() {
 
 function clearRentalMember() {
   stopRentalMemberScanner();
+  window._rentalRemainingAppliedMinutes = 0;
+  window._rentalManualExtraMinutes = 0;
+  const manualInput = document.getElementById("rentalManualBonus");
+  if (manualInput) manualInput.value = 0;
   document.getElementById("rentalMember").value = "";
   document.getElementById("rentalMemberIdSearch").value = "";
   const tenant = document.getElementById("rentalTenant");
@@ -3766,49 +3786,80 @@ function clearRentalMember() {
   if (box) { box.style.display = "none"; box.innerHTML = ""; }
 }
 
+function formatRentalMinutes(minutes) {
+  const value = Math.max(0, Math.floor(Number(minutes) || 0));
+  const hours = Math.floor(value / 60);
+  const mins = value % 60;
+  return (hours ? hours + " jam" : "") + (mins ? (hours ? " " : "") + mins + " menit" : (hours ? "" : "0 menit"));
+}
+
+function updateRentalManualExtra() {
+  const input = document.getElementById("rentalManualBonus");
+  if (!input) return;
+  const total = Math.max(0, Math.floor(Number(input.value) || 0));
+  const remaining = Math.max(0, Number(window._rentalRemainingAppliedMinutes) || 0);
+  window._rentalManualExtraMinutes = Math.max(0, total - remaining);
+  if (total < remaining) input.value = remaining;
+}
+
 function updateRentalMemberProgress() {
   const memberId = document.getElementById("rentalMember")?.value;
   const box = document.getElementById("rentalMemberProgress");
   if (!box) return;
-  if (!memberId) { box.style.display = "none"; box.innerHTML = ""; return; }
+  const requestId = ++window._rentalProgressRequestId;
+  if (!memberId) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    window._rentalRemainingAppliedMinutes = 0;
+    const manualInput = document.getElementById("rentalManualBonus");
+    if (manualInput) manualInput.value = 0;
+    return;
+  }
   box.style.display = "block";
-  box.textContent = "Memeriksa Point member...";
+  box.textContent = "Memeriksa Point, bonus, dan sisa waktu member...";
   google.script.run.withSuccessHandler(rows => {
+    if (requestId !== window._rentalProgressRequestId) return;
     const member = (rows || []).find(m => String(m.id).toUpperCase() === String(memberId).toUpperCase());
     if (!member) {
       box.textContent = "Data pemakaian member belum ditemukan. Silakan muat ulang data member.";
       return;
     }
     const consoleRow = (member.consoles || []).find(c =>
-      String(c.consoleType).toUpperCase() === String(selectedRentalConsole).toUpperCase()
+      String(c.consoleId || "").toUpperCase() === String(selectedRentalConsole).toUpperCase() ||
+      String(c.consoleType || "").toUpperCase() === String(selectedRentalConsole).toUpperCase()
     );
-    if (!consoleRow) {
-      box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>Belum ada Point pemakaian tercatat pada konsol ini.`;
-      return;
+    const total = consoleRow ? Number(consoleRow.totalMinutes || 0) : 0;
+    const bonus = consoleRow ? Number(consoleRow.bonusAvailable || 0) : 0;
+    const remaining = consoleRow ? Number(consoleRow.remainingMinutes || 0) : 0;
+
+    window._rentalRemainingAppliedMinutes = remaining;
+    const manualInput = document.getElementById("rentalManualBonus");
+    if (manualInput) {
+      const extra = Math.max(0, Number(window._rentalManualExtraMinutes) || 0);
+      manualInput.min = String(remaining);
+      manualInput.value = String(remaining + extra);
     }
-    const total = Number(consoleRow.totalMinutes || 0);
-    const bonus = Number(consoleRow.bonusAvailable || 0);
-    const bonusHours = Math.floor(bonus / 60);
-    const bonusRemainder = bonus % 60;
-    if (bonus >= 60) {
-      box.innerHTML = `<strong style="color:#36f5ad">🎉 BONUS GRATIS TERSEDIA!</strong><br>
-        Member: <strong>${escapeHtml(member.name)}</strong><br>
-        Konsol: <strong>${escapeHtml(selectedRentalConsole)}</strong><br>
-        Point tercatat: <strong>${(total / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point</strong><br>
-        Bonus siap digunakan: <strong style="color:#36f5ad">${(bonus / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point (setara ${bonusHours} jam${bonusRemainder ? " " + bonusRemainder + " menit" : ""})</strong><br>
-        <small>Bonus akan diperhitungkan oleh sistem saat transaksi sewa dimulai.</small>`;
-      if (window._lastBonusNoticeId !== memberId + "|" + selectedRentalConsole + "|" + bonus) {
-        window._lastBonusNoticeId = memberId + "|" + selectedRentalConsole + "|" + bonus;
-        showRentalBonusNotice(member.name, selectedRentalConsole, bonus);
-      }
-    } else {
-      box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>
-        Member: <strong>${escapeHtml(member.name)}</strong><br>
-        Point tercatat: <strong>${(total / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point</strong><br>
-        Bonus Point belum tersedia pada konsol ini.`;
+
+    const pointText = (total / 60).toLocaleString("id-ID", {maximumFractionDigits:1}) + " Point";
+    const bonusText = bonus > 0
+      ? `${formatRentalMinutes(bonus)} (setara ${(bonus / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point)`
+      : "Belum tersedia";
+    box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>
+      Member: <strong>${escapeHtml(member.name)}</strong><br>
+      Point tercatat: <strong>${pointText}</strong><br>
+      Bonus Point tersedia: <strong style="color:${bonus > 0 ? '#36f5ad' : '#dbeafe'}">${bonusText}</strong><br>
+      Sisa waktu tersimpan: <strong style="color:${remaining > 0 ? '#36f5ad' : '#dbeafe'}">${formatRentalMinutes(remaining)}</strong><br>
+      <small>${remaining > 0
+        ? 'Sisa waktu otomatis dimasukkan ke Bonus Manual dan catatannya akan dihapus setelah sewa berhasil dimulai.'
+        : 'Tidak ada sisa waktu tersimpan untuk member pada konsol ini.'}</small>`;
+
+    if (bonus >= 60 && window._lastBonusNoticeId !== memberId + "|" + selectedRentalConsole + "|" + bonus) {
+      window._lastBonusNoticeId = memberId + "|" + selectedRentalConsole + "|" + bonus;
+      showRentalBonusNotice(member.name, selectedRentalConsole, bonus);
     }
   }).withFailureHandler(err => {
-    box.textContent = "Gagal memeriksa bonus member: " + (err.message || err);
+    if (requestId !== window._rentalProgressRequestId) return;
+    box.textContent = "Gagal memeriksa data member: " + (err.message || err);
   }).getMemberProgress();
 }
 
@@ -4803,10 +4854,11 @@ function hentikanNotifWaktuHabis(namaTV) {
       </div>
 
       <div class="rental-field">
-        <label for="rentalManualBonus">Menit Gratis Manual (opsional)</label>
+        <label for="rentalManualBonus">Bonus Manual + Sisa Waktu (menit)</label>
         <input id="rentalManualBonus" class="rental-input" type="number"
-               min="0" max="720" step="1" value="0" placeholder="0 menit gratis">
-        <small style="display:block;color:#9ca9c9;margin-top:6px">Isi 0 jika tidak ada gratis. Masukkan jumlah menit sesuai kebijakan Anda. Menit gratis menambah waktu bermain, tetapi tidak dihitung sebagai jam sewa member.</small>
+               min="0" max="720" step="1" value="0" placeholder="0 menit gratis"
+               oninput="updateRentalManualExtra()">
+        <small style="display:block;color:#9ca9c9;margin-top:6px">Sisa waktu member akan terisi otomatis di sini. Operator masih dapat menambahkan bonus manual di atas jumlah sisa waktu tersebut.</small>
       </div>
 
       <div class="rental-total">
