@@ -2067,10 +2067,22 @@ html.remote-tv .tv-grid { align-content:start; }
     <a-assets><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"><img id="azaArRookieImage" src="./assets/aza-guardian-rookie.png" crossorigin="anonymous"><img id="azaArEliteImage" src="./assets/aza-guardian-elite.png" crossorigin="anonymous"><img id="azaArMasterImage" src="./assets/aza-guardian-master.png" crossorigin="anonymous"><img id="azaArLegendImage" src="./assets/aza-guardian-legend.png" crossorigin="anonymous"></a-assets>
     <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
     <a-entity id="azaArTarget" mindar-image-target="targetIndex: 0">
-      <a-image id="azaArGuardianEntity" src="#azaArGuardianImage" position="0 0.78 0.08" width="0.62" height="1.18" transparent="true" animation__float="property: position; dir: alternate; dur: 1700; loop: true; to: 0 0.88 0.08" animation__turn="property: rotation; dir: alternate; dur: 2600; loop: true; to: 0 9 0"></a-image>
-      <a-ring id="azaArAura" position="0 0.14 0.03" radius-inner="0.34" radius-outer="0.37" color="#38eaff" material="shader:flat; opacity:0.9" animation="property: rotation; to: 0 0 360; loop:true; dur:5000"></a-ring>
-      <a-text id="azaArLevel" value="ROOKIE" align="center" color="#72f5ff" width="2.8" position="0 -0.48 0.08"></a-text>
-      <a-text id="azaArPoints" value="0 POINT" align="center" color="#ffffff" width="2.6" position="0 -0.64 0.08"></a-text>
+      <!-- Guardian diposisikan di atas permukaan kartu, seolah berdiri menjaga kartu member. -->
+      <a-ring id="azaArAura" position="-0.27 0.35 0.035" radius-inner="0.19" radius-outer="0.23" color="#38eaff" material="shader:flat; opacity:0.9" animation="property: rotation; to: 0 0 360; loop:true; dur:2800"></a-ring>
+      <a-image id="azaArGuardianEntity" src="#azaArGuardianImage" position="-0.27 0.82 0.09" width="0.53" height="0.92" transparent="true"
+        animation__float="property: position; dir: alternate; dur: 1100; loop: true; to: -0.27 0.88 0.09"
+        animation__hero="property: rotation; dir: alternate; dur: 720; loop: true; to: 0 0 7"
+        animation__power="property: scale; dir: alternate; dur: 900; loop: true; to: 1.07 1.07 1.07"></a-image>
+      <a-text id="azaArLevel" value="ROOKIE" align="center" color="#72f5ff" width="1.65" position="-0.27 0.29 0.10"></a-text>
+      <!-- Panel status member melayang di sisi Guardian dan tetap terkunci pada target kartu. -->
+      <a-plane id="azaArInfoPanel" position="0.43 0.22 0.075" width="0.91" height="0.91" material="shader:flat; color:#071426; opacity:0.91; transparent:true"></a-plane>
+      <a-plane position="0.43 0.635 0.085" width="0.91" height="0.08" material="shader:flat; color:#123b58; opacity:1"></a-plane>
+      <a-text value="AZA MEMBER STATUS" align="left" color="#75efff" width="1.08" position="0.02 0.62 0.10"></a-text>
+      <a-text id="azaArPanelName" value="MEMBER AZA" align="left" color="#ffffff" width="1.05" position="0.02 0.48 0.10"></a-text>
+      <a-text id="azaArPoints" value="0 POINT" align="left" color="#ffe27a" width="1.05" position="0.02 0.31 0.10"></a-text>
+      <a-text id="azaArBonus" value="BONUS: - " align="left" color="#78ffbd" width="1.05" position="0.02 0.12 0.10"></a-text>
+      <a-text id="azaArRemaining" value="SISA WAKTU: -" align="left" color="#d6eaff" width="1.05" position="0.02 -0.09 0.10"></a-text>
+      <a-text id="azaArPanelLevel" value="LEVEL: ROOKIE" align="left" color="#72f5ff" width="1.05" position="0.02 -0.29 0.10"></a-text>
     </a-entity>
   </a-scene>
   <div style="position:absolute;z-index:6;bottom:0;left:0;right:0;padding:28px 16px 20px;text-align:center;background:linear-gradient(transparent,#030612ed);pointer-events:none">
@@ -2337,22 +2349,33 @@ html.remote-tv .tv-grid { align-content:start; }
     if(typeof AFRAME==='undefined'){alert('Library AR belum termuat. Periksa koneksi internet lalu muat ulang Portal Member.');return;}
     const overlay=$('azaMemberAR'); overlay.style.display='block';
     $('azaArMemberName').textContent=publicMemberData.name||'Member AZA';
-    $('azaArMemberMeta').textContent='ID '+publicMemberData.id+' · '+azaArPointLabel(publicMemberData)+' · LEVEL '+azaArLevel(publicMemberData);
+    $('azaArMemberMeta').textContent='ID '+publicMemberData.id+' · GUARDIAN MEMBER';
     const currentLevel=azaArLevel(publicMemberData);
+    const consoles=Array.isArray(publicMemberData.consoles)?publicMemberData.consoles:[];
+    const bonusMinutes=consoles.reduce((sum,c)=>sum+Math.max(0,Number(c.bonusAvailableMinutes)||0),0);
+    const bonusCount=consoles.reduce((sum,c)=>sum+Math.max(0,Number(c.bonusAvailableCount)||0),0);
+    const remaining=Array.isArray(publicMemberData.remaining)?publicMemberData.remaining:[];
+    const remainingLabel=remaining.length?remaining.slice(0,2).map(x=>(x.console||'')+' '+(x.time||'')).join(' | '):'Tidak ada';
+    const bonusLabel=bonusMinutes>0?(fmtTime(bonusMinutes)+' tersedia'):(bonusCount>0?(bonusCount+' bonus siap'):'Belum tersedia');
     $('azaArLevel').setAttribute('value',currentLevel);
+    $('azaArPanelName').setAttribute('value',String(publicMemberData.name||'MEMBER AZA').toUpperCase().slice(0,22));
     $('azaArPoints').setAttribute('value',azaArPointLabel(publicMemberData));
+    $('azaArBonus').setAttribute('value','BONUS: '+bonusLabel);
+    $('azaArRemaining').setAttribute('value','SISA: '+remainingLabel.slice(0,42));
+    $('azaArPanelLevel').setAttribute('value','LEVEL: '+currentLevel);
     // Set bentuk Guardian dan efek visual berdasarkan level member.
     const levelStyle={
-      ROOKIE:{image:'#azaArRookieImage',color:'#38eaff',float:'0 0.86 0.08',floatMs:1900,spin:0,pulse:1.04},
-      ELITE:{image:'#azaArEliteImage',color:'#27a8ff',float:'0 0.94 0.08',floatMs:1450,spin:8,pulse:1.09},
-      MASTER:{image:'#azaArMasterImage',color:'#bd55ff',float:'0 0.98 0.08',floatMs:1100,spin:14,pulse:1.14},
-      LEGEND:{image:'#azaArLegendImage',color:'#ffd45c',float:'0 1.04 0.08',floatMs:850,spin:22,pulse:1.20}
+      ROOKIE:{image:'#azaArRookieImage',color:'#38eaff',float:'-0.27 0.88 0.09',floatMs:1700,spin:5,pulse:1.04},
+      ELITE:{image:'#azaArEliteImage',color:'#27a8ff',float:'-0.27 0.91 0.09',floatMs:1250,spin:9,pulse:1.08},
+      MASTER:{image:'#azaArMasterImage',color:'#bd55ff',float:'-0.27 0.94 0.09',floatMs:950,spin:14,pulse:1.12},
+      LEGEND:{image:'#azaArLegendImage',color:'#ffd45c',float:'-0.27 0.97 0.09',floatMs:760,spin:20,pulse:1.16}
     }[currentLevel];
     const guardian=$('azaArGuardianEntity');
     guardian.setAttribute('src',levelStyle.image);
     guardian.setAttribute('animation__float','property: position; dir: alternate; dur: '+levelStyle.floatMs+'; loop: true; to: '+levelStyle.float);
-    guardian.setAttribute('animation__turn','property: rotation; dir: alternate; dur: 2200; loop: true; to: 0 '+levelStyle.spin+' 0');
-    guardian.setAttribute('animation__power','property: scale; dir: alternate; dur: '+Math.max(650,levelStyle.floatMs)+'; loop: true; to: '+levelStyle.pulse+' '+levelStyle.pulse+' '+levelStyle.pulse);
+    guardian.setAttribute('animation__turn','property: rotation; dir: alternate; dur: 1550; loop: true; to: 0 '+levelStyle.spin+' 0');
+    guardian.setAttribute('animation__hero','property: rotation; dir: alternate; dur: '+Math.max(520,levelStyle.floatMs*.62)+'; loop: true; to: 0 0 '+(levelStyle.spin+5));
+    guardian.setAttribute('animation__power','property: scale; dir: alternate; dur: '+Math.max(650,levelStyle.floatMs)+'; loop: true; to: '+levelStyle.pulse+' '+levelStyle.pulse+' 1');
     $('azaArAura').setAttribute('color',levelStyle.color);
     $('azaArAura').setAttribute('animation','property: rotation; to: 0 0 360; loop: true; dur: '+(currentLevel==='LEGEND'?2200:currentLevel==='MASTER'?3200:currentLevel==='ELITE'?4200:5000));
 
@@ -2370,6 +2393,8 @@ html.remote-tv .tv-grid { align-content:start; }
         const target=$('azaArTarget');
         target.addEventListener('targetFound',()=>{
           $('azaArStatus').textContent='KARTU TERDETEKSI · GUARDIAN AKTIF!';
+          const aura=$('azaArAura');
+          aura.setAttribute('animation__activate','property: scale; from: 0.65 0.65 0.65; to: 1.35 1.35 1.35; dur: 520; loop: 2; dir: alternate');
           if(!azaArGreeted){azaArGreeted=true;const msg='Halo '+(publicMemberData.name||'member AZA')+'. Selamat datang kembali. Kamu memiliki '+azaArPointLabel(publicMemberData)+' dan berada di level '+azaArLevel(publicMemberData)+'.';if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='id-ID';u.rate=1.02;u.pitch=1.12;speechSynthesis.speak(u);}}
         });
         target.addEventListener('targetLost',()=>{$('azaArStatus').textContent='Kartu tidak terlihat. Arahkan kembali kamera ke bagian depan kartu.';});
