@@ -1920,7 +1920,7 @@ html.remote-tv .tv-grid { align-content:start; }
 #memberCardSurface #memberCardQr canvas { display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
 </style>
 
-<style id="aza-premium-neon-jarvis">
+<style id="aza-premium-member-analytics">
 /* AZA PREMIUM AMBIENT NEON */
 body.aza-member-portal-mode button, body.aza-member-portal-mode .azamp-btn, body.aza-member-portal-mode .azamp-scanbtn,
 #azaMiniGameModal button { position:relative; isolation:isolate; border:1px solid rgba(70,238,255,.62)!important;
@@ -1937,14 +1937,14 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
 #azaMiniGameModal { background:radial-gradient(ellipse at 50% 12%,#143d68 0,transparent 48%),radial-gradient(ellipse at 90% 90%,#4a1458 0,transparent 48%),linear-gradient(145deg,#030712,#090b20 55%,#100923)!important; }
 #azaMiniGameModal .aza-game-shell { background:linear-gradient(145deg,#061426ee,#100b27ee)!important; }
 #azaMiniGameModal .aza-game-hud > div { border:1px solid #3feaff55!important; background:linear-gradient(135deg,#102a43dd,#24133ddd)!important; box-shadow:0 0 18px #2beaff1c!important; }
-#azaJarvisHud { position:absolute; z-index:12; left:12px; right:12px; bottom:max(16px,env(safe-area-inset-bottom)); padding:13px; border:1px solid #49efff9c; border-radius:17px; color:#dffaff; background:linear-gradient(135deg,#06182be8,#11102be8); box-shadow:0 0 24px #22dfff40,inset 0 0 24px #1d8dff16; backdrop-filter:blur(12px); pointer-events:none; font-family:Arial,sans-serif; }
-#azaJarvisHud .jh-head { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#6cf3ff;font-size:10px;font-weight:900;letter-spacing:2px; }
-#azaJarvisHud .jh-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
-#azaJarvisHud .jh-cell { min-width:0;padding:8px 9px;border:1px solid #42dfff35;border-radius:10px;background:#0c2545a8; }
-#azaJarvisHud small { display:block;color:#83a9c7;font-size:8px;letter-spacing:1px;font-weight:800;margin-bottom:4px; }
-#azaJarvisHud strong { display:block;color:#f0fdff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 10px #49eaff66; }
-#azaJarvisHud .jh-status { color:#5df5c5; }
-@media(max-width:520px){#azaJarvisHud{padding:10px;bottom:max(10px,env(safe-area-inset-bottom))}#azaJarvisHud .jh-cell{padding:7px}#azaJarvisHud strong{font-size:12px}}
+#azaMemberStatsHud { position:relative; z-index:1; width:100%; margin-top:14px; padding:13px; border:1px solid #49efff9c; border-radius:17px; color:#dffaff; background:linear-gradient(135deg,#06182be8,#11102be8); box-shadow:0 0 24px #22dfff40,inset 0 0 24px #1d8dff16; backdrop-filter:blur(12px); pointer-events:none; font-family:Arial,sans-serif; }
+#azaMemberStatsHud .jh-head { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#6cf3ff;font-size:10px;font-weight:900;letter-spacing:2px; }
+#azaMemberStatsHud .jh-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
+#azaMemberStatsHud .jh-cell { min-width:0;padding:8px 9px;border:1px solid #42dfff35;border-radius:10px;background:#0c2545a8; }
+#azaMemberStatsHud small { display:block;color:#83a9c7;font-size:8px;letter-spacing:1px;font-weight:800;margin-bottom:4px; }
+#azaMemberStatsHud strong { display:block;color:#f0fdff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 10px #49eaff66; }
+#azaMemberStatsHud .jh-status { color:#5df5c5; }
+@media(max-width:520px){#azaMemberStatsHud{padding:10px}#azaMemberStatsHud .jh-cell{padding:7px}#azaMemberStatsHud strong{font-size:12px}}
 </style>
 
 </head>
@@ -2115,6 +2115,17 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('jpg')">⬇ Download Kartu JPG</button>
         </div>
         <div class="azamp-total"><strong id="azampGrandTotal">0 Point</strong><span class="azamp-muted">TOTAL POINT MEMBER</span></div>
+        <div id="azaMemberStatsHud" class="aza-member-stats-hud">
+          <div class="jh-head"><span>◈ MEMBER ANALYTICS</span><span>● DATA AKTIF</span></div>
+          <div class="jh-grid">
+            <div class="jh-cell"><small>IDENTITAS MEMBER</small><strong id="azaDetailStatsName">MEMBER AZA</strong></div>
+            <div class="jh-cell"><small>MEMBER ID</small><strong id="azaDetailStatsId">—</strong></div>
+            <div class="jh-cell"><small>TOTAL POINT</small><strong id="azaDetailStatsTotal">0 POINT</strong></div>
+            <div class="jh-cell"><small>REWARD TAPAZA</small><strong id="azaDetailStatsBonus">0 POINT</strong></div>
+            <div class="jh-cell"><small>GUARDIAN LEVEL</small><strong id="azaDetailStatsLevel">ROOKIE</strong></div>
+            <div class="jh-cell"><small>STATUS MEMBER</small><strong class="jh-status" id="azaDetailStatsStatus">AKTIF</strong></div>
+          </div>
+        </div>
       </div>
       <section class="azamp-panel aza-games-panel" id="azaMiniGamesPanel">
         <div class="aza-games-heading">
@@ -2192,7 +2203,6 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     <div id="azaArMemberName" style="font-weight:900;font-size:20px;margin-top:5px"></div>
     <div id="azaArMemberMeta" style="font-size:13px;color:#e4f7ff;margin-top:3px"></div>
   </div>
-  <div id="azaJarvisHud"><div class="jh-head"><span>◈ J.A.R.V.I.S. MEMBER ANALYTICS</span><span>● LIVE</span></div><div class="jh-grid"><div class="jh-cell"><small>IDENTITAS MEMBER</small><strong id="azaJarvisName">MEMBER AZA</strong></div><div class="jh-cell"><small>MEMBER ID</small><strong id="azaJarvisId">—</strong></div><div class="jh-cell"><small>TOTAL POINT</small><strong id="azaJarvisTotal">0 POINT</strong></div><div class="jh-cell"><small>REWARD TAPAZA</small><strong id="azaJarvisBonus">0 POINT</strong></div><div class="jh-cell"><small>GUARDIAN LEVEL</small><strong id="azaJarvisLevel">ROOKIE</strong></div><div class="jh-cell"><small>SYSTEM STATUS</small><strong class="jh-status" id="azaJarvisStatus">SYSTEM ONLINE</strong></div></div></div>
   <a-scene id="azaArScene" mindar-image="imageTargetSrc: ./assets/aza-card.mind; autoStart: false; uiLoading: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded style="position:absolute!important;inset:0;width:100%;height:100%">
     <a-assets><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"><img id="azaArRookieImage" src="./assets/aza-guardian-rookie.png" crossorigin="anonymous"><img id="azaArEliteImage" src="./assets/aza-guardian-elite.png" crossorigin="anonymous"><img id="azaArMasterImage" src="./assets/aza-guardian-master.png" crossorigin="anonymous"><img id="azaArLegendImage" src="./assets/aza-guardian-legend.png" crossorigin="anonymous"></a-assets>
     <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
@@ -2369,6 +2379,12 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     google.script.run.withSuccessHandler(data=>{
       btn.disabled=false; btn.textContent='CEK POINT MEMBER';
       publicMemberData=data;
+      // Statistik futuristik ditampilkan langsung pada kartu Detail Member.
+      const detailTotal=Number(data.totalPoint??data.totalPoints??data.point??data.points??0)||((Number(data.totalMinutes)||0)/60+(Number(data.tapazaBonusPoint)||0));
+      const detailBonus=Number(data.tapazaBonusPoint??data.tapazaPoint??data.TapAZAPoint??data.tapAZAPoint??0)||0;
+      const detailLevel=detailTotal>=150?'LEGEND':detailTotal>=100?'MASTER':detailTotal>=50?'ELITE':'ROOKIE';
+      const detailStats={azaDetailStatsName:data.name||'Member AZA',azaDetailStatsId:data.id||'—',azaDetailStatsTotal:detailTotal.toLocaleString('id-ID')+' POINT',azaDetailStatsBonus:detailBonus.toLocaleString('id-ID')+' POINT',azaDetailStatsLevel:detailLevel,azaDetailStatsStatus:'DATA TERVERIFIKASI'};
+      Object.entries(detailStats).forEach(([key,value])=>{const node=$(key);if(node)node.textContent=String(value);});
       $('azampMemberName').textContent=data.name||'Member AZA';
       $('azampMemberCode').textContent='ID MEMBER: '+data.id;
       $('azampGrandTotal').textContent=fmtPoints((Number(data.totalMinutes)||0)/60+(Number(data.tapazaBonusPoint)||0));
@@ -2547,9 +2563,9 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     const azaHudSet=(id,value)=>{const node=$(id);if(node)node.textContent=String(value??'—');};
     const azaHudTotal=Number(publicMemberData.totalPoint??publicMemberData.totalPoints??publicMemberData.point??publicMemberData.points??0)||0;
     const azaHudBonus=Number(publicMemberData.tapazaBonusPoint??publicMemberData.tapazaPoint??publicMemberData.TapAZAPoint??publicMemberData.tapAZAPoint??0)||0;
-    azaHudSet('azaJarvisName',publicMemberData.name||'Member AZA'); azaHudSet('azaJarvisId',publicMemberData.id||'—');
-    azaHudSet('azaJarvisTotal',azaHudTotal.toLocaleString('id-ID')+' POINT'); azaHudSet('azaJarvisBonus',azaHudBonus.toLocaleString('id-ID')+' POINT');
-    azaHudSet('azaJarvisLevel',azaArLevel(publicMemberData)); azaHudSet('azaJarvisStatus','SYSTEM ONLINE · AR READY');
+    azaHudSet('azaDetailStatsName',publicMemberData.name||'Member AZA'); azaHudSet('azaDetailStatsId',publicMemberData.id||'—');
+    azaHudSet('azaDetailStatsTotal',azaHudTotal.toLocaleString('id-ID')+' POINT'); azaHudSet('azaDetailStatsBonus',azaHudBonus.toLocaleString('id-ID')+' POINT');
+    azaHudSet('azaDetailStatsLevel',azaArLevel(publicMemberData)); azaHudSet('azaDetailStatsStatus','DATA TERVERIFIKASI');
 
     const currentLevel=azaArLevel(publicMemberData);
     const consoles=Array.isArray(publicMemberData.consoles)?publicMemberData.consoles:[];
