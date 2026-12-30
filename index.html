@@ -22,6 +22,7 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.4/dist/aframe-extras.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- AZA GitHub Pages bridge: frontend tetap di GitHub, data tetap memakai Google Sheets melalui Apps Script API. -->
@@ -2064,7 +2065,7 @@ html.remote-tv .tv-grid { align-content:start; }
     <div id="azaArMemberMeta" style="font-size:13px;color:#e4f7ff;margin-top:3px"></div>
   </div>
   <a-scene id="azaArScene" mindar-image="imageTargetSrc: ./assets/aza-card.mind; autoStart: false; uiLoading: no; uiScanning: no; maxTrack: 1; warmupTolerance: 2; missTolerance: 8; filterMinCF: 0.0001; filterBeta: 1000" color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true; alpha: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded style="position:absolute!important;inset:0;width:100%;height:100%">
-    <a-assets><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"><img id="azaArRookieImage" src="./assets/aza-guardian-rookie.png" crossorigin="anonymous"><img id="azaArEliteImage" src="./assets/aza-guardian-elite.png" crossorigin="anonymous"><img id="azaArMasterImage" src="./assets/aza-guardian-master.png" crossorigin="anonymous"><img id="azaArLegendImage" src="./assets/aza-guardian-legend.png" crossorigin="anonymous"></a-assets>
+    <a-assets timeout="15000"><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"><img id="azaArRookieImage" src="./assets/aza-guardian-rookie.png" crossorigin="anonymous"><img id="azaArEliteImage" src="./assets/aza-guardian-elite.png" crossorigin="anonymous"><img id="azaArMasterImage" src="./assets/aza-guardian-master.png" crossorigin="anonymous"><img id="azaArLegendImage" src="./assets/aza-guardian-legend.png" crossorigin="anonymous"><a-asset-item id="azaArRookieModel" src="./assets/aza-guardian-rookie.glb"></a-asset-item><a-asset-item id="azaArEliteModel" src="./assets/aza-guardian-elite.glb"></a-asset-item><a-asset-item id="azaArMasterModel" src="./assets/aza-guardian-master.glb"></a-asset-item><a-asset-item id="azaArLegendModel" src="./assets/aza-guardian-legend.glb"></a-asset-item></a-assets>
     <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
     <a-entity id="azaArTarget" mindar-image-target="targetIndex: 0">
       <!-- Guardian diposisikan di atas permukaan kartu, seolah berdiri menjaga kartu member. -->
@@ -2080,10 +2081,15 @@ html.remote-tv .tv-grid { align-content:start; }
         animation="property: position; dir: alternate; to: -0.52 0.88 0.14; loop:true; dur:1650"></a-sphere>
       <a-sphere id="azaArOrb3" position="-0.48 0.98 0.12" radius="0.018" color="#7c5cff" material="shader:flat; emissive:#7c5cff"
         animation="property: position; dir: alternate; to: -0.05 0.55 0.12; loop:true; dur:1450"></a-sphere>
-      <a-image id="azaArGuardianEntity" src="#azaArGuardianImage" position="-0.27 0.82 0.09" width="0.53" height="0.92" transparent="true"
-        animation__float="property: position; dir: alternate; dur: 1100; loop: true; to: -0.27 0.88 0.09"
-        animation__hero="property: rotation; dir: alternate; dur: 720; loop: true; to: 0 0 7"
-        animation__power="property: scale; dir: alternate; dur: 900; loop: true; to: 1.07 1.07 1.07"></a-image>
+      <!-- Fallback karakter PNG: tetap menampilkan Guardian bila browser gagal memuat GLB. -->
+      <a-plane id="azaArGuardianFallback" position="-0.27 0.36 0.12" width="0.62" height="0.67" visible="false"
+        material="shader: flat; src: #azaArRookieImage; transparent: true; alphaTest: 0.04; side: double; depthWrite: false"
+        animation__entrance="property: position; from: -0.27 0.10 0.12; to: -0.27 0.36 0.12; dur: 900; easing: easeOutCubic"
+        animation__breath="property: scale; dir: alternate; from: 1 1 1; to: 1.025 1.025 1; dur: 1700; loop: true; easing: easeInOutSine"
+        animation__sway="property: rotation; dir: alternate; to: 0 4 0; dur: 2300; loop: true; easing: easeInOutSine"></a-plane>
+      <a-entity id="azaArGuardianEntity" position="-0.27 0.02 0.09" scale="0.72 0.72 0.72" visible="false"
+        gltf-model="#azaArRookieModel" animation-mixer="clip: Guardian_Idle; loop: repeat; crossFadeDuration: 0.35"
+        animation__summon="property: scale; from: 0.01 0.01 0.01; to: 0.72 0.72 0.72; dur: 900; easing: easeOutBack"></a-entity>
       <a-text id="azaArLevel" value="ROOKIE" align="center" color="#72f5ff" width="1.65" position="-0.27 0.29 0.10"></a-text>
       <!-- Panel status member melayang di sisi Guardian dan tetap terkunci pada target kartu. -->
       <a-plane id="azaArInfoPanel" position="0.43 0.22 0.075" width="0.91" height="0.91" material="shader:flat; color:#071426; opacity:0.91; transparent:true"></a-plane>
@@ -2376,19 +2382,29 @@ html.remote-tv .tv-grid { align-content:start; }
     $('azaArPanelLevel').setAttribute('value','LEVEL: '+currentLevel);
     // Set bentuk Guardian dan efek visual berdasarkan level member.
     const levelStyle={
-      ROOKIE:{image:'#azaArRookieImage',color:'#38eaff',float:'-0.27 0.88 0.09',floatMs:1700,spin:5,pulse:1.04},
-      ELITE:{image:'#azaArEliteImage',color:'#27a8ff',float:'-0.27 0.91 0.09',floatMs:1250,spin:9,pulse:1.08},
-      MASTER:{image:'#azaArMasterImage',color:'#bd55ff',float:'-0.27 0.94 0.09',floatMs:950,spin:14,pulse:1.12},
-      LEGEND:{image:'#azaArLegendImage',color:'#ffd45c',float:'-0.27 0.97 0.09',floatMs:760,spin:20,pulse:1.16}
+      ROOKIE:{model:'#azaArRookieModel',color:'#38eaff',floatMs:1700,spin:5,pulse:1.04},
+      ELITE:{model:'#azaArEliteModel',color:'#27a8ff',floatMs:1250,spin:9,pulse:1.08},
+      MASTER:{model:'#azaArMasterModel',color:'#bd55ff',floatMs:950,spin:14,pulse:1.12},
+      LEGEND:{model:'#azaArLegendModel',color:'#ffd45c',floatMs:760,spin:20,pulse:1.16}
     }[currentLevel];
     const guardian=$('azaArGuardianEntity');
-    guardian.setAttribute('src',levelStyle.image);
-    guardian.setAttribute('scale','0.92 0.92 0.92');
-
-    guardian.setAttribute('animation__float','property: position; dir: alternate; dur: '+levelStyle.floatMs+'; loop: true; to: '+levelStyle.float);
-    guardian.setAttribute('animation__turn','property: rotation; dir: alternate; dur: 1550; loop: true; to: 0 '+levelStyle.spin+' 0');
-    guardian.setAttribute('animation__hero','property: rotation; dir: alternate; dur: '+Math.max(520,levelStyle.floatMs*.62)+'; loop: true; to: 0 0 '+(levelStyle.spin+5));
-    guardian.setAttribute('animation__power','property: scale; dir: alternate; dur: '+Math.max(650,levelStyle.floatMs)+'; loop: true; to: '+levelStyle.pulse+' '+levelStyle.pulse+' 1');
+    const guardianFallback=$('azaArGuardianFallback');
+    const fallbackImage={ROOKIE:'#azaArRookieImage',ELITE:'#azaArEliteImage',MASTER:'#azaArMasterImage',LEGEND:'#azaArLegendImage'}[currentLevel];
+    guardianFallback.setAttribute('material','shader: flat; src: '+fallbackImage+'; transparent: true; alphaTest: 0.04; side: double; depthWrite: false');
+    guardianFallback.setAttribute('visible','true');
+    guardian.setAttribute('gltf-model',levelStyle.model);
+    guardian.setAttribute('scale','0.72 0.72 0.72');
+    guardian.setAttribute('animation-mixer','clip: Guardian_Idle; loop: repeat; crossFadeDuration: 0.35');
+    guardian.setAttribute('animation__float','property: position; dir: alternate; dur: '+levelStyle.floatMs+'; loop: true; to: -0.27 0.055 0.09');
+    guardian.removeAttribute('animation__turn');
+    guardian.setAttribute('animation__power','property: scale; dir: alternate; dur: '+Math.max(1200,levelStyle.floatMs)+'; loop: true; to: '+(0.72*levelStyle.pulse)+' '+(0.72*levelStyle.pulse)+' 0.72');
+    // GLB yang benar-benar berhasil dimuat menggantikan fallback PNG; bila gagal, PNG tetap tampil.
+    if(!guardian.dataset.azaModelEvents){
+      guardian.addEventListener('model-loaded',()=>{ guardian.dataset.azaModelReady='1'; guardianFallback.setAttribute('visible','false'); guardian.setAttribute('visible','true'); });
+      guardian.addEventListener('model-error',()=>{ guardian.dataset.azaModelReady='0'; guardian.setAttribute('visible','false'); guardianFallback.setAttribute('visible','true'); });
+      guardian.dataset.azaModelEvents='1';
+    }
+    guardian.setAttribute('visible',guardian.dataset.azaModelReady==='1'?'true':'false');
     $('azaArAura').setAttribute('color',levelStyle.color);
     $('azaArAura').setAttribute('animation','property: rotation; to: 0 0 360; loop: true; dur: '+(currentLevel==='LEGEND'?2200:currentLevel==='MASTER'?3200:currentLevel==='ELITE'?4200:5000));
 
@@ -2407,9 +2423,15 @@ html.remote-tv .tv-grid { align-content:start; }
         target.addEventListener('targetFound',()=>{
           $('azaArStatus').textContent='KARTU TERDETEKSI · GUARDIAN AKTIF!';
           const guardian=$('azaArGuardianEntity');
-          guardian.setAttribute('visible','true');
-          guardian.setAttribute('position','-0.27 0.12 0.09');
-          guardian.setAttribute('animation__float','property: position; from: -0.27 0.12 0.09; to: -0.27 0.88 0.09; dur: 760; easing: easeOutCubic; dir: alternate; loop: true');
+          const fallback=$('azaArGuardianFallback');
+          fallback.setAttribute('visible',guardian.dataset.azaModelReady==='1'?'false':'true');
+          fallback.setAttribute('position','-0.27 0.10 0.12');
+          fallback.setAttribute('animation__entrance','property: position; from: -0.27 0.10 0.12; to: -0.27 0.36 0.12; dur: 900; easing: easeOutCubic');
+          guardian.setAttribute('position','-0.27 0.02 0.09');
+          guardian.setAttribute('scale',guardian.dataset.azaModelReady==='1'?'0.01 0.01 0.01':'0.72 0.72 0.72');
+          guardian.setAttribute('visible',guardian.dataset.azaModelReady==='1'?'true':'false');
+          if(guardian.dataset.azaModelReady==='1') guardian.setAttribute('animation__summon','property: scale; from: 0.01 0.01 0.01; to: 0.72 0.72 0.72; dur: 900; easing: easeOutBack');
+          guardian.setAttribute('animation__float','property: position; from: -0.27 0.02 0.09; to: -0.27 0.055 0.09; dur: 1450; easing: easeInOutSine; dir: alternate; loop: true');
           const wave=$('azaArEnergyWave');
           wave.setAttribute('material','shader:flat; transparent:true; opacity:0.9');
           wave.setAttribute('animation__burst','property: scale; from: 0.35 0.35 0.35; to: 2.6 2.6 1; dur: 720; easing: easeOutQuad');
@@ -2418,7 +2440,7 @@ html.remote-tv .tv-grid { align-content:start; }
           aura.setAttribute('animation__activate','property: scale; from: 0.65 0.65 0.65; to: 1.35 1.35 1.35; dur: 520; loop: 2; dir: alternate');
           if(!azaArGreeted){azaArGreeted=true;const msg='Halo '+(publicMemberData.name||'member AZA')+'. Selamat datang kembali. Kamu memiliki '+azaArPointLabel(publicMemberData)+' dan berada di level '+azaArLevel(publicMemberData)+'.';if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='id-ID';u.rate=1.02;u.pitch=1.12;speechSynthesis.speak(u);}}
         });
-        target.addEventListener('targetLost',()=>{$('azaArStatus').textContent='Kartu tidak terlihat. Arahkan kembali kamera ke bagian depan kartu.';});
+        target.addEventListener('targetLost',()=>{$('azaArStatus').textContent='Kartu tidak terlihat. Arahkan kembali kamera ke bagian depan kartu.';$('azaArGuardianEntity').setAttribute('visible','false');$('azaArGuardianFallback').setAttribute('visible','false');});
         azaArTargetBound=true;
       }
     }catch(err){$('azaArStatus').textContent='AR gagal dibuka: '+(err&&err.message?err.message:String(err));}
