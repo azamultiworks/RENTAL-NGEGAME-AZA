@@ -1983,6 +1983,45 @@ html.remote-tv .tv-grid { align-content:start; }
   .azamp-empty { color:#aebbd3; text-align:center; padding:20px 8px; }
   .azamp-foot { text-align:center; color:#657491; font-size:11px; margin-top:20px; }
   @media(max-width:480px){ #azaMemberPortal{padding:18px 12px 32px}.azamp-panel{padding:15px}.azamp-console{padding:12px} }
+
+  /* AZA Mini Games */
+  .aza-games-panel { border-color:#6b7cff77; background:radial-gradient(ellipse at 90% 0%,#39266a66,transparent 48%),linear-gradient(145deg,#0b1430f5,#11102af5); }
+  .aza-games-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .aza-games-kicker { color:#65eaff; font-size:10px; font-weight:900; letter-spacing:2px; }
+  .aza-games-title { color:#fff; font-size:25px; font-weight:1000; letter-spacing:1px; margin:3px 0; text-shadow:0 0 18px #35edff55; }
+  .aza-games-member { text-align:right; color:#94a8c8; font-size:9px; letter-spacing:1px; }
+  .aza-games-member strong { display:inline-block; max-width:145px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff; font-size:11px; margin-top:4px; }
+  .aza-games-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .aza-game-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; min-height:205px; padding:16px; text-align:left; border:1px solid #35edff66; border-radius:15px; color:#fff; background:linear-gradient(145deg,#102d4a,#17204b); cursor:pointer; overflow:hidden; transition:transform .18s ease,border-color .18s ease; }
+  .aza-game-card:active { transform:scale(.98); }
+  .aza-game-card.penalty { border-color:#b18aff77; background:linear-gradient(145deg,#302052,#17234a); }
+  .aza-game-emoji { font-size:32px; margin-bottom:8px; filter:drop-shadow(0 0 10px #35edff66); }
+  .aza-game-card-title { font-size:13px; font-weight:1000; letter-spacing:.5px; }
+  .aza-game-card-desc { color:#b9c9e4; font-size:11px; line-height:1.5; margin-top:7px; }
+  .aza-game-cta { color:#65edff; font-size:10px; font-weight:1000; margin-top:auto; padding-top:13px; }
+  .aza-game-best { position:absolute; top:13px; right:12px; color:#ffe18b; font-size:9px; font-weight:900; }
+  .aza-games-note { color:#8294b4; font-size:10px; line-height:1.45; margin-top:12px; }
+  .aza-game-modal { display:none; position:fixed; inset:0; z-index:2147482500; overflow:auto; padding:16px; box-sizing:border-box; background:radial-gradient(ellipse at 50% 0%,#1a3768,#050816 65%); color:#fff; }
+  .aza-game-modal.open { display:flex; align-items:center; justify-content:center; }
+  .aza-game-shell { width:min(850px,100%); margin:auto; padding:clamp(12px,3vw,22px); border:1px solid #35edff66; border-radius:20px; background:linear-gradient(145deg,#0a1730f5,#10102af5); box-shadow:0 20px 70px #0009,0 0 35px #00d9ff16; }
+  .aza-game-topbar { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .aza-game-modal-title { font-size:clamp(20px,5vw,29px); font-weight:1000; margin-top:4px; }
+  .aza-game-modal-sub { color:#aabbd8; font-size:12px; margin-top:4px; }
+  .aza-game-close { flex:0 0 auto; width:38px; height:38px; border:1px solid #52698e; border-radius:11px; background:#182846; color:#fff; font-size:18px; cursor:pointer; }
+  .aza-game-hud { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0 10px; }
+  .aza-game-hud > div { padding:8px 10px; border:1px solid #33496d; border-radius:10px; background:#071329; text-align:center; }
+  .aza-game-hud span { display:block; color:#90a6c8; font-size:9px; font-weight:800; letter-spacing:1px; }
+  .aza-game-hud strong { display:block; color:#6ceeff; font-size:22px; margin-top:2px; }
+  .aza-game-stage-wrap { position:relative; overflow:hidden; border:1px solid #42618a; border-radius:13px; background:#071b27; }
+  #azaGameCanvas { display:block; width:100%; height:auto; aspect-ratio:900/560; touch-action:manipulation; }
+  .aza-game-hint { position:absolute; left:50%; top:12px; transform:translateX(-50%); padding:7px 12px; border:1px solid #75eaff88; border-radius:30px; background:#061629d9; color:#bdf8ff; font-size:10px; font-weight:1000; letter-spacing:1px; white-space:nowrap; pointer-events:none; }
+  .aza-game-actions { display:flex; gap:9px; margin-top:12px; }
+  .aza-game-main-btn,.aza-game-secondary-btn { flex:1; border:0; border-radius:10px; padding:13px 12px; font-weight:1000; cursor:pointer; }
+  .aza-game-main-btn { color:#04101c; background:linear-gradient(90deg,#35edff,#9b9cff); }
+  .aza-game-secondary-btn { color:#dceaff; border:1px solid #435a7d; background:#172541; }
+  .aza-game-result { min-height:20px; text-align:center; color:#ffe08a; font-size:12px; font-weight:800; margin-top:11px; }
+  .aza-game-footnote { text-align:center; color:#7185a7; font-size:9px; margin-top:8px; }
+  @media(max-width:560px) { .aza-games-grid { grid-template-columns:1fr; } .aza-game-card { min-height:175px; } .aza-game-modal { padding:8px; } .aza-game-actions { flex-direction:column; } }
 </style>
 <style id="aza-member-public-portal-scroll-fix">
   /* Khusus URL portal publik ?member=1; tidak menyentuh tampilan dashboard. */
@@ -2041,6 +2080,33 @@ html.remote-tv .tv-grid { align-content:start; }
         </div>
         <div class="azamp-total"><strong id="azampGrandTotal">0 Point</strong><span class="azamp-muted">TOTAL POINT BERMAIN</span></div>
       </div>
+      <section class="azamp-panel aza-games-panel" id="azaMiniGamesPanel">
+        <div class="aza-games-heading">
+          <div>
+            <div class="aza-games-kicker">⚡ AZA MEMBER ARENA</div>
+            <div class="aza-games-title">MINI GAMES</div>
+            <div class="azamp-muted">Main sebentar, pecahkan rekor pribadimu!</div>
+          </div>
+          <div class="aza-games-member">PLAYER<br><strong id="azaGamesPlayerName">MEMBER AZA</strong></div>
+        </div>
+        <div class="aza-games-grid">
+          <button type="button" class="aza-game-card" onclick="azaOpenMiniGame('juggle')">
+            <span class="aza-game-emoji">⚽</span>
+            <span class="aza-game-card-title">JUGGLING CHALLENGE</span>
+            <span class="aza-game-card-desc">Tap bola sebelum jatuh. Berapa lama kamu bisa menjaga bola tetap di udara?</span>
+            <span class="aza-game-cta">MAIN SEKARANG →</span>
+            <span class="aza-game-best" id="azaJuggleBest">Best: 0</span>
+          </button>
+          <button type="button" class="aza-game-card penalty" onclick="azaOpenMiniGame('penalty')">
+            <span class="aza-game-emoji">🥅</span>
+            <span class="aza-game-card-title">PENALTY SHOOTOUT</span>
+            <span class="aza-game-card-desc">Arahkan tembakan, lewati kiper, dan cetak gol dari 5 kesempatan.</span>
+            <span class="aza-game-cta">TANTANG KIPER →</span>
+            <span class="aza-game-best" id="azaPenaltyBest">Best: 0/5</span>
+          </button>
+        </div>
+        <div class="aza-games-note">Skor mini game tersimpan di perangkat ini sebagai rekor pribadi dan tidak mengubah Point atau bonus resmi member.</div>
+      </section>
       <div class="azamp-panel" id="azampRemainingPanel">
         <div style="font-weight:900">SISA WAKTU MEMBER</div>
         <div id="azampRemainingRows" class="azamp-scroll"><div class="azamp-empty">Belum ada catatan sisa waktu.</div></div>
@@ -2053,6 +2119,35 @@ html.remote-tv .tv-grid { align-content:start; }
       <div class="azamp-foot">Data hanya untuk dilihat. Perubahan Point dan bonus hanya dapat dilakukan melalui sistem AZA.</div>
     </section>
     <footer class="azamp-foot">RENTAL PLAYSTATION · NGEGAME AZA</footer>
+  </div>
+</div>
+
+<!-- AZA MINI GAMES: hanya tersedia setelah data member berhasil ditemukan -->
+<div id="azaMiniGameModal" class="aza-game-modal" aria-hidden="true">
+  <div class="aza-game-shell">
+    <div class="aza-game-topbar">
+      <div>
+        <div class="aza-games-kicker">NGEGAME AZA · MEMBER ARENA</div>
+        <div id="azaGameTitle" class="aza-game-modal-title">JUGGLING CHALLENGE</div>
+        <div id="azaGameSubtitle" class="aza-game-modal-sub">Tap bola untuk menjaganya tetap di udara.</div>
+      </div>
+      <button type="button" class="aza-game-close" onclick="azaCloseMiniGame()" aria-label="Tutup game">✕</button>
+    </div>
+    <div class="aza-game-hud">
+      <div><span id="azaGameScoreLabel">JUGGLE</span><strong id="azaGameScore">0</strong></div>
+      <div><span id="azaGameInfoLabel">WAKTU</span><strong id="azaGameInfo">30s</strong></div>
+      <div><span>BEST</span><strong id="azaGameBestValue">0</strong></div>
+    </div>
+    <div class="aza-game-stage-wrap">
+      <canvas id="azaGameCanvas" width="900" height="560" aria-label="Area permainan mini game sepak bola"></canvas>
+      <div id="azaGameHint" class="aza-game-hint">TAP SAAT BOLA TURUN!</div>
+    </div>
+    <div class="aza-game-actions">
+      <button type="button" id="azaGameMainBtn" class="aza-game-main-btn" onclick="azaStartMiniGame()">▶ MULAI MAIN</button>
+      <button type="button" class="aza-game-secondary-btn" onclick="azaCloseMiniGame()">KEMBALI KE MEMBER</button>
+    </div>
+    <div id="azaGameResult" class="aza-game-result" aria-live="polite">Siap bermain? Tekan tombol mulai.</div>
+    <div class="aza-game-footnote">Game hiburan member · Skor tidak mengubah Point resmi.</div>
   </div>
 </div>
 
@@ -2252,6 +2347,7 @@ html.remote-tv .tv-grid { align-content:start; }
       remainingRows.innerHTML=remaining.length?remaining.map(n=>'<article class="azamp-console"><div class="azamp-console-top"><div class="azamp-console-name">'+String(n.console||'Konsol').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><div class="azamp-console-hours">'+String(n.time||'-').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div></div></article>').join(''):'<div class="azamp-empty">Belum ada catatan sisa waktu untuk member ini.</div>';
       $('azampResult').style.display='block';
       msg.textContent='Data berhasil ditemukan. Halaman ini hanya bisa melihat data.';
+      azaGameRefreshBests();
       azaRenderPublicConsoles();
     }).withFailureHandler(err=>{
       btn.disabled=false; btn.textContent='CEK POINT MEMBER';
@@ -2338,6 +2434,150 @@ html.remote-tv .tv-grid { align-content:start; }
   $('azampPickImage').addEventListener('click',()=>$('azampQrFile').click());
   $('azampQrFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Scanner belum termuat.';return;}try{const reader=new Html5Qrcode('azampScannerCamera');const decoded=await reader.scanFile(file,true);await azaPortalScanSuccess(decoded); }catch(err){$('azampMessage').textContent='QR tidak terbaca. Pastikan foto jelas dan QR tidak terpotong.';$('azampMessage').className='azamp-message azamp-error';}finally{e.target.value='';}});
   $('azampMemberId').addEventListener('keydown',e=>{if(e.key==='Enter')window.azaCheckMemberPublic();});
+
+  // AZA Mini Games: local personal records keyed by the verified member ID.
+  let azaGameType = 'juggle', azaGameRunning = false, azaGameFrame = 0, azaGameLastTime = 0;
+  let azaGameState = {};
+  const azaGameCanvas = $('azaGameCanvas');
+  const azaGameCtx = azaGameCanvas ? azaGameCanvas.getContext('2d') : null;
+  function azaGameStorageKey(type){ return 'aza-mini-'+type+'-'+String(publicMemberData&&publicMemberData.id||'guest').replace(/[^a-z0-9_-]/gi,'_'); }
+  function azaGameBest(type){ try{return Number(localStorage.getItem(azaGameStorageKey(type)))||0;}catch(e){return 0;} }
+  function azaGameSaveBest(type,value){ try{if(value>azaGameBest(type))localStorage.setItem(azaGameStorageKey(type),String(value));}catch(e){} }
+  function azaGameRefreshBests(){
+    if(!publicMemberData)return;
+    $('azaGamesPlayerName').textContent=publicMemberData.name||'MEMBER AZA';
+    $('azaJuggleBest').textContent='Best: '+azaGameBest('juggle');
+    $('azaPenaltyBest').textContent='Best: '+azaGameBest('penalty')+'/5';
+  }
+  function azaGameHud(score,info,best){ $('azaGameScore').textContent=score; $('azaGameInfo').textContent=info; $('azaGameBestValue').textContent=best; }
+  function azaGameDrawPitch(ctx){
+    const w=900,h=560;
+    const sky=ctx.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#102a49');sky.addColorStop(.55,'#0c503d');sky.addColorStop(1,'#062a24');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#ffffff0b';for(let i=0;i<9;i++)ctx.fillRect(i*112,0,56,h);
+    ctx.strokeStyle='#d9fff0aa';ctx.lineWidth=4;ctx.strokeRect(38,35,824,490);
+    ctx.beginPath();ctx.moveTo(450,35);ctx.lineTo(450,525);ctx.stroke();
+    ctx.beginPath();ctx.arc(450,280,82,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#d9fff0';ctx.beginPath();ctx.arc(450,280,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ffffff18';ctx.fillRect(255,35,390,115);ctx.strokeRect(255,35,390,115);
+    ctx.fillStyle='#ffffff12';ctx.fillRect(330,35,240,58);ctx.strokeRect(330,35,240,58);
+  }
+  function azaGameDrawBall(ctx,x,y,r,rotation=0){
+    ctx.save();ctx.translate(x,y);ctx.rotate(rotation);
+    ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(8,r*.9,r*1.05,r*.35,0,0,Math.PI*2);ctx.fill();
+    const g=ctx.createRadialGradient(-r*.35,-r*.4,2,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.72,'#dce8f4');g.addColorStop(1,'#7c91aa');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#25344b';ctx.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;ctx.lineTo(Math.cos(a)*r*.38,Math.sin(a)*r*.38);}ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#33445d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*.76,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+  }
+  function azaGameDrawKeeper(ctx,x,y,phase){
+    ctx.save();ctx.translate(x,y);
+    ctx.fillStyle='#ffcc77';ctx.beginPath();ctx.arc(0,-42,19,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f14f63';ctx.fillRect(-23,-23,46,70);
+    ctx.strokeStyle='#f2c16f';ctx.lineWidth=13;ctx.lineCap='round';
+    const reach=Math.sin(phase)*28;ctx.beginPath();ctx.moveTo(-18,-10);ctx.lineTo(-52-reach,15);ctx.moveTo(18,-10);ctx.lineTo(52+reach,15);ctx.stroke();
+    ctx.strokeStyle='#e8efff';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-11,45);ctx.lineTo(-18,90);ctx.moveTo(11,45);ctx.lineTo(18,90);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.fillRect(-64,5,23,15);ctx.fillRect(41,5,23,15);
+    ctx.restore();
+  }
+  function azaGameDraw(){
+    if(!azaGameCtx)return;
+    const c=azaGameCtx; c.clearRect(0,0,900,560);azaGameDrawPitch(c);
+    if(azaGameType==='juggle'){
+      c.fillStyle='#d9f7ff';c.font='900 25px Arial';c.textAlign='center';c.fillText('JUGGLING ARENA',450,82);
+      c.fillStyle='#ffffffaa';c.font='18px Arial';c.fillText('TAP BOLA SAAT TURUN UNTUK MENENDANGNYA',450,116);
+      const p=azaGameState;
+      // Stylized player silhouette
+      c.save();c.translate(450,450);c.fillStyle='#42d9ff';c.beginPath();c.arc(0,-65,24,0,Math.PI*2);c.fill();c.fillRect(-25,-40,50,75);
+      c.strokeStyle='#d9f5ff';c.lineWidth=15;c.lineCap='round';c.beginPath();c.moveTo(-12,30);c.lineTo(-22,75);c.moveTo(12,30);c.lineTo(22,75);c.stroke();c.restore();
+      azaGameDrawBall(c,p.x,p.y,27,p.rotation||0);
+      c.fillStyle='#ffffffbb';c.font='16px Arial';c.fillText('COMBO  '+(p.combo||0),450,520);
+      if(!azaGameRunning&&p.finished){c.fillStyle='#061323bb';c.fillRect(160,190,580,150);c.fillStyle='#fff';c.font='900 36px Arial';c.fillText('BALL DOWN!',450,250);c.font='22px Arial';c.fillText('Juggling: '+p.score,450,292);}
+    }else{
+      const p=azaGameState;
+      c.fillStyle='#d9f7ff';c.font='900 25px Arial';c.textAlign='center';c.fillText('PENALTY SHOOTOUT',450,80);
+      c.fillStyle='#fff';c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(280,35,340,145);
+      const keeperX=450+Math.sin(p.keeperPhase||0)*110;
+      azaGameDrawKeeper(c,keeperX,132,p.keeperPhase||0);
+      c.fillStyle='#fff';c.font='17px Arial';c.fillText('PILIH ARAH TEMBAKAN DI AREA GAJAH',450,225);
+      c.fillStyle='#ffffff18';c.beginPath();c.arc(450,480,35,0,Math.PI*2);c.fill();
+      azaGameDrawBall(c,p.ballX||450,p.ballY||480,25,p.ballRot||0);
+      if(p.aim){c.strokeStyle='#ffe27a';c.lineWidth=3;c.beginPath();c.arc(p.aim.x,p.aim.y,17,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(p.aim.x-24,p.aim.y);c.lineTo(p.aim.x+24,p.aim.y);c.moveTo(p.aim.x,p.aim.y-24);c.lineTo(p.aim.x,p.aim.y+24);c.stroke();}
+      c.fillStyle='#fff';c.font='bold 18px Arial';c.fillText('TEMBAKAN '+Math.min(5,(p.shots||0)+1)+' / 5',450,535);
+      if(p.finished){c.fillStyle='#061323dd';c.fillRect(160,205,580,145);c.fillStyle='#ffe27a';c.font='900 38px Arial';c.fillText('FULL TIME!',450,265);c.fillStyle='#fff';c.font='23px Arial';c.fillText('Gol: '+p.goals+' dari 5 tendangan',450,308);}
+    }
+  }
+  window.azaOpenMiniGame=function(type){
+    if(!publicMemberData||!publicMemberData.id){alert('Scan atau masukkan ID member terlebih dahulu.');return;}
+    azaGameType=type==='penalty'?'penalty':'juggle';
+    const modal=$('azaMiniGameModal');modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+    $('azaGameTitle').textContent=azaGameType==='juggle'?'JUGGLING CHALLENGE':'PENALTY SHOOTOUT';
+    $('azaGameSubtitle').textContent=azaGameType==='juggle'?'Tap bola saat turun untuk menjaganya tetap di udara.':'Pilih titik di gawang, lalu tekan TENDANG.';
+    $('azaGameScoreLabel').textContent=azaGameType==='juggle'?'JUGGLE':'GOL';
+    $('azaGameInfoLabel').textContent=azaGameType==='juggle'?'WAKTU':'TENDANGAN';
+    $('azaGameHint').textContent=azaGameType==='juggle'?'TAP SAAT BOLA TURUN!':'TAP AREA GAWANG UNTUK MEMILIH ARAH';
+    $('azaGameMainBtn').textContent='▶ MULAI MAIN';
+    $('azaGameResult').textContent='Siap bermain? Tekan tombol mulai.';
+    azaGameRunning=false;if(azaGameFrame)cancelAnimationFrame(azaGameFrame);
+    if(azaGameType==='juggle'){azaGameState={x:450,y:340,vy:0,gravity:.42,score:0,combo:0,rotation:0,elapsed:0,finished:false,lastKick:0};azaGameHud(0,'30s',azaGameBest('juggle'));}
+    else{azaGameState={shots:0,goals:0,keeperPhase:0,aim:{x:450,y:75},ballX:450,ballY:480,finished:false};azaGameHud('0/5','5 shot',azaGameBest('penalty')+'/5');}
+    azaGameDraw();
+  };
+  window.azaCloseMiniGame=function(){
+    azaGameRunning=false;if(azaGameFrame)cancelAnimationFrame(azaGameFrame);
+    const modal=$('azaMiniGameModal');if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+  };
+  window.azaStartMiniGame=function(){
+    if(azaGameRunning)return;
+    if(azaGameFrame)cancelAnimationFrame(azaGameFrame);
+    const btn=$('azaGameMainBtn');btn.textContent=azaGameType==='juggle'?'TAP BOLA UNTUK JUGGLING':'TENDANG BOLA';
+    $('azaGameResult').textContent=azaGameType==='juggle'?'Tap bola ketika mulai turun. Jangan sampai menyentuh tanah!':'Tentukan arah dengan tap di area gawang, lalu tendang. Kiper akan bergerak!';
+    azaGameRunning=true;azaGameLastTime=performance.now();
+    if(azaGameType==='juggle'){azaGameState={x:450,y:330,vy:-1.8,gravity:.42,score:0,combo:0,rotation:0,elapsed:0,finished:false,lastKick:0};}
+    else{azaGameState={shots:0,goals:0,keeperPhase:0,aim:{x:450,y:75},ballX:450,ballY:480,finished:false,shotAnim:0};}
+    function loop(now){
+      if(!azaGameRunning)return;
+      const dt=Math.min(2,(now-azaGameLastTime)/16.67);azaGameLastTime=now;
+      if(azaGameType==='juggle'){
+        const p=azaGameState;p.elapsed+=dt*16.67;p.vy+=p.gravity*dt;p.y+=p.vy*dt;p.rotation+=.025*dt;
+        const remain=Math.max(0,Math.ceil((30000-p.elapsed)/1000));azaGameHud(p.score,remain+'s',azaGameBest('juggle'));
+        if(p.y>505){p.finished=true;azaGameRunning=false;azaGameSaveBest('juggle',p.score);azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';$('azaGameResult').textContent='Bola jatuh! Skor kamu '+p.score+'. Rekor terbaik tersimpan di perangkat ini.';}
+        else if(p.elapsed>=30000){p.finished=true;azaGameRunning=false;azaGameSaveBest('juggle',p.score);azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';$('azaGameResult').textContent='Hebat! Waktu habis. Skor kamu '+p.score+'.';}
+      }else{
+        const p=azaGameState;p.keeperPhase+=.035*dt;
+        if(p.shotAnim>0){p.shotAnim-=dt;p.ballX+=(p.aim.x-p.ballX)*.13*dt;p.ballY+=(p.aim.y-p.ballY)*.13*dt;p.ballRot+=.15*dt;if(p.shotAnim<=0){p.shots++;const keeperX=450+Math.sin(p.keeperPhase)*110;const saved=Math.abs(p.aim.x-keeperX)<65&&p.aim.y<180;p.lastGoal=!saved;if(!saved)p.goals++;p.ballX=450;p.ballY=480;if(p.shots>=5){p.finished=true;azaGameRunning=false;azaGameSaveBest('penalty',p.goals);azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';$('azaGameResult').textContent='Pertandingan selesai! Kamu mencetak '+p.goals+' dari 5 gol.';}azaGameHud(p.goals+'/5',(5-p.shots)+' shot',azaGameBest('penalty')+'/5');}}
+        else azaGameHud(p.goals+'/5',(5-p.shots)+' shot',azaGameBest('penalty')+'/5');
+      }
+      azaGameDraw();
+      if(azaGameRunning)azaGameFrame=requestAnimationFrame(loop);
+    }
+    azaGameFrame=requestAnimationFrame(loop);
+  };
+  if(azaGameCanvas){
+    azaGameCanvas.addEventListener('pointerdown',e=>{
+      if(!azaGameRunning)return;
+      const rect=azaGameCanvas.getBoundingClientRect();const x=(e.clientX-rect.left)/rect.width*900;const y=(e.clientY-rect.top)/rect.height*560;
+      const p=azaGameState;
+      if(azaGameType==='juggle'){
+        if(p.y>170&&p.y<505&&p.vy>-.1){p.vy=-10.5-Math.min(3,p.combo*.12);p.score++;p.combo++;$('azaGameHint').textContent='NICE TOUCH! +1';azaGameHud(p.score,Math.max(0,Math.ceil((30000-p.elapsed)/1000))+'s',azaGameBest('juggle'));}
+        else{$('azaGameHint').textContent='TUNGGU BOLA TURUN';}
+      }else if(!p.shotAnim&&p.shots<5){
+        p.aim={x:Math.max(300,Math.min(600,x)),y:Math.max(45,Math.min(165,y))};
+        $('azaGameHint').textContent='ARAH DIPILIH · TEKAN TENDANG';
+      }
+      azaGameDraw();
+    });
+  }
+  $('azaGameMainBtn').addEventListener('click',()=>{
+    if(!azaGameRunning){window.azaStartMiniGame();return;}
+    if(azaGameType==='penalty'){
+      const p=azaGameState;if(p.shots>=5||p.shotAnim)return;
+      p.shotAnim=16;$('azaGameHint').textContent='GOOOOL?';
+    }
+  });
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')window.azaCloseMiniGame();});
+  // End AZA Mini Games.
 
   // AR memakai data member yang sudah berhasil dimuat Portal Member; tidak scan ID atau mengambil data ulang.
   let azaArStarted=false, azaArTargetBound=false, azaArGreeted=false;
