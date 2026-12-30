@@ -2535,7 +2535,44 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     c.fillStyle='#d8faff';c.font='900 15px system-ui';c.fillText('LEVEL '+p.level,450,100);
     if(p.finished){c.fillStyle='#041323df';c.fillRect(130,180,640,190);c.fillStyle='#ffcf78';c.font='1000 45px system-ui';c.fillText(p.reason==='bomb'?'BOOM! KENA BOM':'LOGO JATUH!',450,250);c.fillStyle='#fff';c.font='800 23px system-ui';c.fillText('SKOR '+p.score+'  ·  LEVEL '+p.level,450,296);c.font='600 15px system-ui';c.fillText('Coba lagi dan pecahkan rekor kamu!',450,330);}}
   function azaGameDraw(){if(azaGameCtx){azaGameCtx.clearRect(0,0,900,560);azaCatchDraw(azaGameCtx,azaGameState);}}
-  function azaCatchEnd(reason){const p=azaGameState;if(p.finished)return;p.finished=true;p.reason=reason;azaGameRunning=false;azaStopGameMusic();azaGameSaveBest(p.score,p.level);const reward=azaTapazaReward(p.level);azaTapazaSendRemote(p.score,p.level,p.sessionId,function(result){const el=$('azaGameResult');if(!el)return;if(result.error){el.textContent='Game selesai. Skor tersimpan lokal; koneksi hadiah belum berhasil.';return;}el.textContent=(reason==='bomb'?'Kamu menyentuh bom! Game over.':'Logo AZA menyentuh dasar! Game over.')+(result.awarded?' 🎉 Hadiah 0,5 Point berhasil masuk ke poin member!':(reward?(result.duplicateSession?' Hadiah sesi ini sudah pernah diproses.':' Level 10 belum tercapai untuk sesi ini.'):''));});azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';azaUpdateUltyButton();$('azaGameResult').textContent='Menyimpan skor dan memeriksa hadiah...';azaGameHud(p.score,'Lv '+p.level,azaGameBest());azaGameDraw();}
+  // Efek suara TapAZA: ledakan saat bom tersentuh dan nada khusus saat game over.
+  function azaPlayTapazaEndSound(reason){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      if(!azaMusicContext){azaMusicContext=new AC();}
+      const ac=azaMusicContext;
+      if(ac.state==='suspended')ac.resume();
+      const now=ac.currentTime;
+      if(reason==='bomb'){
+        // Ledakan sintetis singkat, tanpa aset audio eksternal.
+        const osc=ac.createOscillator(), gain=ac.createGain();
+        osc.type='sawtooth';
+        osc.frequency.setValueAtTime(150,now);
+        osc.frequency.exponentialRampToValueAtTime(38,now+.42);
+        gain.gain.setValueAtTime(.0001,now);
+        gain.gain.exponentialRampToValueAtTime(.42,now+.018);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+.48);
+        osc.connect(gain);gain.connect(ac.destination);osc.start(now);osc.stop(now+.5);
+        const length=Math.floor(ac.sampleRate*.32), buffer=ac.createBuffer(1,length,ac.sampleRate);
+        const data=buffer.getChannelData(0);
+        for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+        const noise=ac.createBufferSource(), filter=ac.createBiquadFilter(), ng=ac.createGain();
+        noise.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(950,now);
+        ng.gain.setValueAtTime(.22,now);ng.gain.exponentialRampToValueAtTime(.0001,now+.32);
+        noise.connect(filter);filter.connect(ng);ng.connect(ac.destination);noise.start(now);noise.stop(now+.33);
+      }
+      // Nada turun sebagai penanda game over (juga diputar setelah ledakan bom).
+      [440,330,220].forEach((freq,i)=>{
+        const t=now+((reason==='bomb' ? 0.48 : 0))+i*.14;
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type='triangle';o.frequency.setValueAtTime(freq,t);
+        g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.025);
+        g.gain.exponentialRampToValueAtTime(.0001,t+.19);
+        o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2);
+      });
+    }catch(e){console.warn('Efek suara TapAZA tidak dapat diputar:',e);}
+  }
+  function azaCatchEnd(reason){const p=azaGameState;if(p.finished)return;p.finished=true;p.reason=reason;azaGameRunning=false;azaStopGameMusic();azaPlayTapazaEndSound(reason);azaGameSaveBest(p.score,p.level);const reward=azaTapazaReward(p.level);azaTapazaSendRemote(p.score,p.level,p.sessionId,function(result){const el=$('azaGameResult');if(!el)return;if(result.error){el.textContent='Game selesai. Skor tersimpan lokal; koneksi hadiah belum berhasil.';return;}el.textContent=(reason==='bomb'?'Kamu menyentuh bom! Game over.':'Logo AZA menyentuh dasar! Game over.')+(result.awarded?' 🎉 Hadiah 0,5 Point berhasil masuk ke poin member!':(reward?(result.duplicateSession?' Hadiah sesi ini sudah pernah diproses.':' Level 10 belum tercapai untuk sesi ini.'):''));});azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';azaUpdateUltyButton();$('azaGameResult').textContent='Menyimpan skor dan memeriksa hadiah...';azaGameHud(p.score,'Lv '+p.level,azaGameBest());azaGameDraw();}
   // Musik latar cyber-arcade original dibuat dengan Web Audio API (tanpa file eksternal).
   let azaMusicContext=null, azaMusicMaster=null, azaMusicTimer=null, azaMusicStep=0, azaMusicOn=false, azaMusicUserDisabled=false;
   const azaMusicNotes=[55,65.41,73.42,82.41,73.42,65.41,61.74,73.42];
@@ -4542,7 +4579,7 @@ function printMemberCard() {
   body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
 }
 </style>
-\n</body></html>`);
+</body></html>`);
   w.document.close();
 }
 
@@ -5460,5 +5497,5 @@ function hentikanNotifWaktuHabis(namaTV) {
   body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
 }
 </style>
-\n</body>
+</body>
 </html>
