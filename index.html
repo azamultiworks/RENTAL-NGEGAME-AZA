@@ -1919,6 +1919,34 @@ html.remote-tv .tv-grid { align-content:start; }
 #memberCardSurface #memberCardQr img { display:none !important; }
 #memberCardSurface #memberCardQr canvas { display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
 </style>
+
+<style id="aza-premium-neon-jarvis">
+/* AZA PREMIUM AMBIENT NEON */
+body.aza-member-portal-mode button, body.aza-member-portal-mode .azamp-btn, body.aza-member-portal-mode .azamp-scanbtn,
+#azaMiniGameModal button { position:relative; isolation:isolate; border:1px solid rgba(70,238,255,.62)!important;
+ background:linear-gradient(125deg,rgba(8,36,65,.96),rgba(34,17,67,.96))!important; color:#effcff!important;
+ box-shadow:0 0 0 1px #31dfff12 inset,0 0 14px #20dfff20,0 8px 24px #0005!important;
+ text-shadow:0 0 10px #55eaff55; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important; }
+body.aza-member-portal-mode button:hover, #azaMiniGameModal button:hover { transform:translateY(-2px); border-color:#a1fbff!important; box-shadow:0 0 22px #28eaff70,0 0 42px #9c4dff30!important; }
+body.aza-member-portal-mode .azamp-panel { border:1px solid #3deaff45!important; background:linear-gradient(145deg,#09172beF,#10102ceF)!important; box-shadow:0 10px 34px #0007,0 0 22px #24dfff12,inset 0 1px #ffffff12!important; }
+body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35); }
+.aza-tapaza-board { max-height:154px!important; overflow-y:auto!important; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#45eaff88 #081426; border-color:#58edff77!important; box-shadow:0 0 22px #24dfff22,inset 0 0 20px #2b75ff12!important; }
+.aza-tapaza-board-list { padding-right:3px; }
+.aza-tapaza-row { min-height:31px; border:1px solid #52dfff1c; background:linear-gradient(100deg,#142945aa,#24183aaa)!important; }
+.aza-games-panel, #azaMiniGameModal .aza-game-shell { border:1px solid #49eaff66!important; box-shadow:0 0 28px #1acfff28,0 0 60px #9b42ff16!important; }
+#azaMiniGameModal { background:radial-gradient(ellipse at 50% 12%,#143d68 0,transparent 48%),radial-gradient(ellipse at 90% 90%,#4a1458 0,transparent 48%),linear-gradient(145deg,#030712,#090b20 55%,#100923)!important; }
+#azaMiniGameModal .aza-game-shell { background:linear-gradient(145deg,#061426ee,#100b27ee)!important; }
+#azaMiniGameModal .aza-game-hud > div { border:1px solid #3feaff55!important; background:linear-gradient(135deg,#102a43dd,#24133ddd)!important; box-shadow:0 0 18px #2beaff1c!important; }
+#azaJarvisHud { position:absolute; z-index:12; left:12px; right:12px; bottom:max(16px,env(safe-area-inset-bottom)); padding:13px; border:1px solid #49efff9c; border-radius:17px; color:#dffaff; background:linear-gradient(135deg,#06182be8,#11102be8); box-shadow:0 0 24px #22dfff40,inset 0 0 24px #1d8dff16; backdrop-filter:blur(12px); pointer-events:none; font-family:Arial,sans-serif; }
+#azaJarvisHud .jh-head { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#6cf3ff;font-size:10px;font-weight:900;letter-spacing:2px; }
+#azaJarvisHud .jh-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
+#azaJarvisHud .jh-cell { min-width:0;padding:8px 9px;border:1px solid #42dfff35;border-radius:10px;background:#0c2545a8; }
+#azaJarvisHud small { display:block;color:#83a9c7;font-size:8px;letter-spacing:1px;font-weight:800;margin-bottom:4px; }
+#azaJarvisHud strong { display:block;color:#f0fdff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 10px #49eaff66; }
+#azaJarvisHud .jh-status { color:#5df5c5; }
+@media(max-width:520px){#azaJarvisHud{padding:10px;bottom:max(10px,env(safe-area-inset-bottom))}#azaJarvisHud .jh-cell{padding:7px}#azaJarvisHud strong{font-size:12px}}
+</style>
+
 </head>
 
 
@@ -2164,6 +2192,7 @@ html.remote-tv .tv-grid { align-content:start; }
     <div id="azaArMemberName" style="font-weight:900;font-size:20px;margin-top:5px"></div>
     <div id="azaArMemberMeta" style="font-size:13px;color:#e4f7ff;margin-top:3px"></div>
   </div>
+  <div id="azaJarvisHud"><div class="jh-head"><span>◈ J.A.R.V.I.S. MEMBER ANALYTICS</span><span>● LIVE</span></div><div class="jh-grid"><div class="jh-cell"><small>IDENTITAS MEMBER</small><strong id="azaJarvisName">MEMBER AZA</strong></div><div class="jh-cell"><small>MEMBER ID</small><strong id="azaJarvisId">—</strong></div><div class="jh-cell"><small>TOTAL POINT</small><strong id="azaJarvisTotal">0 POINT</strong></div><div class="jh-cell"><small>REWARD TAPAZA</small><strong id="azaJarvisBonus">0 POINT</strong></div><div class="jh-cell"><small>GUARDIAN LEVEL</small><strong id="azaJarvisLevel">ROOKIE</strong></div><div class="jh-cell"><small>SYSTEM STATUS</small><strong class="jh-status" id="azaJarvisStatus">SYSTEM ONLINE</strong></div></div></div>
   <a-scene id="azaArScene" mindar-image="imageTargetSrc: ./assets/aza-card.mind; autoStart: false; uiLoading: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded style="position:absolute!important;inset:0;width:100%;height:100%">
     <a-assets><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"><img id="azaArRookieImage" src="./assets/aza-guardian-rookie.png" crossorigin="anonymous"><img id="azaArEliteImage" src="./assets/aza-guardian-elite.png" crossorigin="anonymous"><img id="azaArMasterImage" src="./assets/aza-guardian-master.png" crossorigin="anonymous"><img id="azaArLegendImage" src="./assets/aza-guardian-legend.png" crossorigin="anonymous"></a-assets>
     <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
@@ -2514,6 +2543,14 @@ html.remote-tv .tv-grid { align-content:start; }
     const overlay=$('azaMemberAR'); overlay.style.display='block';
     $('azaArMemberName').textContent=publicMemberData.name||'Member AZA';
     $('azaArMemberMeta').textContent='ID '+publicMemberData.id+' · GUARDIAN MEMBER';
+
+    const azaHudSet=(id,value)=>{const node=$(id);if(node)node.textContent=String(value??'—');};
+    const azaHudTotal=Number(publicMemberData.totalPoint??publicMemberData.totalPoints??publicMemberData.point??publicMemberData.points??0)||0;
+    const azaHudBonus=Number(publicMemberData.tapazaBonusPoint??publicMemberData.tapazaPoint??publicMemberData.TapAZAPoint??publicMemberData.tapAZAPoint??0)||0;
+    azaHudSet('azaJarvisName',publicMemberData.name||'Member AZA'); azaHudSet('azaJarvisId',publicMemberData.id||'—');
+    azaHudSet('azaJarvisTotal',azaHudTotal.toLocaleString('id-ID')+' POINT'); azaHudSet('azaJarvisBonus',azaHudBonus.toLocaleString('id-ID')+' POINT');
+    azaHudSet('azaJarvisLevel',azaArLevel(publicMemberData)); azaHudSet('azaJarvisStatus','SYSTEM ONLINE · AR READY');
+
     const currentLevel=azaArLevel(publicMemberData);
     const consoles=Array.isArray(publicMemberData.consoles)?publicMemberData.consoles:[];
     const bonusMinutes=consoles.reduce((sum,c)=>sum+Math.max(0,Number(c.bonusAvailableMinutes)||0),0);
