@@ -2115,17 +2115,6 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('jpg')">⬇ Download Kartu JPG</button>
         </div>
         <div class="azamp-total"><strong id="azampGrandTotal">0 Point</strong><span class="azamp-muted">TOTAL POINT MEMBER</span></div>
-        <div id="azaMemberStatsHud" class="aza-member-stats-hud">
-          <div class="jh-head"><span>◈ MEMBER ANALYTICS</span><span>● DATA AKTIF</span></div>
-          <div class="jh-grid">
-            <div class="jh-cell"><small>IDENTITAS MEMBER</small><strong id="azaDetailStatsName">MEMBER AZA</strong></div>
-            <div class="jh-cell"><small>MEMBER ID</small><strong id="azaDetailStatsId">—</strong></div>
-            <div class="jh-cell"><small>TOTAL POINT</small><strong id="azaDetailStatsTotal">0 POINT</strong></div>
-            <div class="jh-cell"><small>REWARD TAPAZA</small><strong id="azaDetailStatsBonus">0 POINT</strong></div>
-            <div class="jh-cell"><small>GUARDIAN LEVEL</small><strong id="azaDetailStatsLevel">ROOKIE</strong></div>
-            <div class="jh-cell"><small>STATUS MEMBER</small><strong class="jh-status" id="azaDetailStatsStatus">AKTIF</strong></div>
-          </div>
-        </div>
       </div>
       <section class="azamp-panel aza-games-panel" id="azaMiniGamesPanel">
         <div class="aza-games-heading">
@@ -2204,7 +2193,7 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     <div id="azaArMemberMeta" style="font-size:13px;color:#e4f7ff;margin-top:3px"></div>
   </div>
   <a-scene id="azaArScene" mindar-image="imageTargetSrc: ./assets/aza-card.mind; autoStart: false; uiLoading: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded style="position:absolute!important;inset:0;width:100%;height:100%">
-    <a-assets><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"><img id="azaArRookieImage" src="./assets/aza-guardian-rookie.png" crossorigin="anonymous"><img id="azaArEliteImage" src="./assets/aza-guardian-elite.png" crossorigin="anonymous"><img id="azaArMasterImage" src="./assets/aza-guardian-master.png" crossorigin="anonymous"><img id="azaArLegendImage" src="./assets/aza-guardian-legend.png" crossorigin="anonymous"></a-assets>
+    <a-assets><img id="azaArBasicImage" src="./assets/aza-guardian-basic-egg.png" crossorigin="anonymous"><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"><img id="azaArRookieImage" src="./assets/aza-guardian-rookie.png" crossorigin="anonymous"><img id="azaArEliteImage" src="./assets/aza-guardian-elite.png" crossorigin="anonymous"><img id="azaArMasterImage" src="./assets/aza-guardian-master.png" crossorigin="anonymous"><img id="azaArLegendImage" src="./assets/aza-guardian-legend.png" crossorigin="anonymous"></a-assets>
     <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
     <a-entity id="azaArTarget" mindar-image-target="targetIndex: 0">
       <!-- Guardian diposisikan di atas permukaan kartu, seolah berdiri menjaga kartu member. -->
@@ -2213,7 +2202,7 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
         animation__float="property: position; dir: alternate; dur: 1100; loop: true; to: -0.27 0.88 0.09"
         animation__hero="property: rotation; dir: alternate; dur: 720; loop: true; to: 0 0 7"
         animation__power="property: scale; dir: alternate; dur: 900; loop: true; to: 1.07 1.07 1.07"></a-image>
-      <a-text id="azaArLevel" value="ROOKIE" align="center" color="#72f5ff" width="1.65" position="-0.27 0.29 0.10"></a-text>
+      <a-text id="azaArLevel" value="BASIC" align="center" color="#72f5ff" width="1.65" position="-0.27 0.29 0.10"></a-text>
       <!-- Panel status member melayang di sisi Guardian dan tetap terkunci pada target kartu. -->
       <a-plane id="azaArInfoPanel" position="0.43 0.22 0.075" width="0.91" height="0.91" material="shader:flat; color:#071426; opacity:0.91; transparent:true"></a-plane>
       <a-plane position="0.43 0.635 0.085" width="0.91" height="0.08" material="shader:flat; color:#123b58; opacity:1"></a-plane>
@@ -2222,7 +2211,7 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
       <a-text id="azaArPoints" value="0 POINT" align="left" color="#ffe27a" width="1.05" position="0.02 0.31 0.10"></a-text>
       <a-text id="azaArBonus" value="BONUS: - " align="left" color="#78ffbd" width="1.05" position="0.02 0.12 0.10"></a-text>
       <a-text id="azaArRemaining" value="SISA WAKTU: -" align="left" color="#d6eaff" width="1.05" position="0.02 -0.09 0.10"></a-text>
-      <a-text id="azaArPanelLevel" value="LEVEL: ROOKIE" align="left" color="#72f5ff" width="1.05" position="0.02 -0.29 0.10"></a-text>
+      <a-text id="azaArPanelLevel" value="LEVEL: BASIC" align="left" color="#72f5ff" width="1.05" position="0.02 -0.29 0.10"></a-text>
     </a-entity>
   </a-scene>
   <div style="position:absolute;z-index:6;bottom:0;left:0;right:0;padding:28px 16px 20px;text-align:center;background:linear-gradient(transparent,#030612ed);pointer-events:none">
@@ -2382,7 +2371,7 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
       // Statistik futuristik ditampilkan langsung pada kartu Detail Member.
       const detailTotal=Number(data.totalPoint??data.totalPoints??data.point??data.points??0)||((Number(data.totalMinutes)||0)/60+(Number(data.tapazaBonusPoint)||0));
       const detailBonus=Number(data.tapazaBonusPoint??data.tapazaPoint??data.TapAZAPoint??data.tapAZAPoint??0)||0;
-      const detailLevel=detailTotal>=150?'LEGEND':detailTotal>=100?'MASTER':detailTotal>=50?'ELITE':'ROOKIE';
+      const detailLevel=detailTotal>=151?'LEGEND':detailTotal>=101?'MASTER':detailTotal>=51?'ELITE':detailTotal>=31?'ROOKIE':'BASIC';
       const detailStats={azaDetailStatsName:data.name||'Member AZA',azaDetailStatsId:data.id||'—',azaDetailStatsTotal:detailTotal.toLocaleString('id-ID')+' POINT',azaDetailStatsBonus:detailBonus.toLocaleString('id-ID')+' POINT',azaDetailStatsLevel:detailLevel,azaDetailStatsStatus:'DATA TERVERIFIKASI'};
       Object.entries(detailStats).forEach(([key,value])=>{const node=$(key);if(node)node.textContent=String(value);});
       $('azampMemberName').textContent=data.name||'Member AZA';
@@ -2486,7 +2475,10 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
   // AZA Mini Games: AZA TapAZA. Best score is stored per verified member.
   let azaGameType='catch',azaGameRunning=false,azaGameFrame=0,azaGameLastTime=0,azaGameState={};
   const azaGameCanvas=$('azaGameCanvas'),azaGameCtx=azaGameCanvas?azaGameCanvas.getContext('2d'):null;
-  const azaLogoSprite=new Image();azaLogoSprite.src='assets/logo-ngegame-aza.png';
+  const azaLogoSprite=new Image();azaLogoSprite.src='assets/aza-logo-game-transparent.png';
+  const azaGameGuardianSprites={BASIC:new Image(),ROOKIE:new Image(),ELITE:new Image(),MASTER:new Image(),LEGEND:new Image()};
+  azaGameGuardianSprites.BASIC.src='assets/aza-guardian-basic-egg.png';azaGameGuardianSprites.ROOKIE.src='assets/aza-guardian-rookie.png';azaGameGuardianSprites.ELITE.src='assets/aza-guardian-elite.png';azaGameGuardianSprites.MASTER.src='assets/aza-guardian-master.png';azaGameGuardianSprites.LEGEND.src='assets/aza-guardian-legend.png';
+  function azaGameMemberLevel(){const d=publicMemberData||{};const pts=Math.max(0,Number(d.totalMinutes)||0)/60+Math.max(0,Number(d.tapazaBonusPoint)||0);return pts>=151?'LEGEND':pts>=101?'MASTER':pts>=51?'ELITE':pts>=31?'ROOKIE':'BASIC';}
   function azaGameStorageKey(){return 'aza-mini-catch-'+String(publicMemberData&&publicMemberData.id||'guest').replace(/[^a-z0-9_-]/gi,'_');}
   function azaGameBest(){try{return Number(localStorage.getItem(azaGameStorageKey()))||0;}catch(e){return 0;}}
   function azaTapazaBoardKey(){return 'aza-tapaza-leaderboard-v1';}
@@ -2508,6 +2500,9 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     for(let i=0;i<34;i++){const x=(i*137)%900,y=(i*83)%520;c.fillStyle=i%3?'#8ceaff55':'#ff5ce855';c.beginPath();c.arc(x,y,1.5+(i%3),0,Math.PI*2);c.fill();}
     c.fillStyle='#ff2fd018';c.fillRect(0,510,900,50);c.strokeStyle='#ff4be9';c.shadowColor='#ff22d8';c.shadowBlur=16;c.lineWidth=4;c.setLineDash([13,10]);c.beginPath();c.moveTo(0,510);c.lineTo(900,510);c.stroke();c.setLineDash([]);c.shadowBlur=0;
     c.textAlign='center';c.fillStyle='#fff';c.font='1000 29px system-ui';c.shadowColor='#42eaff';c.shadowBlur=20;c.fillText('TAPAZA',450,43);c.shadowColor='#ff2bd6';c.shadowBlur=14;c.fillText('TAPAZA',450,43);c.shadowBlur=0;c.fillStyle='#d9caff';c.font='700 14px system-ui';c.fillText('TAP LOGO AZA · HINDARI BOM · JANGAN SAMPAI DASAR',450,69);
+    // Guardian member tampil di area permainan sesuai level member yang sudah dicapai.
+    const guardianLevel=azaGameMemberLevel(),guardianSprite=azaGameGuardianSprites[guardianLevel];
+    if(guardianSprite&&guardianSprite.complete&&guardianSprite.naturalWidth){const gh=205,gw=gh*guardianSprite.naturalWidth/guardianSprite.naturalHeight;c.save();c.globalAlpha=.86;c.shadowColor=guardianLevel==='LEGEND'?'#ffd45c':guardianLevel==='MASTER'?'#bd55ff':guardianLevel==='ELITE'?'#27a8ff':'#38eaff';c.shadowBlur=24;c.drawImage(guardianSprite,900-gw-18,510-gh,gw,gh);c.restore();c.save();c.textAlign='right';c.font='900 12px system-ui';c.fillStyle=guardianLevel==='LEGEND'?'#ffe08a':'#8ef4ff';c.shadowColor=c.fillStyle;c.shadowBlur=10;c.fillText('GUARDIAN '+guardianLevel,875,535);c.restore();}
     p.items.forEach(it=>{c.save();c.translate(it.x,it.y);c.rotate(Math.sin(p.elapsed*.002+it.phase)*.13+(it.rot||0));if(it.kind==='logo'){c.shadowColor='#5beaff99';c.shadowBlur=18;if(azaLogoSprite.complete&&azaLogoSprite.naturalWidth){const iw=azaLogoSprite.naturalWidth,ih=azaLogoSprite.naturalHeight,scale=(it.r*2)/Math.max(iw,ih),dw=iw*scale,dh=ih*scale;c.drawImage(azaLogoSprite,-dw/2,-dh/2,dw,dh);}else{c.fillStyle='#fff';c.beginPath();c.arc(0,0,it.r,0,Math.PI*2);c.fill();c.fillStyle='#075d91';c.font='1000 17px system-ui';c.textAlign='center';c.fillText('AZA',0,6);}}else{const br=it.r*.78;c.shadowColor='#000';c.shadowBlur=18;c.fillStyle='#05070d';c.beginPath();c.arc(0,4,br,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle='#8793a8';c.lineWidth=2.5;c.stroke();const shine=c.createRadialGradient(-br*.38,-br*.42,2,0,4,br*1.2);shine.addColorStop(0,'#6f7785');shine.addColorStop(.35,'#252b36');shine.addColorStop(1,'#020308');c.fillStyle=shine;c.beginPath();c.arc(0,4,br-1,0,Math.PI*2);c.fill();c.strokeStyle='#9aa3b2';c.lineWidth=5;c.beginPath();c.moveTo(-5,-br+7);c.lineTo(3,-br-8);c.stroke();c.fillStyle='#ffb13b';c.shadowColor='#ff7a18';c.shadowBlur=12;c.beginPath();c.arc(5,-br-9,4,0,Math.PI*2);c.fill();}c.restore();});
     p.particles.forEach(a=>{c.globalAlpha=Math.max(0,a.life/24);c.fillStyle=a.color;c.beginPath();c.arc(a.x,a.y,a.r,0,Math.PI*2);c.fill();c.globalAlpha=1;});
     c.fillStyle='#d8faff';c.font='900 15px system-ui';c.fillText('LEVEL '+p.level,450,100);
@@ -2552,20 +2547,13 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
   let azaArStarted=false, azaArTargetBound=false, azaArGreeted=false;
   function azaArPointValue(data){ return Math.max(0,Number(data&&data.totalMinutes)||0)/60+Math.max(0,Number(data&&data.tapazaBonusPoint)||0); }
   function azaArPointLabel(data){ const p=azaArPointValue(data); return p.toLocaleString('id-ID',{minimumFractionDigits:p%1?1:0,maximumFractionDigits:1})+' POINT'; }
-  function azaArLevel(data){ const p=azaArPointValue(data); return p>=150?'LEGEND':p>=100?'MASTER':p>=50?'ELITE':'ROOKIE'; }
+  function azaArLevel(data){ const p=azaArPointValue(data); return p>=151?'LEGEND':p>=101?'MASTER':p>=51?'ELITE':p>=31?'ROOKIE':'BASIC'; }
   window.azaOpenMemberAR=async function(){
     if(!publicMemberData||!publicMemberData.id){alert('Silakan scan kartu atau cek ID member terlebih dahulu.');return;}
     if(typeof AFRAME==='undefined'){alert('Library AR belum termuat. Periksa koneksi internet lalu muat ulang Portal Member.');return;}
     const overlay=$('azaMemberAR'); overlay.style.display='block';
     $('azaArMemberName').textContent=publicMemberData.name||'Member AZA';
     $('azaArMemberMeta').textContent='ID '+publicMemberData.id+' · GUARDIAN MEMBER';
-
-    const azaHudSet=(id,value)=>{const node=$(id);if(node)node.textContent=String(value??'—');};
-    const azaHudTotal=Number(publicMemberData.totalPoint??publicMemberData.totalPoints??publicMemberData.point??publicMemberData.points??0)||0;
-    const azaHudBonus=Number(publicMemberData.tapazaBonusPoint??publicMemberData.tapazaPoint??publicMemberData.TapAZAPoint??publicMemberData.tapAZAPoint??0)||0;
-    azaHudSet('azaDetailStatsName',publicMemberData.name||'Member AZA'); azaHudSet('azaDetailStatsId',publicMemberData.id||'—');
-    azaHudSet('azaDetailStatsTotal',azaHudTotal.toLocaleString('id-ID')+' POINT'); azaHudSet('azaDetailStatsBonus',azaHudBonus.toLocaleString('id-ID')+' POINT');
-    azaHudSet('azaDetailStatsLevel',azaArLevel(publicMemberData)); azaHudSet('azaDetailStatsStatus','DATA TERVERIFIKASI');
 
     const currentLevel=azaArLevel(publicMemberData);
     const consoles=Array.isArray(publicMemberData.consoles)?publicMemberData.consoles:[];
@@ -2582,6 +2570,7 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     $('azaArPanelLevel').setAttribute('value','LEVEL: '+currentLevel);
     // Set bentuk Guardian dan efek visual berdasarkan level member.
     const levelStyle={
+      BASIC:{image:'#azaArBasicImage',color:'#38eaff',float:'-0.27 0.84 0.09',floatMs:1900,spin:3,pulse:1.02},
       ROOKIE:{image:'#azaArRookieImage',color:'#38eaff',float:'-0.27 0.88 0.09',floatMs:1700,spin:5,pulse:1.04},
       ELITE:{image:'#azaArEliteImage',color:'#27a8ff',float:'-0.27 0.91 0.09',floatMs:1250,spin:9,pulse:1.08},
       MASTER:{image:'#azaArMasterImage',color:'#bd55ff',float:'-0.27 0.94 0.09',floatMs:950,spin:14,pulse:1.12},
