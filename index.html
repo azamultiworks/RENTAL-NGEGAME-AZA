@@ -1947,6 +1947,14 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
 @media(max-width:520px){#azaMemberStatsHud{padding:10px}#azaMemberStatsHud .jh-cell{padding:7px}#azaMemberStatsHud strong{font-size:12px}}
 </style>
 
+
+<style id="aza-world-ui-v1">
+#azaWorldPanel{margin-top:18px;padding:18px;border:1px solid rgba(53,237,255,.28);background:linear-gradient(145deg,rgba(8,19,43,.96),rgba(20,10,45,.94));box-shadow:0 0 28px rgba(0,210,255,.09),inset 0 0 25px rgba(92,70,255,.06);border-radius:20px;color:#eafaff}
+.aza-world-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.aza-world-kicker{font-size:10px;letter-spacing:3px;color:#40eaff;font-weight:900}.aza-world-title{font-size:clamp(20px,4vw,30px);font-weight:1000;letter-spacing:1px}.aza-world-title span{color:#b45cff}.aza-world-head p,.aza-world-intro{color:#a9bbd8;font-size:12px;line-height:1.55;margin:5px 0}.aza-world-wallet{min-width:116px;padding:11px 15px;border:1px solid #35edff66;border-radius:14px;background:#061326;text-align:center}.aza-world-wallet small{display:block;color:#8fa9c9;font-size:9px;letter-spacing:1.5px}.aza-world-wallet strong{font-size:25px;color:#54efff;text-shadow:0 0 12px #00cfff}
+.aza-world-tabs{display:flex;gap:8px;margin:16px 0;overflow-x:auto;padding-bottom:3px}.aza-world-tabs button,.aza-pet-actions button,.aza-mission-list button{border:1px solid #2a9bbd;background:linear-gradient(135deg,#0b2944,#1a1643);color:#eaffff;border-radius:11px;padding:10px 13px;font-size:11px;font-weight:900;white-space:nowrap}.aza-world-tabs button.active{background:linear-gradient(135deg,#087b9a,#4c2d9c);box-shadow:0 0 15px #22dfff55}.aza-world-view[hidden]{display:none!important}.aza-pet-stage{position:relative;overflow:hidden;min-height:245px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;border:1px solid #35edff38;border-radius:18px;background:radial-gradient(ellipse at 50% 55%,#143d65 0,#101638 43%,#090d20 78%)}.aza-pet-aura{position:absolute;width:190px;height:190px;border-radius:50%;background:#00cfff22;filter:blur(25px);animation:azaPetPulse 3s ease-in-out infinite}.aza-pet-stage img{position:relative;z-index:1;width:min(68%,260px);height:210px;object-fit:contain;filter:drop-shadow(0 0 16px #00d9ff88);animation:azaPetFloat 3.4s ease-in-out infinite}.aza-pet-name,.aza-pet-level{position:relative;z-index:1;text-align:center;font-weight:900;letter-spacing:1px}.aza-pet-name span{color:#54efff}.aza-pet-level{font-size:11px;color:#a8c9e8;margin-top:4px}.aza-pet-level b{color:#fff}.aza-pet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.aza-pet-stats>div{padding:10px;border-radius:12px;background:#0a1730;border:1px solid #29466c}.aza-pet-stats label{display:block;font-size:9px;color:#9db6d3;font-weight:900}.aza-pet-stats b{display:block;font-size:13px;margin:3px 0 7px}.aza-pet-stats i{display:block;height:6px;border-radius:8px;background:#26354d;overflow:hidden}.aza-pet-stats i span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#24d9ff,#9c62ff)}.aza-pet-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.aza-pet-actions button{padding:12px 5px}.aza-pet-actions button:disabled,.aza-mission-list button:disabled{opacity:.5}.aza-world-message{margin-top:11px;padding:10px 12px;border-radius:10px;background:#101d36;color:#b8d8ef;font-size:11px;line-height:1.5}.aza-pet-milestones{margin-top:12px;padding:12px;border:1px solid #6046a8;border-radius:12px;background:#130f2d;display:grid;gap:5px;font-size:11px}.aza-pet-milestones b{color:#d3a5ff}.aza-pet-milestones span{color:#e9eaff}.aza-pet-milestones small{color:#9db4d1}.aza-reward-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.aza-reward-grid button{display:grid;gap:5px;text-align:left;padding:16px;border-radius:14px;border:1px solid #35cce866;background:linear-gradient(145deg,#0b2843,#201344);color:white}.aza-reward-grid button strong{color:#4ceaff;font-size:17px}.aza-reward-grid button small{color:#a7bbd7}.aza-reward-grid button:disabled{opacity:.45}.aza-mission-list{display:grid;gap:9px}.aza-mission-list article{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #2c4569;border-radius:12px;background:#0b1830}.aza-mission-list article>div{flex:1;min-width:130px}.aza-mission-list article b,.aza-mission-list article small{display:block}.aza-mission-list article small{font-size:10px;color:#9eb5d0;margin-top:3px}.aza-mission-list article>strong{color:#4ceaff;font-size:12px}.aza-mission-list button{padding:8px 12px}.aza-world-loading{opacity:.65;pointer-events:none}@keyframes azaPetFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@keyframes azaPetPulse{0%,100%{transform:scale(.88);opacity:.65}50%{transform:scale(1.1);opacity:1}}
+@media(max-width:520px){#azaWorldPanel{padding:13px}.aza-pet-stage{min-height:220px}.aza-pet-stage img{height:185px;width:76%}.aza-pet-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.aza-pet-stats{gap:6px}.aza-pet-stats>div{padding:8px 6px}.aza-pet-stats label{font-size:8px}.aza-reward-grid button{padding:12px}}
+</style>
+
 </head>
 
 
@@ -2135,6 +2143,19 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
           </button>
         </div>
         <div class="aza-games-note">Skor mini game tersimpan di perangkat ini sebagai rekor pribadi dan tidak mengubah Point atau bonus resmi member.</div>
+      </section>
+      <section class="azamp-panel" id="azaWorldPanel">
+        <div class="aza-world-head"><div><div class="aza-world-kicker">AZA MEMBER UNIVERSE</div><div class="aza-world-title">REWARD CENTER <span>×</span> PET WORLD</div><p>Rawat companion kamu, selesaikan misi, dan kumpulkan Reward Point.</p></div><div class="aza-world-wallet"><small>REWARD POINT</small><strong id="azaWorldPoints">0</strong></div></div>
+        <div class="aza-world-tabs"><button type="button" class="active" data-world-tab="pet">🐉 PET WORLD</button><button type="button" data-world-tab="reward">🎁 REWARD SHOP</button><button type="button" data-world-tab="mission">⚡ DAILY QUEST</button></div>
+        <div class="aza-world-view" id="azaWorldPetView">
+          <div class="aza-pet-stage"><div class="aza-pet-aura"></div><img id="azaWorldPetImage" src="assets/aza-pet-companion.png" alt="AZA Pet Companion"><div class="aza-pet-name">AZA-01 <span id="azaPetStage">BABY EGG</span></div><div class="aza-pet-level">PET LEVEL <b id="azaPetLevel">1</b> · <span id="azaPetXP">0 XP</span></div></div>
+          <div class="aza-pet-stats"><div><label>HUNGER</label><b id="azaPetHunger">75%</b><i><span id="azaPetHungerBar" style="width:75%"></span></i></div><div><label>HAPPINESS</label><b id="azaPetHappy">75%</b><i><span id="azaPetHappyBar" style="width:75%"></span></i></div><div><label>ENERGY</label><b id="azaPetEnergy">80%</b><i><span id="azaPetEnergyBar" style="width:80%"></span></i></div></div>
+          <div class="aza-pet-actions"><button type="button" data-pet-action="feed">🍖 FEED</button><button type="button" data-pet-action="play">🎮 PLAY</button><button type="button" data-pet-action="care">💙 CARE</button><button type="button" data-pet-action="sleep">🌙 SLEEP</button></div>
+          <div id="azaPetMessage" class="aza-world-message">Companion kamu siap dirawat. Setiap aktivitas menambah Pet XP.</div>
+          <div class="aza-pet-milestones"><b>EVOLUTION PATH</b><span>🥚 BABY EGG → 🐣 BABY PET → 🐲 ROOKIE → ⚡ ELITE → 👑 LEGEND</span><small>Reward milestone: 20 · 30 · 50 · 100 · 200 POINT</small></div>
+        </div>
+        <div class="aza-world-view" id="azaWorldRewardView" hidden><div class="aza-world-intro">Tukarkan Reward Point menjadi voucher waktu bermain gratis. Setelah penukaran berhasil, saldo kembali menjadi 0 POINT sesuai aturan AZA.</div><div class="aza-reward-grid"><button type="button" data-reward-code="play30"><b>30 MENIT</b><strong>100 POINT</strong><small>Main gratis</small></button><button type="button" data-reward-code="play60"><b>1 JAM</b><strong>200 POINT</strong><small>Main gratis</small></button><button type="button" data-reward-code="play120"><b>2 JAM</b><strong>400 POINT</strong><small>Main gratis</small></button><button type="button" data-reward-code="play240"><b>4 JAM</b><strong>800 POINT</strong><small>Main gratis</small></button></div><div id="azaRewardMessage" class="aza-world-message">Voucher yang ditukar akan menunggu konfirmasi admin rental.</div></div>
+        <div class="aza-world-view" id="azaWorldMissionView" hidden><div class="aza-mission-list"><article><div><b>LOGIN HARIAN</b><small>Klaim satu kali setiap hari.</small></div><strong>+5 POINT</strong><button type="button" data-mission-code="daily_checkin">CLAIM</button></article><article><div><b>RAWAT AZA PET</b><small>Bonus misi perawatan harian.</small></div><strong>+10 POINT</strong><button type="button" data-mission-code="pet_care">CLAIM</button></article></div><div id="azaMissionMessage" class="aza-world-message">Misi harian diperbarui setiap hari.</div></div>
       </section>
       <div class="azamp-panel" id="azampRemainingPanel">
         <div style="font-weight:900">SISA WAKTU MEMBER</div>
@@ -2386,6 +2407,7 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
       msg.textContent='Data berhasil ditemukan. Halaman ini hanya bisa melihat data.';
       azaGameRefreshBests();
       azaRenderPublicConsoles();
+      if (window.azaWorldLoad) window.azaWorldLoad(data.id);
     }).withFailureHandler(err=>{
       btn.disabled=false; btn.textContent='CEK POINT MEMBER';
       msg.className='azamp-message azamp-error'; msg.textContent=(err&&err.message)||'Data member tidak dapat ditemukan.';
@@ -4515,7 +4537,41 @@ function printMemberCard() {
   body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
 }
 </style>
-\n</body></html>`);
+\n
+<script id="aza-world-client-v1">
+(function(){
+  'use strict';
+  var memberId='', worldData=null, busy=false;
+  var $=function(id){return document.getElementById(id)};
+  function call(name,args,done){
+    if(!window.google||!google.script||!google.script.run){done(new Error('Koneksi AZA API belum siap.'));return;}
+    var runner=google.script.run.withSuccessHandler(function(r){done(null,r)}).withFailureHandler(function(e){done(new Error(e&&e.message||'Server AZA tidak merespons.'))});
+    runner[name].apply(runner,args||[]);
+  }
+  function msg(id,text,error){var n=$(id);if(n){n.textContent=text;n.style.border=error?'1px solid #ff668866':'1px solid #35edff33';}}
+  function petImage(stage){var files={1:'assets/aza-guardian-basic-egg.png',2:'assets/aza-pet-companion.png',3:'assets/aza-guardian-rookie.png',4:'assets/aza-guardian-elite.png',5:'assets/aza-guardian-legend.png'};return files[stage]||files[1];}
+  function render(d){worldData=d||{};var pet=d.pet||{};var stage=Number(pet.stage)||1;var points=Number(d.rewardPoints)||0;
+    if($('azaWorldPoints'))$('azaWorldPoints').textContent=points.toLocaleString('id-ID');
+    if($('azaPetStage'))$('azaPetStage').textContent=['','BABY EGG','BABY PET','ROOKIE','ELITE','LEGEND'][stage]||'BABY EGG';
+    if($('azaPetLevel'))$('azaPetLevel').textContent=stage;
+    if($('azaPetXP'))$('azaPetXP').textContent=(Number(pet.xp)||0)+' XP';
+    var image=$('azaWorldPetImage');if(image){image.src=petImage(stage);image.onerror=function(){this.src='assets/aza-pet-companion.png';};}
+    [['Hunger','azaPetHunger','azaPetHungerBar'],['Happiness','azaPetHappy','azaPetHappyBar'],['Energy','azaPetEnergy','azaPetEnergyBar']].forEach(function(x){var v=Math.max(0,Math.min(100,Number(pet[x[0].toLowerCase()])||0));if($(x[1]))$(x[1]).textContent=v+'%';if($(x[2]))$(x[2]).style.width=v+'%';});
+    document.querySelectorAll('[data-reward-code]').forEach(function(b){var costs={play30:100,play60:200,play120:400,play240:800};b.disabled=points<(costs[b.dataset.rewardCode]||999999)||busy;});
+    document.querySelectorAll('[data-pet-action],[data-mission-code]').forEach(function(b){b.disabled=busy;});
+  }
+  window.azaWorldLoad=function(id){memberId=String(id||'').trim();if(!memberId)return;var panel=$('azaWorldPanel');if(panel)panel.classList.add('aza-world-loading');call('azaWorldGetData',[memberId],function(err,data){if(panel)panel.classList.remove('aza-world-loading');if(err){msg('azaPetMessage','Data AZA Pet belum dapat dimuat: '+err.message,true);return;}render(data);});};
+  function refresh(){if(memberId)window.azaWorldLoad(memberId);}
+  function setBusy(v){busy=v;var panel=$('azaWorldPanel');if(panel)panel.classList.toggle('aza-world-loading',v);if(worldData)render(worldData);}
+  document.addEventListener('click',function(ev){var tab=ev.target.closest('[data-world-tab]');if(tab){document.querySelectorAll('[data-world-tab]').forEach(function(b){b.classList.toggle('active',b===tab);});var key=tab.dataset.worldTab;[['pet','azaWorldPetView'],['reward','azaWorldRewardView'],['mission','azaWorldMissionView']].forEach(function(x){var n=$(x[1]);if(n)n.hidden=x[0]!==key;});return;}
+    var action=ev.target.closest('[data-pet-action]');if(action){if(!memberId||busy)return;setBusy(true);call('azaWorldPetAction',[memberId,action.dataset.petAction],function(err,r){setBusy(false);if(err){msg('azaPetMessage',err.message,true);return;}render({pet:r.pet,rewardPoints:r.rewardPoints});msg('azaPetMessage',r.milestoneReward?'✨ Evolusi berhasil! Kamu mendapat '+r.milestoneReward+' Reward Point.':'Aktivitas berhasil! Pet mendapatkan XP.');});return;}
+    var mission=ev.target.closest('[data-mission-code]');if(mission){if(!memberId||busy)return;setBusy(true);call('azaWorldClaimMission',[memberId,mission.dataset.missionCode],function(err,r){setBusy(false);if(err){msg('azaMissionMessage',err.message,true);return;}msg('azaMissionMessage','Misi berhasil diklaim. +'+r.earned+' Reward Point!');refresh();});return;}
+    var reward=ev.target.closest('[data-reward-code]');if(reward){if(!memberId||busy)return;var names={play30:'30 menit',play60:'1 jam',play120:'2 jam',play240:'4 jam'};if(!confirm('Tukar seluruh saldo Reward Point menjadi voucher '+names[reward.dataset.rewardCode]+'? Setelah berhasil, saldo menjadi 0.'))return;setBusy(true);call('azaWorldRedeem',[memberId,reward.dataset.rewardCode],function(err,r){setBusy(false);if(err){msg('azaRewardMessage',err.message,true);return;}refresh();msg('azaRewardMessage','Penukaran berhasil! Kode voucher: '+r.redemptionId+'. Status: menunggu admin. Saldo kembali menjadi 0 POINT.');});}
+  });
+})();
+</script>
+
+</body></html>`);
   w.document.close();
 }
 
