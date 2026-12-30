@@ -1947,6 +1947,115 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
 @media(max-width:520px){#azaMemberStatsHud{padding:10px}#azaMemberStatsHud .jh-cell{padding:7px}#azaMemberStatsHud strong{font-size:12px}}
 </style>
 
+
+<style id="aza-tapaza-fullscreen-refresh">
+  /* TapAZA: refreshed full-screen arena. Canvas proportions stay 900:560;
+     game sprites (including the AZA logo) are never stretched. */
+  #azaMiniGameModal {
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(0,210,255,.18), transparent 38%),
+      radial-gradient(ellipse at 90% 88%, rgba(154,72,255,.18), transparent 42%),
+      #050914 !important;
+  }
+  #azaMiniGameModal .aza-game-shell {
+    width:100%;
+    height:100%;
+    min-height:0;
+    padding:clamp(10px,2.4vw,22px);
+    gap:0;
+    background:
+      radial-gradient(ellipse at 18% 75%, rgba(0,198,255,.10), transparent 40%),
+      radial-gradient(ellipse at 84% 18%, rgba(148,74,255,.12), transparent 42%),
+      linear-gradient(155deg,#071426 0%,#090d20 54%,#120b25 100%) !important;
+  }
+  #azaMiniGameModal .aza-game-topbar { align-items:center; }
+  #azaMiniGameModal .aza-game-modal-title {
+    color:#f5fbff;
+    letter-spacing:1.5px;
+    text-shadow:0 0 18px rgba(48,220,255,.28);
+  }
+  #azaMiniGameModal .aza-game-modal-sub { line-height:1.45; }
+  #azaMiniGameModal .aza-game-hud > div {
+    border-radius:14px !important;
+    background:linear-gradient(145deg,rgba(15,43,68,.96),rgba(25,20,54,.96)) !important;
+    border-color:rgba(73,222,255,.30) !important;
+  }
+  #azaMiniGameModal .aza-game-stage-wrap {
+    flex:1 1 auto;
+    min-height:180px;
+    border-radius:18px;
+    border:1px solid rgba(71,224,255,.55);
+    background:
+      radial-gradient(ellipse at 50% 35%,rgba(20,58,91,.42),transparent 65%),
+      #050a17;
+    box-shadow:0 0 28px rgba(0,211,255,.13), inset 0 0 28px rgba(119,78,255,.08);
+  }
+  #azaMiniGameModal #azaGameCanvas {
+    display:block;
+    width:100%;
+    height:auto;
+    max-width:100%;
+    max-height:100%;
+    aspect-ratio:900 / 560;
+    object-fit:contain;
+    image-rendering:auto;
+  }
+  #azaMiniGameModal .aza-game-hint {
+    top:10px;
+    max-width:calc(100% - 24px);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    background:rgba(5,17,34,.88);
+    box-shadow:0 5px 18px rgba(0,0,0,.22);
+  }
+  #azaMiniGameModal .aza-game-actions { gap:8px; }
+  #azaMiniGameModal .aza-game-main-btn,
+  #azaMiniGameModal .aza-game-secondary-btn {
+    min-height:44px;
+    border-radius:13px;
+    font-size:12px;
+    letter-spacing:.2px;
+  }
+  #azaMiniGameModal .aza-game-main-btn {
+    background:linear-gradient(110deg,#48eaff,#8b9cff 58%,#c08aff);
+    box-shadow:0 7px 22px rgba(54,207,255,.17);
+  }
+  #azaMiniGameModal .aza-game-secondary-btn {
+    background:linear-gradient(145deg,#142944,#1b1738);
+    border:1px solid rgba(100,191,255,.27);
+  }
+  #azaMiniGameModal .aza-tapaza-board {
+    max-height:clamp(64px,12vh,112px);
+    border-radius:14px;
+    background:rgba(8,20,39,.82);
+  }
+  @media (max-width:600px) {
+    #azaMiniGameModal .aza-game-shell {
+      padding: max(8px, env(safe-area-inset-top)) 9px max(8px, env(safe-area-inset-bottom));
+    }
+    #azaMiniGameModal .aza-game-topbar { gap:8px; }
+    #azaMiniGameModal .aza-game-modal-title { font-size:clamp(21px,6vw,29px); }
+    #azaMiniGameModal .aza-game-modal-sub { font-size:10px; max-width:290px; }
+    #azaMiniGameModal .aza-game-hud { margin:8px 0; gap:6px; }
+    #azaMiniGameModal .aza-game-hud > div { padding:7px 4px; }
+    #azaMiniGameModal .aza-game-hud strong { font-size:20px; }
+    #azaMiniGameModal .aza-game-stage-wrap { min-height:0; }
+    #azaMiniGameModal .aza-game-actions { margin-top:8px; }
+    #azaMiniGameModal .aza-game-main-btn,
+    #azaMiniGameModal .aza-game-secondary-btn { padding:10px 6px; font-size:10px; }
+    #azaMiniGameModal .aza-game-result { margin-top:5px; font-size:10px; }
+    #azaMiniGameModal .aza-tapaza-board { margin-top:6px; padding:7px 9px; max-height:74px; }
+    #azaMiniGameModal .aza-tapaza-board-list { gap:3px; margin-top:4px; }
+    #azaMiniGameModal .aza-tapaza-row { min-height:25px; padding:4px 6px; }
+    #azaMiniGameModal .aza-game-footnote { display:none; }
+  }
+  @media (max-height:650px) {
+    #azaMiniGameModal .aza-game-hud { margin:6px 0; }
+    #azaMiniGameModal .aza-tapaza-board { max-height:58px; }
+    #azaMiniGameModal .aza-game-footnote { display:none; }
+  }
+</style>
+
 </head>
 
 
