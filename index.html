@@ -1994,7 +1994,7 @@ html.remote-tv .tv-grid { align-content:start; }
   .aza-games-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   .aza-game-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; min-height:205px; padding:16px; text-align:left; border:1px solid #35edff66; border-radius:15px; color:#fff; background:linear-gradient(145deg,#102d4a,#17204b); cursor:pointer; overflow:hidden; transition:transform .18s ease,border-color .18s ease; }
   .aza-game-card:active { transform:scale(.98); }
-  .aza-game-card.penalty { border-color:#b18aff77; background:linear-gradient(145deg,#302052,#17234a); }
+  .aza-game-card.billiards { border-color:#64d6a477; background:radial-gradient(circle at 85% 15%,#1e9b6b55,transparent 38%),linear-gradient(145deg,#123e3a,#17234a); }
   .aza-game-emoji { font-size:32px; margin-bottom:8px; filter:drop-shadow(0 0 10px #35edff66); }
   .aza-game-card-title { font-size:13px; font-weight:1000; letter-spacing:.5px; }
   .aza-game-card-desc { color:#b9c9e4; font-size:11px; line-height:1.5; margin-top:7px; }
@@ -2013,7 +2013,8 @@ html.remote-tv .tv-grid { align-content:start; }
   .aza-game-hud span { display:block; color:#90a6c8; font-size:9px; font-weight:800; letter-spacing:1px; }
   .aza-game-hud strong { display:block; color:#6ceeff; font-size:22px; margin-top:2px; }
   .aza-game-stage-wrap { position:relative; overflow:hidden; border:1px solid #42618a; border-radius:13px; background:#071b27; }
-  #azaGameCanvas { display:block; width:100%; height:auto; aspect-ratio:900/560; touch-action:manipulation; }
+  #azaGameCanvas { display:block; width:100%; height:auto; aspect-ratio:900/560; touch-action:none; user-select:none; }
+  .aza-game-card.billiards .aza-game-emoji { filter:drop-shadow(0 0 12px #5cffbd88); }
   .aza-game-hint { position:absolute; left:50%; top:12px; transform:translateX(-50%); padding:7px 12px; border:1px solid #75eaff88; border-radius:30px; background:#061629d9; color:#bdf8ff; font-size:10px; font-weight:1000; letter-spacing:1px; white-space:nowrap; pointer-events:none; }
   .aza-game-actions { display:flex; gap:9px; margin-top:12px; }
   .aza-game-main-btn,.aza-game-secondary-btn { flex:1; border:0; border-radius:10px; padding:13px 12px; font-weight:1000; cursor:pointer; }
@@ -2097,12 +2098,12 @@ html.remote-tv .tv-grid { align-content:start; }
             <span class="aza-game-cta">MAIN SEKARANG →</span>
             <span class="aza-game-best" id="azaJuggleBest">Best: 0</span>
           </button>
-          <button type="button" class="aza-game-card penalty" onclick="azaOpenMiniGame('penalty')">
-            <span class="aza-game-emoji">🥅</span>
-            <span class="aza-game-card-title">PENALTY SHOOTOUT</span>
-            <span class="aza-game-card-desc">Arahkan tembakan, lewati kiper, dan cetak gol dari 5 kesempatan.</span>
-            <span class="aza-game-cta">TANTANG KIPER →</span>
-            <span class="aza-game-best" id="azaPenaltyBest">Best: 0/5</span>
+          <button type="button" class="aza-game-card billiards" onclick="azaOpenMiniGame('billiards')">
+            <span class="aza-game-emoji">🎱</span>
+            <span class="aza-game-card-title">8-BALL BILLIARDS</span>
+            <span class="aza-game-card-desc">Bidik bola, tarik stik untuk mengatur power, lalu lepaskan untuk memukul. Masukkan bola ke lubang!</span>
+            <span class="aza-game-cta">MASUK MEJA →</span>
+            <span class="aza-game-best" id="azaBilliardsBest">Best: 0 bola</span>
           </button>
         </div>
         <div class="aza-games-note">Skor mini game tersimpan di perangkat ini sebagai rekor pribadi dan tidak mengubah Point atau bonus resmi member.</div>
@@ -2435,147 +2436,63 @@ html.remote-tv .tv-grid { align-content:start; }
   $('azampQrFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Scanner belum termuat.';return;}try{const reader=new Html5Qrcode('azampScannerCamera');const decoded=await reader.scanFile(file,true);await azaPortalScanSuccess(decoded); }catch(err){$('azampMessage').textContent='QR tidak terbaca. Pastikan foto jelas dan QR tidak terpotong.';$('azampMessage').className='azamp-message azamp-error';}finally{e.target.value='';}});
   $('azampMemberId').addEventListener('keydown',e=>{if(e.key==='Enter')window.azaCheckMemberPublic();});
 
-  // AZA Mini Games: local personal records keyed by the verified member ID.
-  let azaGameType = 'juggle', azaGameRunning = false, azaGameFrame = 0, azaGameLastTime = 0;
-  let azaGameState = {};
-  const azaGameCanvas = $('azaGameCanvas');
-  const azaGameCtx = azaGameCanvas ? azaGameCanvas.getContext('2d') : null;
-  function azaGameStorageKey(type){ return 'aza-mini-'+type+'-'+String(publicMemberData&&publicMemberData.id||'guest').replace(/[^a-z0-9_-]/gi,'_'); }
-  function azaGameBest(type){ try{return Number(localStorage.getItem(azaGameStorageKey(type)))||0;}catch(e){return 0;} }
-  function azaGameSaveBest(type,value){ try{if(value>azaGameBest(type))localStorage.setItem(azaGameStorageKey(type),String(value));}catch(e){} }
-  function azaGameRefreshBests(){
-    if(!publicMemberData)return;
-    $('azaGamesPlayerName').textContent=publicMemberData.name||'MEMBER AZA';
-    $('azaJuggleBest').textContent='Best: '+azaGameBest('juggle');
-    $('azaPenaltyBest').textContent='Best: '+azaGameBest('penalty')+'/5';
+  // AZA Mini Games: Juggling + 8-ball billiards. Local records are keyed by verified member ID.
+  let azaGameType='juggle',azaGameRunning=false,azaGameFrame=0,azaGameLastTime=0,azaGameState={};
+  const azaGameCanvas=$('azaGameCanvas'),azaGameCtx=azaGameCanvas?azaGameCanvas.getContext('2d'):null;
+  function azaGameStorageKey(type){return 'aza-mini-'+type+'-'+String(publicMemberData&&publicMemberData.id||'guest').replace(/[^a-z0-9_-]/gi,'_');}
+  function azaGameBest(type){try{return Number(localStorage.getItem(azaGameStorageKey(type)))||0;}catch(e){return 0;}}
+  function azaGameSaveBest(type,value){try{if(value>azaGameBest(type))localStorage.setItem(azaGameStorageKey(type),String(value));}catch(e){}}
+  function azaGameRefreshBests(){if(!publicMemberData)return;$('azaGamesPlayerName').textContent=publicMemberData.name||'MEMBER AZA';$('azaJuggleBest').textContent='Best: '+azaGameBest('juggle');$('azaBilliardsBest').textContent='Best: '+azaGameBest('billiards')+' bola';}
+  function azaGameHud(score,info,best){$('azaGameScore').textContent=score;$('azaGameInfo').textContent=info;$('azaGameBestValue').textContent=best;}
+  function azaGameBall(ctx,x,y,r,rot=0){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.shadowColor='#0009';ctx.shadowBlur=9;ctx.shadowOffsetY=7;const g=ctx.createRadialGradient(-r*.36,-r*.42,1,0,0,r*1.2);g.addColorStop(0,'#fff');g.addColorStop(.24,'#f5f7fa');g.addColorStop(1,'#8a9aad');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle='#202a38';ctx.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;ctx.lineTo(Math.cos(a)*r*.4,Math.sin(a)*r*.4);}ctx.closePath();ctx.fill();ctx.restore();}
+  function azaDrawJuggle(c,p){
+    const sky=c.createLinearGradient(0,0,0,560);sky.addColorStop(0,'#07152d');sky.addColorStop(.48,'#126078');sky.addColorStop(1,'#071a28');c.fillStyle=sky;c.fillRect(0,0,900,560);
+    // Stadium lights and crowd tiers
+    for(let row=0;row<4;row++){c.fillStyle=['#102b48','#173954','#102c42','#0a2035'][row];c.fillRect(0,100+row*45,900,43);for(let i=0;i<65;i++){c.fillStyle=['#62e8ff','#ffd36c','#d58bff','#d8f4ff'][(i+row*3)%4]+'55';c.fillRect(i*14+((row%2)*7),110+row*45+(i%3)*7,4,5);}}
+    const glow=c.createRadialGradient(450,380,20,450,380,420);glow.addColorStop(0,'#20f6d22b');glow.addColorStop(1,'#06132200');c.fillStyle=glow;c.fillRect(0,0,900,560);
+    c.fillStyle='#0b573d';c.fillRect(0,315,900,245);c.strokeStyle='#d8fff0aa';c.lineWidth=3;c.strokeRect(45,330,810,205);c.beginPath();c.moveTo(450,330);c.lineTo(450,535);c.arc(450,432,65,0,Math.PI*2);c.stroke();
+    // Goal and stylized athlete
+    c.strokeStyle='#eaffff';c.lineWidth=6;c.strokeRect(330,345,240,125);c.strokeStyle='#ffffff55';c.lineWidth=1;for(let x=345;x<570;x+=22){c.beginPath();c.moveTo(x,350);c.lineTo(x,465);c.stroke();}for(let y=360;y<470;y+=20){c.beginPath();c.moveTo(335,y);c.lineTo(565,y);c.stroke();}
+    c.save();c.translate(450,475);c.fillStyle='#10263d';c.beginPath();c.ellipse(0,4,68,13,0,0,Math.PI*2);c.fill();c.fillStyle='#21c9f2';c.beginPath();c.arc(0,-90,23,0,Math.PI*2);c.fill();const body=c.createLinearGradient(-30,-70,30,15);body.addColorStop(0,'#58f2ff');body.addColorStop(1,'#1766b7');c.fillStyle=body;c.beginPath();c.roundRect(-27,-68,54,82,14);c.fill();c.strokeStyle='#e4faff';c.lineWidth=13;c.lineCap='round';const sway=Math.sin((p.elapsed||0)*.006)*8;c.beginPath();c.moveTo(-22,-50);c.lineTo(-48+sway,-5);c.moveTo(22,-50);c.lineTo(48-sway,-8);c.moveTo(-12,10);c.lineTo(-24,67);c.moveTo(12,10);c.lineTo(24,67);c.stroke();c.restore();
+    const shadowY=490;const h=Math.max(0,1-(p.y-90)/420);c.fillStyle='#0007';c.beginPath();c.ellipse(450,shadowY,28+20*h,7+5*h,0,0,Math.PI*2);c.fill();
+    const aura=c.createRadialGradient(p.x,p.y,3,p.x,p.y,62);aura.addColorStop(0,'#ffffff88');aura.addColorStop(.35,'#5ef4ff55');aura.addColorStop(1,'#5ef4ff00');c.fillStyle=aura;c.beginPath();c.arc(p.x,p.y,62,0,Math.PI*2);c.fill();azaGameBall(c,p.x,p.y,29,p.rotation||0);
+    c.textAlign='center';c.fillStyle='#fff';c.font='900 23px system-ui';c.shadowColor='#4deaff';c.shadowBlur=12;c.fillText('AZA JUGGLING ARENA',450,54);c.shadowBlur=0;c.fillStyle='#c7f7ff';c.font='700 14px system-ui';c.fillText('TAP BOLA SAAT TURUN · JANGAN BIARKAN JATUH',450,82);
+    c.fillStyle='#ffffff18';c.beginPath();c.roundRect(330,15,240,48,14);c.fill();c.fillStyle='#fff';c.font='900 18px system-ui';c.fillText('COMBO  '+p.combo,450,45);
+    if(p.finished){c.fillStyle='#041323d9';c.fillRect(150,185,600,175);c.textAlign='center';c.fillStyle='#ffdc83';c.font='1000 44px system-ui';c.fillText('BALL DOWN!',450,250);c.fillStyle='#fff';c.font='700 23px system-ui';c.fillText('SKOR AKHIR  '+p.score,450,295);}
   }
-  function azaGameHud(score,info,best){ $('azaGameScore').textContent=score; $('azaGameInfo').textContent=info; $('azaGameBestValue').textContent=best; }
-  function azaGameDrawPitch(ctx){
-    const w=900,h=560;
-    const sky=ctx.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#102a49');sky.addColorStop(.55,'#0c503d');sky.addColorStop(1,'#062a24');
-    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='#ffffff0b';for(let i=0;i<9;i++)ctx.fillRect(i*112,0,56,h);
-    ctx.strokeStyle='#d9fff0aa';ctx.lineWidth=4;ctx.strokeRect(38,35,824,490);
-    ctx.beginPath();ctx.moveTo(450,35);ctx.lineTo(450,525);ctx.stroke();
-    ctx.beginPath();ctx.arc(450,280,82,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='#d9fff0';ctx.beginPath();ctx.arc(450,280,5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#ffffff18';ctx.fillRect(255,35,390,115);ctx.strokeRect(255,35,390,115);
-    ctx.fillStyle='#ffffff12';ctx.fillRect(330,35,240,58);ctx.strokeRect(330,35,240,58);
+  const POOL_COLORS=['#f5d64b','#2868d8','#df3b42','#713bb8','#ed8a28','#249c63','#8c2942','#18202c','#f5d64b','#2868d8','#df3b42','#713bb8','#ed8a28','#249c63','#8c2942'];
+  function azaPoolRack(){const balls=[{x:270,y:280,vx:0,vy:0,r:13,n:0,alive:true}];let n=1;for(let row=0;row<5;row++)for(let col=0;col<=row;col++){if(n>15)break;balls.push({x:600+row*23,y:280-row*13+col*26,vx:0,vy:0,r:13,n,alive:true});n++;}return balls;}
+  function azaPoolReset(){azaGameState={balls:azaPoolRack(),shots:0,pocketed:0,drag:null,aim:{x:600,y:280},power:0,finished:false,turnText:'TARIK DARI BOLA PUTIH KE BELAKANG UNTUK MEMUKUL'};}
+  function azaDrawPool(c,p){
+    c.fillStyle='#07101d';c.fillRect(0,0,900,560);const wood=c.createLinearGradient(0,0,0,560);wood.addColorStop(0,'#a85f2e');wood.addColorStop(.5,'#5a2d1b');wood.addColorStop(1,'#b66d36');c.fillStyle=wood;c.beginPath();c.roundRect(35,35,830,490,32);c.fill();
+    c.fillStyle='#064b37';c.beginPath();c.roundRect(65,65,770,430,18);c.fill();const felt=c.createLinearGradient(65,65,835,495);felt.addColorStop(0,'#147b55');felt.addColorStop(.5,'#07563d');felt.addColorStop(1,'#0b6948');c.fillStyle=felt;c.beginPath();c.roundRect(77,77,746,406,12);c.fill();
+    c.strokeStyle='#72c99c55';c.lineWidth=2;c.strokeRect(90,90,720,380);
+    const pockets=[[77,77],[450,77],[823,77],[77,483],[450,483],[823,483]];pockets.forEach(([x,y])=>{const g=c.createRadialGradient(x,y,3,x,y,27);g.addColorStop(0,'#000');g.addColorStop(.7,'#020609');g.addColorStop(1,'#9a5b31');c.fillStyle=g;c.beginPath();c.arc(x,y,24,0,Math.PI*2);c.fill();});
+    c.fillStyle='#ffffff18';c.font='900 17px system-ui';c.textAlign='center';c.fillText('AZA 8-BALL CLUB',450,112);
+    // diamond sights
+    c.fillStyle='#f3d6a5';for(let i=0;i<7;i++){const x=150+i*100;c.beginPath();c.arc(x,48,4,0,Math.PI*2);c.fill();c.beginPath();c.arc(x,512,4,0,Math.PI*2);c.fill();}
+    p.balls.forEach(b=>{if(!b.alive)return;c.save();c.shadowColor='#0009';c.shadowBlur=8;c.shadowOffsetY=5;c.fillStyle=b.n===0?'#f7f7ef':POOL_COLORS[b.n-1];c.beginPath();c.arc(b.x,b.y,b.r,0,Math.PI*2);c.fill();c.shadowColor='transparent';c.strokeStyle='#ffffff88';c.lineWidth=1.5;c.stroke();if(b.n!==0){if(b.n>8){c.fillStyle='#f8f4e9';c.beginPath();c.arc(b.x,b.y,b.r*.72,0,Math.PI*2);c.fill();}c.fillStyle='#fff';c.beginPath();c.arc(b.x,b.y,6.7,0,Math.PI*2);c.fill();c.fillStyle='#111';c.font='bold 8px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(b.n,b.x,b.y+.5);}else{c.fillStyle='#fff';c.beginPath();c.arc(b.x-4,b.y-5,3,0,Math.PI*2);c.fill();}c.restore();});
+    const cue=p.balls[0];if(cue&&cue.alive){if(p.drag){const dx=cue.x-p.drag.x,dy=cue.y-p.drag.y,len=Math.hypot(dx,dy)||1;c.strokeStyle='#f8e7b0cc';c.lineWidth=2;c.setLineDash([8,7]);c.beginPath();c.moveTo(cue.x,cue.y);c.lineTo(cue.x+dx/len*360,cue.y+dy/len*360);c.stroke();c.setLineDash([]);c.strokeStyle='#e5c38c';c.lineWidth=8;c.beginPath();c.moveTo(cue.x-dx/len*25,cue.y-dy/len*25);c.lineTo(cue.x-dx/len*(55+p.power*1.7),cue.y-dy/len*(55+p.power*1.7));c.stroke();}}
+    c.textAlign='center';c.fillStyle='#e9ffe9';c.font='800 13px system-ui';c.fillText('DRAG BOLA PUTIH UNTUK MEMBIDIK & MENGATUR KEKUATAN',450,455);
+    if(p.finished){c.fillStyle='#00150fd9';c.fillRect(190,195,520,145);c.fillStyle='#f6dc8d';c.font='1000 39px system-ui';c.fillText('MEJA SELESAI',450,255);c.fillStyle='#fff';c.font='700 20px system-ui';c.fillText('Bola masuk: '+p.pocketed,450,294);}
   }
-  function azaGameDrawBall(ctx,x,y,r,rotation=0){
-    ctx.save();ctx.translate(x,y);ctx.rotate(rotation);
-    ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(8,r*.9,r*1.05,r*.35,0,0,Math.PI*2);ctx.fill();
-    const g=ctx.createRadialGradient(-r*.35,-r*.4,2,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.72,'#dce8f4');g.addColorStop(1,'#7c91aa');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#25344b';ctx.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;ctx.lineTo(Math.cos(a)*r*.38,Math.sin(a)*r*.38);}ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#33445d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*.76,0,Math.PI*2);ctx.stroke();
-    ctx.restore();
-  }
-  function azaGameDrawKeeper(ctx,x,y,phase){
-    ctx.save();ctx.translate(x,y);
-    ctx.fillStyle='#ffcc77';ctx.beginPath();ctx.arc(0,-42,19,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f14f63';ctx.fillRect(-23,-23,46,70);
-    ctx.strokeStyle='#f2c16f';ctx.lineWidth=13;ctx.lineCap='round';
-    const reach=Math.sin(phase)*28;ctx.beginPath();ctx.moveTo(-18,-10);ctx.lineTo(-52-reach,15);ctx.moveTo(18,-10);ctx.lineTo(52+reach,15);ctx.stroke();
-    ctx.strokeStyle='#e8efff';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-11,45);ctx.lineTo(-18,90);ctx.moveTo(11,45);ctx.lineTo(18,90);ctx.stroke();
-    ctx.fillStyle='#fff';ctx.fillRect(-64,5,23,15);ctx.fillRect(41,5,23,15);
-    ctx.restore();
-  }
-  function azaGameDraw(){
-    if(!azaGameCtx)return;
-    const c=azaGameCtx; c.clearRect(0,0,900,560);azaGameDrawPitch(c);
-    if(azaGameType==='juggle'){
-      c.fillStyle='#d9f7ff';c.font='900 25px Arial';c.textAlign='center';c.fillText('JUGGLING ARENA',450,82);
-      c.fillStyle='#ffffffaa';c.font='18px Arial';c.fillText('TAP BOLA SAAT TURUN UNTUK MENENDANGNYA',450,116);
-      const p=azaGameState;
-      // Stylized player silhouette
-      c.save();c.translate(450,450);c.fillStyle='#42d9ff';c.beginPath();c.arc(0,-65,24,0,Math.PI*2);c.fill();c.fillRect(-25,-40,50,75);
-      c.strokeStyle='#d9f5ff';c.lineWidth=15;c.lineCap='round';c.beginPath();c.moveTo(-12,30);c.lineTo(-22,75);c.moveTo(12,30);c.lineTo(22,75);c.stroke();c.restore();
-      azaGameDrawBall(c,p.x,p.y,27,p.rotation||0);
-      c.fillStyle='#ffffffbb';c.font='16px Arial';c.fillText('COMBO  '+(p.combo||0),450,520);
-      if(!azaGameRunning&&p.finished){c.fillStyle='#061323bb';c.fillRect(160,190,580,150);c.fillStyle='#fff';c.font='900 36px Arial';c.fillText('BALL DOWN!',450,250);c.font='22px Arial';c.fillText('Juggling: '+p.score,450,292);}
-    }else{
-      const p=azaGameState;
-      c.fillStyle='#d9f7ff';c.font='900 25px Arial';c.textAlign='center';c.fillText('PENALTY SHOOTOUT',450,80);
-      c.fillStyle='#fff';c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(280,35,340,145);
-      const keeperX=450+Math.sin(p.keeperPhase||0)*110;
-      azaGameDrawKeeper(c,keeperX,132,p.keeperPhase||0);
-      c.fillStyle='#fff';c.font='17px Arial';c.fillText('PILIH ARAH TEMBAKAN DI AREA GAJAH',450,225);
-      c.fillStyle='#ffffff18';c.beginPath();c.arc(450,480,35,0,Math.PI*2);c.fill();
-      azaGameDrawBall(c,p.ballX||450,p.ballY||480,25,p.ballRot||0);
-      if(p.aim){c.strokeStyle='#ffe27a';c.lineWidth=3;c.beginPath();c.arc(p.aim.x,p.aim.y,17,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(p.aim.x-24,p.aim.y);c.lineTo(p.aim.x+24,p.aim.y);c.moveTo(p.aim.x,p.aim.y-24);c.lineTo(p.aim.x,p.aim.y+24);c.stroke();}
-      c.fillStyle='#fff';c.font='bold 18px Arial';c.fillText('TEMBAKAN '+Math.min(5,(p.shots||0)+1)+' / 5',450,535);
-      if(p.finished){c.fillStyle='#061323dd';c.fillRect(160,205,580,145);c.fillStyle='#ffe27a';c.font='900 38px Arial';c.fillText('FULL TIME!',450,265);c.fillStyle='#fff';c.font='23px Arial';c.fillText('Gol: '+p.goals+' dari 5 tendangan',450,308);}
-    }
-  }
-  window.azaOpenMiniGame=function(type){
-    if(!publicMemberData||!publicMemberData.id){alert('Scan atau masukkan ID member terlebih dahulu.');return;}
-    azaGameType=type==='penalty'?'penalty':'juggle';
-    const modal=$('azaMiniGameModal');modal.classList.add('open');modal.setAttribute('aria-hidden','false');
-    $('azaGameTitle').textContent=azaGameType==='juggle'?'JUGGLING CHALLENGE':'PENALTY SHOOTOUT';
-    $('azaGameSubtitle').textContent=azaGameType==='juggle'?'Tap bola saat turun untuk menjaganya tetap di udara.':'Pilih titik di gawang, lalu tekan TENDANG.';
-    $('azaGameScoreLabel').textContent=azaGameType==='juggle'?'JUGGLE':'GOL';
-    $('azaGameInfoLabel').textContent=azaGameType==='juggle'?'WAKTU':'TENDANGAN';
-    $('azaGameHint').textContent=azaGameType==='juggle'?'TAP SAAT BOLA TURUN!':'TAP AREA GAWANG UNTUK MEMILIH ARAH';
-    $('azaGameMainBtn').textContent='▶ MULAI MAIN';
-    $('azaGameResult').textContent='Siap bermain? Tekan tombol mulai.';
-    azaGameRunning=false;if(azaGameFrame)cancelAnimationFrame(azaGameFrame);
-    if(azaGameType==='juggle'){azaGameState={x:450,y:340,vy:0,gravity:.42,score:0,combo:0,rotation:0,elapsed:0,finished:false,lastKick:0};azaGameHud(0,'30s',azaGameBest('juggle'));}
-    else{azaGameState={shots:0,goals:0,keeperPhase:0,aim:{x:450,y:75},ballX:450,ballY:480,finished:false};azaGameHud('0/5','5 shot',azaGameBest('penalty')+'/5');}
-    azaGameDraw();
-  };
-  window.azaCloseMiniGame=function(){
-    azaGameRunning=false;if(azaGameFrame)cancelAnimationFrame(azaGameFrame);
-    const modal=$('azaMiniGameModal');if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
-  };
-  window.azaStartMiniGame=function(){
-    if(azaGameRunning)return;
-    if(azaGameFrame)cancelAnimationFrame(azaGameFrame);
-    const btn=$('azaGameMainBtn');btn.textContent=azaGameType==='juggle'?'TAP BOLA UNTUK JUGGLING':'TENDANG BOLA';
-    $('azaGameResult').textContent=azaGameType==='juggle'?'Tap bola ketika mulai turun. Jangan sampai menyentuh tanah!':'Tentukan arah dengan tap di area gawang, lalu tendang. Kiper akan bergerak!';
-    azaGameRunning=true;azaGameLastTime=performance.now();
-    if(azaGameType==='juggle'){azaGameState={x:450,y:330,vy:-1.8,gravity:.42,score:0,combo:0,rotation:0,elapsed:0,finished:false,lastKick:0};}
-    else{azaGameState={shots:0,goals:0,keeperPhase:0,aim:{x:450,y:75},ballX:450,ballY:480,finished:false,shotAnim:0};}
-    function loop(now){
-      if(!azaGameRunning)return;
-      const dt=Math.min(2,(now-azaGameLastTime)/16.67);azaGameLastTime=now;
-      if(azaGameType==='juggle'){
-        const p=azaGameState;p.elapsed+=dt*16.67;p.vy+=p.gravity*dt;p.y+=p.vy*dt;p.rotation+=.025*dt;
-        const remain=Math.max(0,Math.ceil((30000-p.elapsed)/1000));azaGameHud(p.score,remain+'s',azaGameBest('juggle'));
-        if(p.y>505){p.finished=true;azaGameRunning=false;azaGameSaveBest('juggle',p.score);azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';$('azaGameResult').textContent='Bola jatuh! Skor kamu '+p.score+'. Rekor terbaik tersimpan di perangkat ini.';}
-        else if(p.elapsed>=30000){p.finished=true;azaGameRunning=false;azaGameSaveBest('juggle',p.score);azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';$('azaGameResult').textContent='Hebat! Waktu habis. Skor kamu '+p.score+'.';}
-      }else{
-        const p=azaGameState;p.keeperPhase+=.035*dt;
-        if(p.shotAnim>0){p.shotAnim-=dt;p.ballX+=(p.aim.x-p.ballX)*.13*dt;p.ballY+=(p.aim.y-p.ballY)*.13*dt;p.ballRot+=.15*dt;if(p.shotAnim<=0){p.shots++;const keeperX=450+Math.sin(p.keeperPhase)*110;const saved=Math.abs(p.aim.x-keeperX)<65&&p.aim.y<180;p.lastGoal=!saved;if(!saved)p.goals++;p.ballX=450;p.ballY=480;if(p.shots>=5){p.finished=true;azaGameRunning=false;azaGameSaveBest('penalty',p.goals);azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';$('azaGameResult').textContent='Pertandingan selesai! Kamu mencetak '+p.goals+' dari 5 gol.';}azaGameHud(p.goals+'/5',(5-p.shots)+' shot',azaGameBest('penalty')+'/5');}}
-        else azaGameHud(p.goals+'/5',(5-p.shots)+' shot',azaGameBest('penalty')+'/5');
-      }
-      azaGameDraw();
-      if(azaGameRunning)azaGameFrame=requestAnimationFrame(loop);
-    }
-    azaGameFrame=requestAnimationFrame(loop);
-  };
-  if(azaGameCanvas){
-    azaGameCanvas.addEventListener('pointerdown',e=>{
-      if(!azaGameRunning)return;
-      const rect=azaGameCanvas.getBoundingClientRect();const x=(e.clientX-rect.left)/rect.width*900;const y=(e.clientY-rect.top)/rect.height*560;
-      const p=azaGameState;
-      if(azaGameType==='juggle'){
-        if(p.y>170&&p.y<505&&p.vy>-.1){p.vy=-10.5-Math.min(3,p.combo*.12);p.score++;p.combo++;$('azaGameHint').textContent='NICE TOUCH! +1';azaGameHud(p.score,Math.max(0,Math.ceil((30000-p.elapsed)/1000))+'s',azaGameBest('juggle'));}
-        else{$('azaGameHint').textContent='TUNGGU BOLA TURUN';}
-      }else if(!p.shotAnim&&p.shots<5){
-        p.aim={x:Math.max(300,Math.min(600,x)),y:Math.max(45,Math.min(165,y))};
-        $('azaGameHint').textContent='ARAH DIPILIH · TEKAN TENDANG';
-      }
-      azaGameDraw();
+  function azaGameDraw(){if(!azaGameCtx)return;azaGameCtx.clearRect(0,0,900,560);if(azaGameType==='juggle')azaDrawJuggle(azaGameCtx,azaGameState);else azaDrawPool(azaGameCtx,azaGameState);}
+  function azaPoolStep(p,dt){const left=90,right=810,top=90,bottom=470,pockets=[[77,77],[450,77],[823,77],[77,483],[450,483],[823,483]];let moving=false;
+    p.balls.forEach(b=>{if(!b.alive)return;b.x+=b.vx*dt;b.y+=b.vy*dt;const speed=Math.hypot(b.vx,b.vy);if(speed>.05)moving=true;const friction=Math.pow(.986,dt);b.vx*=friction;b.vy*=friction;if(Math.hypot(b.vx,b.vy)<.055){b.vx=0;b.vy=0;}
+      if(b.x<left+b.r){b.x=left+b.r;b.vx=Math.abs(b.vx)*.88;}if(b.x>right-b.r){b.x=right-b.r;b.vx=-Math.abs(b.vx)*.88;}if(b.y<top+b.r){b.y=top+b.r;b.vy=Math.abs(b.vy)*.88;}if(b.y>bottom-b.r){b.y=bottom-b.r;b.vy=-Math.abs(b.vy)*.88;}
+      for(const [px,py] of pockets){if(Math.hypot(b.x-px,b.y-py)<25){b.alive=false;b.vx=b.vy=0;if(b.n!==0)p.pocketed++;else{b.alive=true;b.x=270;b.y=280;}}}
     });
+    for(let i=0;i<p.balls.length;i++)for(let j=i+1;j<p.balls.length;j++){const a=p.balls[i],b=p.balls[j];if(!a.alive||!b.alive)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;if(d>0&&d<min){const nx=dx/d,ny=dy/d,over=(min-d)/2;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){const impulse=-rel*.96;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;}moving=true;}}
+    if(!moving&&p.shots>0&&p.balls.slice(1).every(b=>!b.alive)){p.finished=true;azaGameRunning=false;azaGameSaveBest('billiards',p.pocketed);azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ RACK ULANG';$('azaGameResult').textContent='Semua bola sudah masuk! Total '+p.pocketed+' bola.';}
   }
-  $('azaGameMainBtn').addEventListener('click',()=>{
-    if(!azaGameRunning){window.azaStartMiniGame();return;}
-    if(azaGameType==='penalty'){
-      const p=azaGameState;if(p.shots>=5||p.shotAnim)return;
-      p.shotAnim=16;$('azaGameHint').textContent='GOOOOL?';
-    }
-  });
+  window.azaOpenMiniGame=function(type){if(!publicMemberData||!publicMemberData.id){alert('Scan atau masukkan ID member terlebih dahulu.');return;}azaGameType=type==='billiards'?'billiards':'juggle';$('azaMiniGameModal').classList.add('open');$('azaMiniGameModal').setAttribute('aria-hidden','false');$('azaGameTitle').textContent=azaGameType==='juggle'?'JUGGLING CHALLENGE':'8-BALL BILLIARDS';$('azaGameSubtitle').textContent=azaGameType==='juggle'?'Tap bola saat turun, kumpulkan combo, dan jaga bola tetap di udara.':'Tarik dari bola putih untuk membidik. Semakin jauh tarikan, semakin kuat pukulan.';$('azaGameScoreLabel').textContent=azaGameType==='juggle'?'SCORE':'POCKET';$('azaGameInfoLabel').textContent=azaGameType==='juggle'?'TIME':'SHOT';$('azaGameHint').textContent=azaGameType==='juggle'?'TAP SAAT BOLA TURUN!':'DRAG BOLA PUTIH UNTUK MEMUKUL';$('azaGameMainBtn').textContent=azaGameType==='juggle'?'▶ MULAI MAIN':'↻ RACK ULANG';$('azaGameResult').textContent=azaGameType==='juggle'?'Siap bermain? Tekan mulai.':'Sentuh bola putih, tarik ke belakang, lalu lepaskan.';azaGameRunning=false;if(azaGameFrame)cancelAnimationFrame(azaGameFrame);if(azaGameType==='juggle'){azaGameState={x:450,y:300,vy:-1.5,gravity:.34,score:0,combo:0,rotation:0,elapsed:0,finished:false};azaGameHud(0,'30s',azaGameBest('juggle'));}else{azaPoolReset();azaGameHud(0,'0',azaGameBest('billiards'));}azaGameDraw();};
+  window.azaCloseMiniGame=function(){azaGameRunning=false;if(azaGameFrame)cancelAnimationFrame(azaGameFrame);$('azaMiniGameModal').classList.remove('open');$('azaMiniGameModal').setAttribute('aria-hidden','true');};
+  window.azaStartMiniGame=function(){if(azaGameType==='billiards'){if(azaGameFrame)cancelAnimationFrame(azaGameFrame);azaPoolReset();azaGameRunning=true;$('azaGameMainBtn').textContent='↻ RACK ULANG';$('azaGameResult').textContent='Tarik bola putih ke belakang lalu lepaskan untuk memukul.';azaGameHud(0,'0',azaGameBest('billiards'));azaGameDraw();return;}if(azaGameRunning)return;if(azaGameFrame)cancelAnimationFrame(azaGameFrame);azaGameRunning=true;azaGameLastTime=performance.now();azaGameState={x:450,y:300,vy:-1.5,gravity:.34,score:0,combo:0,rotation:0,elapsed:0,finished:false};$('azaGameMainBtn').textContent='TAP BOLA!';$('azaGameResult').textContent='Tap bola ketika mulai turun.';function loop(now){if(!azaGameRunning)return;const dt=Math.min(2,(now-azaGameLastTime)/16.67);azaGameLastTime=now;const p=azaGameState;p.elapsed+=dt*16.67;p.vy+=p.gravity*dt;p.y+=p.vy*dt;p.rotation+=.035*dt;const remain=Math.max(0,Math.ceil((30000-p.elapsed)/1000));azaGameHud(p.score,remain+'s',azaGameBest('juggle'));if(p.y>505||p.elapsed>=30000){p.finished=true;azaGameRunning=false;azaGameSaveBest('juggle',p.score);azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';$('azaGameResult').textContent=(p.y>505?'Bola jatuh! ':'Waktu habis! ')+'Skor kamu '+p.score+'.';}azaGameDraw();if(azaGameRunning)azaGameFrame=requestAnimationFrame(loop);}azaGameFrame=requestAnimationFrame(loop);};
+  if(azaGameCanvas){azaGameCanvas.addEventListener('pointerdown',e=>{if(!azaGameRunning)return;const r=azaGameCanvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*900,y=(e.clientY-r.top)/r.height*560,p=azaGameState;if(azaGameType==='juggle'){if(p.y>145&&p.y<510&&p.vy>-.3){p.vy=-10.8-Math.min(3,p.combo*.1);p.score++;p.combo++;$('azaGameHint').textContent='PERFECT TOUCH! +1';azaGameHud(p.score,Math.max(0,Math.ceil((30000-p.elapsed)/1000))+'s',azaGameBest('juggle'));}else{$('azaGameHint').textContent='TIMING! TUNGGU BOLA TURUN';}}else{const cue=p.balls[0];if(!cue||!cue.alive||p.balls.some(b=>b.alive&&(Math.abs(b.vx)>.05||Math.abs(b.vy)>.05)))return;if(Math.hypot(x-cue.x,y-cue.y)<55){p.drag={x,y};azaGameCanvas.setPointerCapture(e.pointerId);}}azaGameDraw();});
+    azaGameCanvas.addEventListener('pointermove',e=>{if(azaGameType!=='billiards'||!azaGameState.drag)return;const r=azaGameCanvas.getBoundingClientRect();azaGameState.drag={x:(e.clientX-r.left)/r.width*900,y:(e.clientY-r.top)/r.height*560};const cue=azaGameState.balls[0];azaGameState.power=Math.min(100,Math.hypot(cue.x-azaGameState.drag.x,cue.y-azaGameState.drag.y)*.42);azaGameDraw();});
+    azaGameCanvas.addEventListener('pointerup',e=>{if(azaGameType!=='billiards'||!azaGameState.drag)return;const p=azaGameState,cue=p.balls[0],dx=cue.x-p.drag.x,dy=cue.y-p.drag.y,len=Math.hypot(dx,dy);if(len>8){const power=Math.min(15,len*.055);cue.vx=dx/len*power;cue.vy=dy/len*power;p.shots++;$('azaGameHint').textContent='SHOT '+p.shots+' · POWER '+Math.round(power/15*100)+'%';$('azaGameResult').textContent='Pukulan dilepas! Tunggu bola berhenti untuk pukulan berikutnya.';}p.drag=null;p.power=0;azaGameHud(p.pocketed,p.shots,azaGameBest('billiards'));azaGameDraw();});}
+  function azaPoolLoop(){if(!azaGameRunning||azaGameType!=='billiards')return;azaPoolStep(azaGameState,1);azaGameHud(azaGameState.pocketed,azaGameState.shots,azaGameBest('billiards'));azaGameDraw();azaGameFrame=requestAnimationFrame(azaPoolLoop);}
+  $('azaGameMainBtn').addEventListener('click',()=>{if(azaGameType==='billiards'){window.azaStartMiniGame();if(azaGameRunning)azaGameFrame=requestAnimationFrame(azaPoolLoop);}});
   window.addEventListener('keydown',e=>{if(e.key==='Escape')window.azaCloseMiniGame();});
   // End AZA Mini Games.
 
