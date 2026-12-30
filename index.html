@@ -2497,7 +2497,26 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
   function azaGuardianUltyMax(){return ({BASIC:0,ROOKIE:1,ELITE:2,MASTER:3,LEGEND:5})[azaGameMemberLevel()]||0;}
   function azaUpdateUltyButton(){const b=$('azaGameUltyBtn');if(!b)return;const max=azaGuardianUltyMax(),used=Number(azaGameState.ultyUsed)||0;b.disabled=!azaGameRunning||used>=max||max===0;b.textContent=max===0?'🔒 GUARDIAN BASIC · BELUM ADA ULTY':'⚡ GUARDIAN ULTY · '+Math.max(0,max-used)+' TERSISA';}
   function azaCatchReset(){azaGameState={items:[],score:0,level:1,spawnClock:0,finished:false,elapsed:0,particles:[],sessionId:'',ultyUsed:0,ultyFlash:0};azaCatchSpawn(azaGameState);azaUpdateUltyButton();}
-  function azaUltySound(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=azaMusicContext||new AC();if(ac.state==='suspended')ac.resume();const now=ac.currentTime;[95,180,420].forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=i===2?'sawtooth':'sine';o.frequency.setValueAtTime(hz,now);o.frequency.exponentialRampToValueAtTime(hz*2.8,now+.16);o.frequency.exponentialRampToValueAtTime(38,now+.62);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(i===2?.055:.12,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+.65);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.67);});}catch(e){}}
+  function azaUltySound(){
+    // Efek petir sinematik: dentuman bass, gemuruh, lalu beberapa crack petir tajam.
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      const ac=azaMusicContext||new AC();if(ac.state==='suspended')ac.resume();
+      const t=ac.currentTime;
+      const master=ac.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(.9,t+.025);master.gain.exponentialRampToValueAtTime(.0001,t+1.65);master.connect(ac.destination);
+      // Deep cinematic impact / thunder roll
+      const bass=ac.createOscillator(),bassGain=ac.createGain(),bassFilter=ac.createBiquadFilter();
+      bass.type='sine';bass.frequency.setValueAtTime(92,t);bass.frequency.exponentialRampToValueAtTime(27,t+.95);
+      bassFilter.type='lowpass';bassFilter.frequency.value=180;bassGain.gain.setValueAtTime(.0001,t);bassGain.gain.linearRampToValueAtTime(.8,t+.035);bassGain.gain.exponentialRampToValueAtTime(.0001,t+1.45);
+      bass.connect(bassFilter);bassFilter.connect(bassGain);bassGain.connect(master);bass.start(t);bass.stop(t+1.5);
+      // Noise-based thunder rumble with a low-pass sweep
+      const length=Math.floor(ac.sampleRate*1.25),buffer=ac.createBuffer(1,length,ac.sampleRate),data=buffer.getChannelData(0);
+      for(let i=0;i<length;i++){const fade=1-i/length;data[i]=(Math.random()*2-1)*fade*(.65+.35*Math.sin(i/ac.sampleRate*19));}
+      const noise=ac.createBufferSource(),ng=ac.createGain(),filter=ac.createBiquadFilter();noise.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(1700,t);filter.frequency.exponentialRampToValueAtTime(170,t+.9);ng.gain.setValueAtTime(.0001,t);ng.gain.linearRampToValueAtTime(.48,t+.045);ng.gain.exponentialRampToValueAtTime(.0001,t+1.2);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(t);noise.stop(t+1.25);
+      // Sharp electric cracks, staggered for a natural lightning strike
+      [.035,.13,.27].forEach((delay,i)=>{const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(1250-i*170,t+delay);o.frequency.exponentialRampToValueAtTime(105,t+delay+.19);f.type='bandpass';f.frequency.value=950-i*130;f.Q.value=.7;g.gain.setValueAtTime(.0001,t+delay);g.gain.linearRampToValueAtTime(.24-i*.035,t+delay+.008);g.gain.exponentialRampToValueAtTime(.0001,t+delay+.24);o.connect(f);f.connect(g);g.connect(master);o.start(t+delay);o.stop(t+delay+.26);});
+    }catch(e){}
+  }
   window.azaUseGuardianUlty=function(){const p=azaGameState,max=azaGuardianUltyMax();if(!azaGameRunning||p.finished||max===0||p.ultyUsed>=max)return;p.ultyUsed++;p.ultyFlash=34;let caught=0;p.items=p.items.filter(it=>{if(it.kind==='logo'){caught++;for(let k=0;k<22;k++)p.particles.push({x:it.x,y:it.y,vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,life:28,r:2+Math.random()*5,color:['#fff','#35f5ff','#bd62ff','#ffe36b'][k%4]});return false;}return true;});p.score+=caught;for(let k=0;k<65;k++)p.particles.push({x:450+(Math.random()-.5)*760,y:270+(Math.random()-.5)*420,vx:(Math.random()-.5)*17,vy:(Math.random()-.5)*17,life:24+Math.random()*15,r:2+Math.random()*5,color:['#fff','#35f5ff','#bd62ff','#ffe36b'][k%4]});azaUltySound();$('azaGameHint').textContent='⚡ GUARDIAN ULTY! '+caught+' LOGO TERTANGKAP!';$('azaGameResult').textContent='GUARDIAN ULTY dilepaskan! '+caught+' logo AZA berhasil ditangkap.';azaGameHud(p.score,'Lv '+Math.min(10,1+Math.floor(p.score/10)),azaGameBest());azaUpdateUltyButton();azaGameDraw();};
   function azaCatchDraw(c,p){const bg=c.createLinearGradient(0,0,0,560);bg.addColorStop(0,'#08071c');bg.addColorStop(.52,'#17103a');bg.addColorStop(1,'#050713');c.fillStyle=bg;c.fillRect(0,0,900,560);
     // Neon skyline, perspective grid, and drifting vapor clouds.
