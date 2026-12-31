@@ -2242,7 +2242,7 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
           <button type="button" class="aza-game-card" onclick="azaOpenMiniGame('catch')" style="min-height:180px">
             <span class="aza-game-emoji">⚡</span>
             <span class="aza-game-card-title">TaPAZA</span>
-            <span class="aza-game-card-desc">Tap logo AZA yang berjatuhan untuk mengumpulkan skor. Hindari bom dan jangan biarkan logo menyentuh dasar! capai level 10 untuk mendapatkan 0.5 point. jadilah juara mingguan untuk mendapat 0.25 point. </span>
+            <span class="aza-game-card-desc">Tap logo AZA yang berjatuhan untuk mengumpulkan skor. Hindari bom dan jangan biarkan logo menyentuh dasar!</span>
             <span class="aza-game-cta">MULAI TaPAZA →</span>
             <span class="aza-game-best" id="azaJuggleBest">Best: 0</span>
           </button>
@@ -2618,16 +2618,15 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     const el=$('azaTapazaLeaderboard');if(!el)return;
     const bestScore=x=>Number(x.bestScore??x.score??0)||0;
     const bestLevel=x=>Number(x.bestLevel??x.level??1)||1;
-    const weeklyScore=x=>Number(x.weeklyScore??0)||0;
-    const weeklyLevel=x=>Number(x.weeklyLevel??1)||1;
     rows=(Array.isArray(rows)?rows:[]).slice().sort((a,b)=>bestScore(b)-bestScore(a)||bestLevel(b)-bestLevel(a));
     el.innerHTML=rows.length?rows.map((x,i)=>'<div class="aza-tapaza-row"><em>#'+(i+1)+'</em><strong>'+String(x.name||'Member AZA').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</strong><span>Lv '+bestLevel(x)+'</span><small>'+bestScore(x)+' skor</small></div>').join(''):'<div class="aza-tapaza-empty">Belum ada skor minggu ini.</div>';
     const winner=$('azaTapazaWeeklyName'), detail=$('azaTapazaWeeklyScore');
     if(winner&&detail){
-      const weeklyRows=rows.filter(x=>weeklyScore(x)>0).slice().sort((a,b)=>weeklyScore(b)-weeklyScore(a)||weeklyLevel(b)-weeklyLevel(a));
-      const top=weeklyRows[0];
+      // Weekly Champion harus mengikuti peringkat leaderboard yang sama: Best Score,
+      // lalu Best Level sebagai pemecah seri. Jangan memakai weeklyScore lama.
+      const top=rows.find(x=>bestScore(x)>0);
       winner.textContent=top?top.name:'Belum ada pemenang';
-      detail.textContent=top?('Skor tertinggi minggu ini: '+weeklyScore(top)+' · Level '+weeklyLevel(top)):'Pemenang akan tampil setelah ada skor minggu ini.';
+      detail.textContent=top?('Best Score: '+bestScore(top)+' · Best Level: '+bestLevel(top)):'Pemenang akan tampil setelah ada skor minggu ini.';
     }
   }
   function azaTapazaFetchRemote(onDone){
@@ -2644,7 +2643,7 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
       const currentScore=Number($('azaGameScore')&&$('azaGameScore').textContent)||0;
       const currentInfo=$('azaGameInfo')&&$('azaGameInfo').textContent||'Lv 1';
       const hudBest=$('azaGameBestValue');if(hudBest)hudBest.textContent=azaGameBest();
-      if(st)st.textContent='Hadiah Mingguan 0.25';if(typeof onDone==='function')onDone(true);
+      if(st)st.textContent='Sumber: database Google Sheets';if(typeof onDone==='function')onDone(true);
     }).withFailureHandler(function(err){console.warn('Leaderboard TapAZA gagal dimuat:',err);azaTapazaRenderBoard([]);if(st)st.textContent='Gagal memuat dari server';if(typeof onDone==='function')onDone(false);}).azaTapazaGetLeaderboard();}
     catch(e){console.warn('Leaderboard TapAZA tidak tersedia:',e);azaTapazaRenderBoard([]);if(st)st.textContent='Server leaderboard tidak tersedia';if(typeof onDone==='function')onDone(false);}
   }
