@@ -2614,13 +2614,19 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
   // Leaderboard publik hanya menggunakan data resmi yang dikirim Google Sheets.
   function azaTapazaRenderBoard(rows){
     const el=$('azaTapazaLeaderboard');if(!el)return;
-    // Leaderboard mingguan memakai rekor tertinggi minggu aktif, bukan hasil sesi terakhir.
-    const weeklyScore=x=>Number(x.weeklyScore??x.score??x.bestScore??0)||0;
-    const weeklyLevel=x=>Number(x.weeklyLevel??x.level??x.bestLevel??1)||1;
-    rows=(Array.isArray(rows)?rows:[]).slice().sort((a,b)=>weeklyScore(b)-weeklyScore(a)||weeklyLevel(b)-weeklyLevel(a));
-    el.innerHTML=rows.length?rows.map((x,i)=>'<div class="aza-tapaza-row"><em>#'+(i+1)+'</em><strong>'+String(x.name||'Member AZA').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</strong><span>Lv '+weeklyLevel(x)+'</span><small>'+weeklyScore(x)+' skor</small></div>').join(''):'<div class="aza-tapaza-empty">Belum ada skor minggu ini.</div>';
+    const bestScore=x=>Number(x.bestScore??x.score??0)||0;
+    const bestLevel=x=>Number(x.bestLevel??x.level??1)||1;
+    const weeklyScore=x=>Number(x.weeklyScore??0)||0;
+    const weeklyLevel=x=>Number(x.weeklyLevel??1)||1;
+    rows=(Array.isArray(rows)?rows:[]).slice().sort((a,b)=>bestScore(b)-bestScore(a)||bestLevel(b)-bestLevel(a));
+    el.innerHTML=rows.length?rows.map((x,i)=>'<div class="aza-tapaza-row"><em>#'+(i+1)+'</em><strong>'+String(x.name||'Member AZA').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</strong><span>Lv '+bestLevel(x)+'</span><small>'+bestScore(x)+' skor</small></div>').join(''):'<div class="aza-tapaza-empty">Belum ada skor minggu ini.</div>';
     const winner=$('azaTapazaWeeklyName'), detail=$('azaTapazaWeeklyScore');
-    if(winner&&detail){const top=rows[0];winner.textContent=top?top.name:'Belum ada pemenang';detail.textContent=top?('Skor tertinggi minggu ini: '+weeklyScore(top)+' · Level '+weeklyLevel(top)):'Pemenang akan tampil setelah ada skor minggu ini.';}
+    if(winner&&detail){
+      const weeklyRows=rows.filter(x=>weeklyScore(x)>0).slice().sort((a,b)=>weeklyScore(b)-weeklyScore(a)||weeklyLevel(b)-weeklyLevel(a));
+      const top=weeklyRows[0];
+      winner.textContent=top?top.name:'Belum ada pemenang';
+      detail.textContent=top?('Skor tertinggi minggu ini: '+weeklyScore(top)+' · Level '+weeklyLevel(top)):'Pemenang akan tampil setelah ada skor minggu ini.';
+    }
   }
   function azaTapazaFetchRemote(onDone){
     const st=$('azaBoardStatus');if(st)st.textContent='Memuat data terbaru…';
