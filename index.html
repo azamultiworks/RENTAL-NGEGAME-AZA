@@ -1930,7 +1930,8 @@ body.aza-member-portal-mode button, body.aza-member-portal-mode .azamp-btn, body
 body.aza-member-portal-mode button:hover, #azaMiniGameModal button:hover { transform:translateY(-2px); border-color:#a1fbff!important; box-shadow:0 0 22px #28eaff70,0 0 42px #9c4dff30!important; }
 body.aza-member-portal-mode .azamp-panel { border:1px solid #3deaff45!important; background:linear-gradient(145deg,#09172beF,#10102ceF)!important; box-shadow:0 10px 34px #0007,0 0 22px #24dfff12,inset 0 1px #ffffff12!important; }
 body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35); }
-.aza-tapaza-board { max-height:154px!important; overflow-y:auto!important; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#45eaff88 #081426; border-color:#58edff77!important; box-shadow:0 0 22px #24dfff22,inset 0 0 20px #2b75ff12!important; }
+.aza-tapaza-weekly-winner{margin:8px 0;padding:10px 12px;border:1px solid #f6ce6b88;border-radius:12px;background:linear-gradient(110deg,#33230b,#17233d);display:grid;gap:3px;color:#fff}.aza-tapaza-weekly-kicker{font-size:10px;font-weight:900;letter-spacing:1px;color:#ffd66f}.aza-tapaza-weekly-winner strong{font-size:14px}.aza-tapaza-weekly-winner span{font-size:10px;color:#c5d6ed}
+.aza-tapaza-board { max-height:145px!important; overflow-y:auto!important; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#45eaff88 #081426; border-color:#58edff77!important; box-shadow:0 0 22px #24dfff22,inset 0 0 20px #2b75ff12!important; }
 .aza-tapaza-board-list { padding-right:3px; }
 .aza-tapaza-row { min-height:31px; border:1px solid #52dfff1c; background:linear-gradient(100deg,#142945aa,#24183aaa)!important; }
 .aza-games-panel, #azaMiniGameModal .aza-game-shell { border:1px solid #49eaff66!important; box-shadow:0 0 28px #1acfff28,0 0 60px #9b42ff16!important; }
@@ -2290,8 +2291,13 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
       <button type="button" class="aza-game-secondary-btn" onclick="azaCloseMiniGame()">KEMBALI KE MEMBER</button>
     </div>
     <div id="azaGameResult" class="aza-game-result" aria-live="polite">Siap bermain? Tekan tombol mulai.</div>
+    <section id="azaTapazaWeeklyWinner" class="aza-tapaza-weekly-winner" aria-label="Pemenang mingguan TaPAZA">
+      <div class="aza-tapaza-weekly-kicker">🏆 WEEKLY CHAMPION</div>
+      <strong id="azaTapazaWeeklyName">Menunggu hasil minggu ini</strong>
+      <span id="azaTapazaWeeklyScore">Pemenang ditentukan dari skor tertinggi minggu berjalan</span>
+    </section>
     <section class="aza-tapaza-board" aria-label="Leaderboard TaPAZA">
-      <div class="aza-tapaza-board-head"><strong>🏆 LEADERBOARD MEMBER</strong><span id="azaBoardStatus">Rekor di perangkat ini</span></div>
+      <div class="aza-tapaza-board-head"><strong>🏆 LEADERBOARD MEMBER</strong><span id="azaBoardStatus">Database resmi TaPAZA</span></div>
       <div id="azaTapazaLeaderboard" class="aza-tapaza-board-list"><div class="aza-tapaza-empty">Belum ada skor. Jadilah yang pertama!</div></div>
     </section>
     <div class="aza-game-footnote">Capai Level 10 untuk hadiah 0,5 Point TaPAZA.</div>
@@ -2605,24 +2611,13 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
   // Gabungkan hasil server dengan cache lokal memakai SATU pasangan rekor:
   // skor tertinggi menang; jika skor sama, level tertinggi menang.
   // Cache lokal tidak boleh dihapus sebelum server menyimpan rekor terbaik.
-  function azaTapazaMergeBoard(remoteRows){
-    const remote=(Array.isArray(remoteRows)?remoteRows:[]).map((x,i)=>azaTapazaNormalizeRow(x,i));
-    const local=azaTapazaLoadBoard().map((x,i)=>azaTapazaNormalizeRow(x,i));
-    const byId=new Map();
-    [...local,...remote].forEach(x=>{
-      const prev=byId.get(x.id);
-      if(!prev || x.bestScore>prev.bestScore || (x.bestScore===prev.bestScore && x.bestLevel>prev.bestLevel)){
-        byId.set(x.id,{...x});
-      } else if(prev && (!prev.name || prev.name==='Member AZA') && x.name){ prev.name=x.name; }
-    });
-    const rows=[...byId.values()].sort((a,b)=>(b.bestScore-a.bestScore)||(b.bestLevel-a.bestLevel));
-    try{localStorage.setItem(azaTapazaBoardKey(),JSON.stringify(rows));}catch(e){}
-    return rows;
-  }
+  // Leaderboard publik hanya menggunakan data resmi yang dikirim Google Sheets.
   function azaTapazaRenderBoard(rows){
     const el=$('azaTapazaLeaderboard');if(!el)return;
-    rows=(Array.isArray(rows)?rows:[]).slice().sort((a,b)=>(Number(b.bestScore)||0)-(Number(a.bestScore)||0)||(Number(b.bestLevel)||0)-(Number(a.bestLevel)||0)).slice(0,10);
-    el.innerHTML=rows.length?rows.map((x,i)=>'<div class="aza-tapaza-row"><em>#'+(i+1)+'</em><strong>'+String(x.name||'Member AZA').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</strong><span>Lv '+Number(x.bestLevel||1)+'</span><small>'+Number(x.bestScore||0)+' skor</small></div>').join(''):'<div class="aza-tapaza-empty">Belum ada skor. Jadilah yang pertama!</div>';
+    rows=(Array.isArray(rows)?rows:[]).slice().sort((a,b)=>(Number(b.score??b.bestScore)||0)-(Number(a.score??a.bestScore)||0)||(Number(b.level??b.bestLevel)||0)-(Number(a.level??a.bestLevel)||0));
+    el.innerHTML=rows.length?rows.map((x,i)=>'<div class="aza-tapaza-row"><em>#'+(i+1)+'</em><strong>'+String(x.name||'Member AZA').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</strong><span>Lv '+Number(x.level??x.bestLevel??1)+'</span><small>'+Number(x.score??x.bestScore??0)+' skor</small></div>').join(''):'<div class="aza-tapaza-empty">Belum ada skor minggu ini.</div>';
+    const winner=$('azaTapazaWeeklyName'), detail=$('azaTapazaWeeklyScore');
+    if(winner&&detail){const top=rows[0];winner.textContent=top?top.name:'Belum ada pemenang';detail.textContent=top?('Skor tertinggi minggu ini: '+Number(top.score??top.bestScore??0)+' · Level '+Number(top.level??top.bestLevel??1)):'Pemenang akan tampil setelah ada skor minggu ini.';}
   }
   function azaTapazaFetchRemote(onDone){
     const st=$('azaBoardStatus');if(st)st.textContent='Memuat data terbaru…';
@@ -2630,13 +2625,13 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     azaTapazaRenderBoard([]);
     try{google.script.run.withSuccessHandler(function(rows){
       if(!Array.isArray(rows)){azaTapazaRenderBoard([]);if(st)st.textContent='Data leaderboard tidak valid';if(typeof onDone==='function')onDone(false);return;}
-      const fresh=azaTapazaMergeBoard(rows);azaTapazaRenderBoard(fresh);if(st)st.textContent='Data terbaru dari server';if(typeof onDone==='function')onDone(true);
+      azaTapazaRenderBoard(rows);if(st)st.textContent='Sumber: database Google Sheets';if(typeof onDone==='function')onDone(true);
     }).withFailureHandler(function(err){console.warn('Leaderboard TapAZA gagal dimuat:',err);azaTapazaRenderBoard([]);if(st)st.textContent='Gagal memuat dari server';if(typeof onDone==='function')onDone(false);}).azaTapazaGetLeaderboard();}
     catch(e){console.warn('Leaderboard TapAZA tidak tersedia:',e);azaTapazaRenderBoard([]);if(st)st.textContent='Server leaderboard tidak tersedia';if(typeof onDone==='function')onDone(false);}
   }
   function azaTapazaSendRemote(score,level,sessionId,onDone){try{google.script.run.withSuccessHandler(function(result){if(result&&publicMemberData){publicMemberData.tapazaBonusPoint=Number(result.tapazaBonusPoint)||0;publicMemberData.totalPoint=(Number(publicMemberData.totalMinutes)||0)/60+publicMemberData.tapazaBonusPoint;$('azampGrandTotal').textContent=fmtPoints(publicMemberData.totalPoint);$('azampTaPAZAPoint').textContent=fmtPoints(publicMemberData.tapazaBonusPoint);}azaTapazaFetchRemote();if(typeof onDone==='function')onDone(result||{});}).withFailureHandler(function(e){console.warn('TapAZA leaderboard belum tersambung:',e);if(typeof onDone==='function')onDone({error:(e&&e.message)||'Gagal menyimpan'});}).azaTapazaSaveResult(String(publicMemberData&&publicMemberData.id||''),String(publicMemberData&&publicMemberData.name||'Member AZA'),Number(score)||0,Number(level)||1,String(sessionId||''));}catch(e){if(typeof onDone==='function')onDone({error:e.message||'Gagal menyimpan'});}}
   function azaGameSaveBest(value,level){try{if(value>azaGameBest())localStorage.setItem(azaGameStorageKey(),String(value));const id=String(publicMemberData&&publicMemberData.id||'guest');if(id==='guest')return;const board=azaTapazaLoadBoard(),idx=board.findIndex(x=>String(x.id)===id),old=idx>=0?board[idx]:null,score=Number(value)||0,lvl=Number(level)||1,better=!old||score>(Number(old.bestScore)||0)||(score===(Number(old.bestScore)||0)&&lvl>(Number(old.bestLevel)||1)),entry=better?{id,name:publicMemberData.name||'Member AZA',bestScore:score,bestLevel:lvl}:{...old,name:publicMemberData.name||old.name||'Member AZA'};if(idx>=0)board[idx]=entry;else board.push(entry);localStorage.setItem(azaTapazaBoardKey(),JSON.stringify(board));}catch(e){}}
-  function azaGameRefreshBests(){if(!publicMemberData)return;$('azaGamesPlayerName').textContent=publicMemberData.name||'MEMBER AZA';$('azaJuggleBest').textContent='Best: '+azaGameBest();azaTapazaRenderBoard();}
+  function azaGameRefreshBests(){if(!publicMemberData)return;$('azaGamesPlayerName').textContent=publicMemberData.name||'MEMBER AZA';$('azaJuggleBest').textContent='Best: '+azaGameBest();}
   function azaGameHud(score,info,best){$('azaGameScore').textContent=score;$('azaGameInfo').textContent=info;$('azaGameBestValue').textContent=best;}
   function azaTapazaReward(level){return Number(level)>=10;}
   function azaCatchSpawn(p){const level=p.level,count=Math.min(5,1+Math.floor((level-1)/2));const center=90+Math.random()*720;for(let i=0;i<count;i++){const spread=(i-(count-1)/2)*Math.min(95,35+level*4);p.items.push({kind:'logo',x:Math.max(35,Math.min(865,center+spread)),y:-45-i*55-Math.random()*20,r:level>5?43:47,vy:2.2+level*.34+Math.random()*.6,phase:Math.random()*6.28,rot:(Math.random()-.5)*.5});}if(Math.random()<Math.min(.48,.18+level*.025)){p.items.push({kind:'bomb',x:35+Math.random()*830,y:-55-count*48,r:38,vy:2.5+level*.36,phase:Math.random()*6.28});}}
