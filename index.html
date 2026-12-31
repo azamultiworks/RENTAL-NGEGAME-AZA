@@ -21,6 +21,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- AZA GitHub Pages bridge: frontend tetap di GitHub, data tetap memakai Google Sheets melalui Apps Script API. -->
   <script>
@@ -1917,6 +1919,143 @@ html.remote-tv .tv-grid { align-content:start; }
 #memberCardSurface #memberCardQr img { display:none !important; }
 #memberCardSurface #memberCardQr canvas { display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
 </style>
+
+<style id="aza-premium-member-analytics">
+/* AZA PREMIUM AMBIENT NEON */
+body.aza-member-portal-mode button, body.aza-member-portal-mode .azamp-btn, body.aza-member-portal-mode .azamp-scanbtn,
+#azaMiniGameModal button { position:relative; isolation:isolate; border:1px solid rgba(70,238,255,.62)!important;
+ background:linear-gradient(125deg,rgba(8,36,65,.96),rgba(34,17,67,.96))!important; color:#effcff!important;
+ box-shadow:0 0 0 1px #31dfff12 inset,0 0 14px #20dfff20,0 8px 24px #0005!important;
+ text-shadow:0 0 10px #55eaff55; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important; }
+body.aza-member-portal-mode button:hover, #azaMiniGameModal button:hover { transform:translateY(-2px); border-color:#a1fbff!important; box-shadow:0 0 22px #28eaff70,0 0 42px #9c4dff30!important; }
+body.aza-member-portal-mode .azamp-panel { border:1px solid #3deaff45!important; background:linear-gradient(145deg,#09172beF,#10102ceF)!important; box-shadow:0 10px 34px #0007,0 0 22px #24dfff12,inset 0 1px #ffffff12!important; }
+body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35); }
+.aza-tapaza-board { max-height:154px!important; overflow-y:auto!important; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#45eaff88 #081426; border-color:#58edff77!important; box-shadow:0 0 22px #24dfff22,inset 0 0 20px #2b75ff12!important; }
+.aza-tapaza-board-list { padding-right:3px; }
+.aza-tapaza-row { min-height:31px; border:1px solid #52dfff1c; background:linear-gradient(100deg,#142945aa,#24183aaa)!important; }
+.aza-games-panel, #azaMiniGameModal .aza-game-shell { border:1px solid #49eaff66!important; box-shadow:0 0 28px #1acfff28,0 0 60px #9b42ff16!important; }
+#azaMiniGameModal { background:radial-gradient(ellipse at 50% 12%,#143d68 0,transparent 48%),radial-gradient(ellipse at 90% 90%,#4a1458 0,transparent 48%),linear-gradient(145deg,#030712,#090b20 55%,#100923)!important; }
+#azaMiniGameModal .aza-game-shell { background:linear-gradient(145deg,#061426ee,#100b27ee)!important; }
+#azaMiniGameModal .aza-game-hud > div { border:1px solid #3feaff55!important; background:linear-gradient(135deg,#102a43dd,#24133ddd)!important; box-shadow:0 0 18px #2beaff1c!important; }
+#azaMemberStatsHud { position:relative; z-index:1; width:100%; margin-top:14px; padding:13px; border:1px solid #49efff9c; border-radius:17px; color:#dffaff; background:linear-gradient(135deg,#06182be8,#11102be8); box-shadow:0 0 24px #22dfff40,inset 0 0 24px #1d8dff16; backdrop-filter:blur(12px); pointer-events:none; font-family:Arial,sans-serif; }
+#azaMemberStatsHud .jh-head { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#6cf3ff;font-size:10px;font-weight:900;letter-spacing:2px; }
+#azaMemberStatsHud .jh-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
+#azaMemberStatsHud .jh-cell { min-width:0;padding:8px 9px;border:1px solid #42dfff35;border-radius:10px;background:#0c2545a8; }
+#azaMemberStatsHud small { display:block;color:#83a9c7;font-size:8px;letter-spacing:1px;font-weight:800;margin-bottom:4px; }
+#azaMemberStatsHud strong { display:block;color:#f0fdff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 10px #49eaff66; }
+#azaMemberStatsHud .jh-status { color:#5df5c5; }
+@media(max-width:520px){#azaMemberStatsHud{padding:10px}#azaMemberStatsHud .jh-cell{padding:7px}#azaMemberStatsHud strong{font-size:12px}}
+</style>
+
+
+<style id="aza-tapaza-fullscreen-refresh">
+  /* TapAZA: refreshed full-screen arena. Canvas proportions stay 900:560;
+     game sprites (including the AZA logo) are never stretched. */
+  #azaMiniGameModal {
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(0,210,255,.18), transparent 38%),
+      radial-gradient(ellipse at 90% 88%, rgba(154,72,255,.18), transparent 42%),
+      #050914 !important;
+  }
+  #azaMiniGameModal .aza-game-shell {
+    width:100%;
+    height:100%;
+    min-height:0;
+    padding:clamp(10px,2.4vw,22px);
+    gap:0;
+    background:
+      radial-gradient(ellipse at 18% 75%, rgba(0,198,255,.10), transparent 40%),
+      radial-gradient(ellipse at 84% 18%, rgba(148,74,255,.12), transparent 42%),
+      linear-gradient(155deg,#071426 0%,#090d20 54%,#120b25 100%) !important;
+  }
+  #azaMiniGameModal .aza-game-topbar { align-items:center; }
+  #azaMiniGameModal .aza-game-modal-title {
+    color:#f5fbff;
+    letter-spacing:1.5px;
+    text-shadow:0 0 18px rgba(48,220,255,.28);
+  }
+  #azaMiniGameModal .aza-game-modal-sub { line-height:1.45; }
+  #azaMiniGameModal .aza-game-hud > div {
+    border-radius:14px !important;
+    background:linear-gradient(145deg,rgba(15,43,68,.96),rgba(25,20,54,.96)) !important;
+    border-color:rgba(73,222,255,.30) !important;
+  }
+  #azaMiniGameModal .aza-game-stage-wrap {
+    flex:1 1 auto;
+    min-height:180px;
+    border-radius:18px;
+    border:1px solid rgba(71,224,255,.55);
+    background:
+      radial-gradient(ellipse at 50% 35%,rgba(20,58,91,.42),transparent 65%),
+      #050a17;
+    box-shadow:0 0 28px rgba(0,211,255,.13), inset 0 0 28px rgba(119,78,255,.08);
+  }
+  #azaMiniGameModal #azaGameCanvas {
+    display:block;
+    width:100%;
+    height:auto;
+    max-width:100%;
+    max-height:100%;
+    aspect-ratio:900 / 560;
+    object-fit:contain;
+    image-rendering:auto;
+  }
+  #azaMiniGameModal .aza-game-hint {
+    top:10px;
+    max-width:calc(100% - 24px);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    background:rgba(5,17,34,.88);
+    box-shadow:0 5px 18px rgba(0,0,0,.22);
+  }
+  #azaMiniGameModal .aza-game-actions { gap:8px; }
+  #azaMiniGameModal .aza-game-main-btn,
+  #azaMiniGameModal .aza-game-secondary-btn {
+    min-height:44px;
+    border-radius:13px;
+    font-size:12px;
+    letter-spacing:.2px;
+  }
+  #azaMiniGameModal .aza-game-main-btn {
+    background:linear-gradient(110deg,#48eaff,#8b9cff 58%,#c08aff);
+    box-shadow:0 7px 22px rgba(54,207,255,.17);
+  }
+  #azaMiniGameModal .aza-game-secondary-btn {
+    background:linear-gradient(145deg,#142944,#1b1738);
+    border:1px solid rgba(100,191,255,.27);
+  }
+  #azaMiniGameModal .aza-tapaza-board {
+    max-height:clamp(64px,12vh,112px);
+    border-radius:14px;
+    background:rgba(8,20,39,.82);
+  }
+  @media (max-width:600px) {
+    #azaMiniGameModal .aza-game-shell {
+      padding: max(8px, env(safe-area-inset-top)) 9px max(8px, env(safe-area-inset-bottom));
+    }
+    #azaMiniGameModal .aza-game-topbar { gap:8px; }
+    #azaMiniGameModal .aza-game-modal-title { font-size:clamp(21px,6vw,29px); }
+    #azaMiniGameModal .aza-game-modal-sub { font-size:10px; max-width:290px; }
+    #azaMiniGameModal .aza-game-hud { margin:8px 0; gap:6px; }
+    #azaMiniGameModal .aza-game-hud > div { padding:7px 4px; }
+    #azaMiniGameModal .aza-game-hud strong { font-size:20px; }
+    #azaMiniGameModal .aza-game-stage-wrap { min-height:0; }
+    #azaMiniGameModal .aza-game-actions { margin-top:8px; }
+    #azaMiniGameModal .aza-game-main-btn,
+    #azaMiniGameModal .aza-game-secondary-btn { padding:10px 6px; font-size:10px; }
+    #azaMiniGameModal .aza-game-result { margin-top:5px; font-size:10px; }
+    #azaMiniGameModal .aza-tapaza-board { margin-top:6px; padding:7px 9px; max-height:74px; }
+    #azaMiniGameModal .aza-tapaza-board-list { gap:3px; margin-top:4px; }
+    #azaMiniGameModal .aza-tapaza-row { min-height:25px; padding:4px 6px; }
+    #azaMiniGameModal .aza-game-footnote { display:none; }
+  }
+  @media (max-height:650px) {
+    #azaMiniGameModal .aza-game-hud { margin:6px 0; }
+    #azaMiniGameModal .aza-tapaza-board { max-height:58px; }
+    #azaMiniGameModal .aza-game-footnote { display:none; }
+  }
+</style>
+
 </head>
 
 
@@ -1981,6 +2120,55 @@ html.remote-tv .tv-grid { align-content:start; }
   .azamp-empty { color:#aebbd3; text-align:center; padding:20px 8px; }
   .azamp-foot { text-align:center; color:#657491; font-size:11px; margin-top:20px; }
   @media(max-width:480px){ #azaMemberPortal{padding:18px 12px 32px}.azamp-panel{padding:15px}.azamp-console{padding:12px} }
+
+  /* AZA Mini Games */
+  .aza-games-panel { border-color:#6b7cff77; background:radial-gradient(ellipse at 90% 0%,#39266a66,transparent 48%),linear-gradient(145deg,#0b1430f5,#11102af5); }
+  .aza-games-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .aza-games-kicker { color:#65eaff; font-size:10px; font-weight:900; letter-spacing:2px; }
+  .aza-games-title { color:#fff; font-size:25px; font-weight:1000; letter-spacing:1px; margin:3px 0; text-shadow:0 0 18px #35edff55; }
+  .aza-games-member { text-align:right; color:#94a8c8; font-size:9px; letter-spacing:1px; }
+  .aza-games-member strong { display:inline-block; max-width:145px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff; font-size:11px; margin-top:4px; }
+  .aza-games-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .aza-game-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; min-height:205px; padding:16px; text-align:left; border:1px solid #35edff66; border-radius:15px; color:#fff; background:linear-gradient(145deg,#102d4a,#17204b); cursor:pointer; overflow:hidden; transition:transform .18s ease,border-color .18s ease; }
+  .aza-game-card:active { transform:scale(.98); }
+  .aza-game-card.billiards { border-color:#64d6a477; background:radial-gradient(circle at 85% 15%,#1e9b6b55,transparent 38%),linear-gradient(145deg,#123e3a,#17234a); }
+  .aza-game-emoji { font-size:32px; margin-bottom:8px; filter:drop-shadow(0 0 10px #35edff66); }
+  .aza-game-card-title { font-size:13px; font-weight:1000; letter-spacing:.5px; }
+  .aza-game-card-desc { color:#b9c9e4; font-size:11px; line-height:1.5; margin-top:7px; }
+  .aza-game-cta { color:#65edff; font-size:10px; font-weight:1000; margin-top:auto; padding-top:13px; }
+  .aza-game-best { position:absolute; top:13px; right:12px; color:#ffe18b; font-size:9px; font-weight:900; }
+  .aza-games-note { color:#8294b4; font-size:10px; line-height:1.45; margin-top:12px; }
+  .aza-game-modal { display:none; position:fixed; inset:0; z-index:2147482500; overflow:hidden; padding:0; box-sizing:border-box; background:radial-gradient(ellipse at 50% 0%,#25105a,#050511 66%); color:#fff; }
+  .aza-game-modal.open { display:flex; align-items:stretch; justify-content:stretch; }
+  .aza-game-shell { width:100%; height:100%; min-height:0; margin:0; padding:clamp(10px,2.4vw,22px); box-sizing:border-box; display:flex; flex-direction:column; border:0; border-radius:0; background:radial-gradient(ellipse at 15% 80%,#5b0c6640,transparent 38%),radial-gradient(ellipse at 85% 20%,#003e6a66,transparent 40%),linear-gradient(145deg,#070817f7,#100923f7); box-shadow:none; }
+  .aza-game-topbar { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .aza-game-modal-title { font-size:clamp(20px,5vw,29px); font-weight:1000; margin-top:4px; }
+  .aza-game-modal-sub { color:#aabbd8; font-size:12px; margin-top:4px; }
+  .aza-game-close { flex:0 0 auto; width:38px; height:38px; border:1px solid #52698e; border-radius:11px; background:#182846; color:#fff; font-size:18px; cursor:pointer; }
+  .aza-game-hud { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0 10px; }
+  .aza-game-hud > div { padding:8px 10px; border:1px solid #33496d; border-radius:10px; background:#071329; text-align:center; }
+  .aza-game-hud span { display:block; color:#90a6c8; font-size:9px; font-weight:800; letter-spacing:1px; }
+  .aza-game-hud strong { display:block; color:#6ceeff; font-size:22px; margin-top:2px; }
+  .aza-game-stage-wrap { display:flex; align-items:center; justify-content:center; position:relative; flex:1 1 auto; min-height:0; width:100%; overflow:hidden; border:1px solid #36f4ff99; border-radius:13px; background:#080719; box-shadow:0 0 22px #00eaff30,inset 0 0 30px #f000ff18; }
+  #azaGameCanvas { display:block; width:100%; height:auto; max-height:100%; aspect-ratio:900 / 560; object-fit:contain; margin:auto; touch-action:none; user-select:none; }
+  .aza-game-card.billiards .aza-game-emoji { filter:drop-shadow(0 0 12px #5cffbd88); }
+  .aza-game-hint { position:absolute; left:50%; top:12px; transform:translateX(-50%); padding:7px 12px; border:1px solid #75eaff88; border-radius:30px; background:#061629d9; color:#bdf8ff; font-size:10px; font-weight:1000; letter-spacing:1px; white-space:nowrap; pointer-events:none; }
+  .aza-ulty-btn { border-color:#9b6cff!important; color:#fff!important; background:linear-gradient(120deg,#183a68,#64208a)!important; box-shadow:0 0 16px #9b55ff55!important; font-weight:1000!important; }
+  .aza-ulty-btn:disabled { opacity:.42; filter:grayscale(.6); cursor:not-allowed; }
+  .aza-game-actions { display:flex; gap:9px; margin-top:12px; flex:0 0 auto; flex-wrap:wrap; }
+  .aza-game-main-btn,.aza-game-secondary-btn { flex:1; border:0; border-radius:10px; padding:13px 12px; font-weight:1000; cursor:pointer; }
+  .aza-game-main-btn { color:#04101c; background:linear-gradient(90deg,#35edff,#9b9cff); }
+  .aza-game-secondary-btn { color:#dceaff; border:1px solid #435a7d; background:#172541; }
+  .aza-game-result { min-height:20px; text-align:center; color:#ffe08a; font-size:12px; font-weight:800; margin-top:11px; }
+  .aza-tapaza-board{flex:0 0 auto;margin-top:8px;padding:10px 12px;border:1px solid #35edff55;border-radius:12px;background:linear-gradient(120deg,#08172beF,#17102ceF);max-height:132px;overflow:auto}
+  .aza-tapaza-board-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#dffbff;font-size:11px;letter-spacing:.4px}
+  .aza-tapaza-board-head span{font-size:9px;color:#8da9c7;font-weight:700}
+  .aza-tapaza-board-list{display:grid;gap:5px;margin-top:8px}
+  .aza-tapaza-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:#ffffff0b;color:#eafaff;font-size:10px}
+  .aza-tapaza-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aza-tapaza-row em{font-style:normal;color:#68efff;font-weight:900}.aza-tapaza-row small{color:#ffd889}.aza-tapaza-empty{color:#8da9c7;font-size:10px;padding:5px 0}
+
+  .aza-game-footnote { text-align:center; color:#7185a7; font-size:9px; margin-top:8px; }
+  @media(max-width:560px) { .aza-games-grid { grid-template-columns:1fr; } .aza-game-card { min-height:175px; } .aza-game-shell { padding:9px; padding-top:max(9px,env(safe-area-inset-top)); padding-bottom:max(9px,env(safe-area-inset-bottom)); } .aza-game-topbar { gap:7px; } .aza-game-modal-title { font-size:clamp(22px,7vw,32px); } .aza-game-modal-sub { font-size:10px; } .aza-game-hud { margin:8px 0; gap:5px; } .aza-game-hud > div { padding:6px 4px; } .aza-game-hud strong { font-size:19px; } .aza-game-actions { flex-direction:row; margin-top:8px; } .aza-game-main-btn,.aza-game-secondary-btn { padding:12px 7px; font-size:11px; min-width:0; } .aza-game-result { margin-top:6px; font-size:10px; } .aza-game-footnote { display:none; } }
 </style>
 <style id="aza-member-public-portal-scroll-fix">
   /* Khusus URL portal publik ?member=1; tidak menyentuh tampilan dashboard. */
@@ -2016,7 +2204,7 @@ html.remote-tv .tv-grid { align-content:start; }
       <div style="font-size:34px;margin-bottom:8px">🎙️</div>
       <div style="font-size:20px;font-weight:900;color:#42eaff">ASISTEN MEMBER AZA</div>
       <div id="azaAssistantStatus" style="margin:12px 0;color:#eafaff;font-size:15px">Asisten siap mendengarkan.</div>
-      <div class="azamp-muted">Ucapkan “Halo Member AZA”, sebutkan ID, atau tunjukkan QR kartu member ke kamera.</div>
+      <div class="azamp-muted">Ucapkan “Halo AZA”, sebutkan ID, atau tunjukkan QR kartu member ke kamera.</div>
       <button id="azaAssistantRestart" class="azamp-scanbtn" type="button">🎙️ AKTIFKAN / AKTIFKAN ULANG MIC</button>
       <button id="azaAssistantExit" class="azamp-scanbtn" type="button" style="background:#26324b;border-color:#52617d">KEMBALI KE DASHBOARD</button>
     </section>
@@ -2033,12 +2221,33 @@ html.remote-tv .tv-grid { align-content:start; }
         <div id="azampMemberCode" class="azamp-id"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaSpeakPublicMemberDetails()">🔊 BACAKAN DETAIL MEMBER</button>
+          <button type="button" class="azamp-scanbtn" style="flex:1;margin:0;background:linear-gradient(90deg,#075b78,#44318a);border-color:#45eaff" onclick="azaOpenMemberAR()">✨ AR EXPERIENCE</button>
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('png')">⬇ Download Kartu PNG</button>
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('jpg')">⬇ Download Kartu JPG</button>
         </div>
-        <div class="azamp-total"><strong id="azampGrandTotal">0 Point</strong><span class="azamp-muted">TOTAL POINT BERMAIN</span></div>
-        <div class="azamp-tapaza-balance"><span>🎮 POINT HADIAH TAPAZA</span><strong id="azampTapazaPoint">0 Point</strong><small>Saldo dihitung dari catatan TapAZA_Rewards.</small></div>
+        <div class="azamp-total"><strong id="azampGrandTotal">0 Point</strong><span class="azamp-muted">TOTAL POINT MEMBER</span></div>
+        <div class="azamp-total" style="margin-top:10px;border-color:#b36bff66;background:linear-gradient(120deg,#17102c,#10213a)"><strong id="azampTaPAZAPoint" style="color:#d7a5ff">0 Point</strong><span class="azamp-muted">TaPAZA POINT</span></div>
       </div>
+      <section class="azamp-panel aza-games-panel" id="azaMiniGamesPanel">
+        <div class="aza-games-heading">
+          <div>
+            <div class="aza-games-kicker">⚡ AZA MEMBER ARENA</div>
+            <div class="aza-games-title">MINI GAMES</div>
+            <div class="azamp-muted">Main sebentar, pecahkan rekor pribadimu!</div>
+          </div>
+          <div class="aza-games-member">PLAYER<br><strong id="azaGamesPlayerName">MEMBER AZA</strong></div>
+        </div>
+        <div class="aza-games-grid" style="grid-template-columns:1fr">
+          <button type="button" class="aza-game-card" onclick="azaOpenMiniGame('catch')" style="min-height:180px">
+            <span class="aza-game-emoji">⚡</span>
+            <span class="aza-game-card-title">TaPAZA</span>
+            <span class="aza-game-card-desc">Tap logo AZA yang berjatuhan untuk mengumpulkan skor. Hindari bom dan jangan biarkan logo menyentuh dasar!</span>
+            <span class="aza-game-cta">MULAI TaPAZA →</span>
+            <span class="aza-game-best" id="azaJuggleBest">Best: 0</span>
+          </button>
+        </div>
+        <div class="aza-games-note">Skor mini game tersimpan di perangkat ini sebagai rekor pribadi dan tidak mengubah Point atau bonus resmi member.</div>
+      </section>
       <div class="azamp-panel" id="azampRemainingPanel">
         <div style="font-weight:900">SISA WAKTU MEMBER</div>
         <div id="azampRemainingRows" class="azamp-scroll"><div class="azamp-empty">Belum ada catatan sisa waktu.</div></div>
@@ -2048,15 +2257,79 @@ html.remote-tv .tv-grid { align-content:start; }
         <div class="azamp-filter"><label class="azamp-label" for="azampConsoleFilter" style="margin:0">Filter kategori</label><select id="azampConsoleFilter" onchange="azaRenderPublicConsoles()"><option value="all">Semua konsol</option></select></div>
         <div id="azampConsoleRows" class="azamp-scroll"></div>
       </div>
-      <section class="azamp-panel azamp-leaderboard-panel" id="azampLeaderboardPanel">
-        <div class="azamp-leaderboard-head"><div><div class="azamp-leaderboard-kicker">TAPAZA · EVENT MINGGUAN</div><div class="azamp-leaderboard-title">🏆 LEADERBOARD</div></div><button type="button" id="azampLeaderboardRefresh" class="azamp-leaderboard-refresh">↻</button></div>
-        <div class="azamp-leaderboard-caption">Peringkat event minggu ini · reset otomatis setiap Senin.</div>
-        <div id="azampLeaderboardRows" class="azamp-leaderboard-scroll"><div class="azamp-empty">Memuat leaderboard...</div></div>
-        <div id="azampLeaderboardStatus" class="azamp-leaderboard-status" aria-live="polite"></div>
-      </section>
       <div class="azamp-foot">Data hanya untuk dilihat. Perubahan Point dan bonus hanya dapat dilakukan melalui sistem AZA.</div>
     </section>
     <footer class="azamp-foot">RENTAL PLAYSTATION · NGEGAME AZA</footer>
+  </div>
+</div>
+
+<!-- AZA MINI GAMES: hanya tersedia setelah data member berhasil ditemukan -->
+<div id="azaMiniGameModal" class="aza-game-modal" aria-hidden="true">
+  <div class="aza-game-shell">
+    <div class="aza-game-topbar">
+      <div>
+        <div class="aza-games-kicker">NGEGAME AZA · MEMBER ARENA</div>
+        <div id="azaGameTitle" class="aza-game-modal-title">TaPAZA</div>
+        <div id="azaGameSubtitle" class="aza-game-modal-sub">Tap logo AZA, hindari bom, dan jangan biarkan logo menyentuh dasar.</div>
+      </div>
+      <button type="button" class="aza-game-close" onclick="azaCloseMiniGame()" aria-label="Tutup game">✕</button>
+    </div>
+    <div class="aza-game-hud">
+      <div><span id="azaGameScoreLabel">JUGGLE</span><strong id="azaGameScore">0</strong></div>
+      <div><span id="azaGameInfoLabel">WAKTU</span><strong id="azaGameInfo">30s</strong></div>
+      <div><span>BEST</span><strong id="azaGameBestValue">0</strong></div>
+    </div>
+    <div class="aza-game-stage-wrap">
+      <canvas id="azaGameCanvas" width="900" height="560" aria-label="Area permainan AZA TaPAZA"></canvas>
+      <div id="azaGameHint" class="aza-game-hint">TAP SAAT BOLA TURUN!</div>
+    </div>
+    <div class="aza-game-actions">
+      <button type="button" id="azaGameMainBtn" class="aza-game-main-btn" onclick="azaStartMiniGame()">▶ MULAI MAIN</button>
+      <button type="button" id="azaGameUltyBtn" class="aza-game-secondary-btn aza-ulty-btn" onclick="azaUseGuardianUlty()">⚡ GUARDIAN ULTY · 0/0</button>
+      <button type="button" id="azaGameMusicBtn" class="aza-game-secondary-btn" aria-pressed="false" onclick="azaToggleGameMusic()">♫ MUSIK: OFF</button>
+      <button type="button" class="aza-game-secondary-btn" onclick="azaCloseMiniGame()">KEMBALI KE MEMBER</button>
+    </div>
+    <div id="azaGameResult" class="aza-game-result" aria-live="polite">Siap bermain? Tekan tombol mulai.</div>
+    <section class="aza-tapaza-board" aria-label="Leaderboard TaPAZA">
+      <div class="aza-tapaza-board-head"><strong>🏆 LEADERBOARD MEMBER</strong><span id="azaBoardStatus">Rekor di perangkat ini</span></div>
+      <div id="azaTapazaLeaderboard" class="aza-tapaza-board-list"><div class="aza-tapaza-empty">Belum ada skor. Jadilah yang pertama!</div></div>
+    </section>
+    <div class="aza-game-footnote">Capai Level 10 untuk hadiah 0,5 Point TaPAZA.</div>
+  </div>
+</div>
+
+<!-- AZA AR EXPERIENCE: hanya dibuka dari tombol di hasil scan Portal Member -->
+<div id="azaMemberAR" style="display:none;position:fixed;inset:0;z-index:2147483000;background:#030612;color:#fff">
+  <div style="position:absolute;z-index:5;top:0;left:0;right:0;padding:16px 14px 24px;text-align:center;background:linear-gradient(#030612dd,transparent);pointer-events:none">
+    <div style="font-weight:1000;letter-spacing:.14em;color:#48efff;font-size:12px">NGEGAME AZA · GUARDIAN ACTIVATED</div>
+    <div id="azaArMemberName" style="font-weight:900;font-size:20px;margin-top:5px"></div>
+    <div id="azaArMemberMeta" style="font-size:13px;color:#e4f7ff;margin-top:3px"></div>
+  </div>
+  <a-scene id="azaArScene" mindar-image="imageTargetSrc: ./assets/aza-card.mind; autoStart: false; uiLoading: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" embedded style="position:absolute!important;inset:0;width:100%;height:100%">
+    <a-assets><img id="azaArBasicImage" src="./assets/aza-guardian-basic-egg.png" crossorigin="anonymous"><img id="azaArGuardianImage" src="./assets/aza-guardian.png" crossorigin="anonymous"><img id="azaArRookieImage" src="./assets/aza-guardian-rookie.png" crossorigin="anonymous"><img id="azaArEliteImage" src="./assets/aza-guardian-elite.png" crossorigin="anonymous"><img id="azaArMasterImage" src="./assets/aza-guardian-master.png" crossorigin="anonymous"><img id="azaArLegendImage" src="./assets/aza-guardian-legend.png" crossorigin="anonymous"></a-assets>
+    <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
+    <a-entity id="azaArTarget" mindar-image-target="targetIndex: 0">
+      <!-- Guardian diposisikan di atas permukaan kartu, seolah berdiri menjaga kartu member. -->
+      <a-ring id="azaArAura" position="-0.27 0.35 0.035" radius-inner="0.19" radius-outer="0.23" color="#38eaff" material="shader:flat; opacity:0.9" animation="property: rotation; to: 0 0 360; loop:true; dur:2800"></a-ring>
+      <a-image id="azaArGuardianEntity" src="#azaArGuardianImage" position="-0.27 0.82 0.09" width="0.53" height="0.92" transparent="true"
+        animation__float="property: position; dir: alternate; dur: 1100; loop: true; to: -0.27 0.88 0.09"
+        animation__hero="property: rotation; dir: alternate; dur: 720; loop: true; to: 0 0 7"
+        animation__power="property: scale; dir: alternate; dur: 900; loop: true; to: 1.07 1.07 1.07"></a-image>
+      <a-text id="azaArLevel" value="BASIC" align="center" color="#72f5ff" width="1.65" position="-0.27 0.29 0.10"></a-text>
+      <!-- Panel status member melayang di sisi Guardian dan tetap terkunci pada target kartu. -->
+      <a-plane id="azaArInfoPanel" position="0.43 0.22 0.075" width="0.91" height="0.91" material="shader:flat; color:#071426; opacity:0.91; transparent:true"></a-plane>
+      <a-plane position="0.43 0.635 0.085" width="0.91" height="0.08" material="shader:flat; color:#123b58; opacity:1"></a-plane>
+      <a-text value="AZA MEMBER STATUS" align="left" color="#75efff" width="1.08" position="0.02 0.62 0.10"></a-text>
+      <a-text id="azaArPanelName" value="MEMBER AZA" align="left" color="#ffffff" width="1.05" position="0.02 0.48 0.10"></a-text>
+      <a-text id="azaArPoints" value="0 POINT" align="left" color="#ffe27a" width="1.05" position="0.02 0.31 0.10"></a-text>
+      <a-text id="azaArBonus" value="BONUS: - " align="left" color="#78ffbd" width="1.05" position="0.02 0.12 0.10"></a-text>
+      <a-text id="azaArRemaining" value="SISA WAKTU: -" align="left" color="#d6eaff" width="1.05" position="0.02 -0.09 0.10"></a-text>
+      <a-text id="azaArPanelLevel" value="LEVEL: BASIC" align="left" color="#72f5ff" width="1.05" position="0.02 -0.29 0.10"></a-text>
+    </a-entity>
+  </a-scene>
+  <div style="position:absolute;z-index:6;bottom:0;left:0;right:0;padding:28px 16px 20px;text-align:center;background:linear-gradient(transparent,#030612ed);pointer-events:none">
+    <div id="azaArStatus" style="font-size:13px;color:#d9f6ff;margin-bottom:10px">Arahkan kamera ke bagian depan kartu member.</div>
+    <button type="button" id="azaArClose" style="pointer-events:auto;border:1px solid #42eaff;border-radius:12px;padding:12px 28px;background:#10243b;color:#fff;font-weight:900">KEMBALI KE PORTAL MEMBER</button>
   </div>
 </div>
 
@@ -2130,29 +2403,6 @@ html.remote-tv .tv-grid { align-content:start; }
 }
 </style>
 
-<style id="aza-tapaza-portal-ui">
-  #azaMemberPortal .azamp-tapaza-balance{margin-top:12px;padding:13px 15px;border:1px solid rgba(53,237,255,.32);border-radius:14px;background:linear-gradient(120deg,rgba(16,44,78,.92),rgba(42,20,72,.88));display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-  #azaMemberPortal .azamp-tapaza-balance span{font-size:12px;font-weight:900;letter-spacing:.07em;color:#a9eaff}
-  #azaMemberPortal .azamp-tapaza-balance strong{font-size:21px;color:#55f3ff;text-shadow:0 0 14px #16bce866}
-  #azaMemberPortal .azamp-tapaza-balance small{width:100%;color:#91a9c8;font-size:11px}
-  #azaMemberPortal .azamp-leaderboard-panel{border:1px solid rgba(76,193,255,.35);background:linear-gradient(145deg,rgba(8,22,48,.96),rgba(26,15,54,.96))}
-  #azaMemberPortal .azamp-leaderboard-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  #azaMemberPortal .azamp-leaderboard-kicker{font-size:10px;letter-spacing:.16em;color:#9d80ff;font-weight:900}
-  #azaMemberPortal .azamp-leaderboard-title{font-size:20px;font-weight:1000;color:#eafaff;text-shadow:0 0 14px #31dfff66;margin-top:3px}
-  #azaMemberPortal .azamp-leaderboard-caption,#azaMemberPortal .azamp-leaderboard-status{font-size:11px;color:#8fa9ca;margin-top:5px}
-  #azaMemberPortal .azamp-leaderboard-refresh{width:36px;height:36px;border-radius:10px;border:1px solid #39dfff66;background:#0d2948;color:#63efff;font-size:21px;cursor:pointer}
-  #azaMemberPortal .azamp-leaderboard-scroll{margin-top:12px;max-height:224px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:#35dfff #0b1730}
-  #azaMemberPortal .azamp-leader-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:9px 11px;margin-bottom:7px;border:1px solid rgba(87,150,226,.2);border-radius:12px;background:rgba(9,20,43,.86)}
-  #azaMemberPortal .azamp-leader-rank{font-weight:1000;font-size:17px;color:#71eaff;text-align:center}
-  #azaMemberPortal .azamp-leader-name{font-size:13px;font-weight:900;color:#eff8ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #azaMemberPortal .azamp-leader-id{font-size:10px;color:#8198b8;margin-top:3px}
-  #azaMemberPortal .azamp-leader-score{text-align:right;color:#5cf0ff;font-weight:1000;font-size:14px;white-space:nowrap}
-  #azaMemberPortal .azamp-leader-level{font-size:10px;color:#a99aff;font-weight:700;margin-top:3px}
-  #azaMemberPortal .azamp-leader-row:nth-child(1) .azamp-leader-rank{color:#ffd76a}
-  #azaMemberPortal .azamp-leader-row:nth-child(2) .azamp-leader-rank{color:#c9d8ec}
-  #azaMemberPortal .azamp-leader-row:nth-child(3) .azamp-leader-rank{color:#d89b72}
-  @media(max-width:600px){#azaMemberPortal .azamp-leaderboard-scroll{max-height:210px}#azaMemberPortal .azamp-leader-row{min-height:58px}}
-</style>
 <script id="aza-member-public-portal-script">
 (function(){
   const pageParams = new URLSearchParams(location.search);
@@ -2163,27 +2413,8 @@ html.remote-tv .tv-grid { align-content:start; }
   if (assistantMode) document.body.classList.add('aza-member-assistant-mode');
   let publicMemberData = null;
   const $ = id => document.getElementById(id);
-  function fmtTime(minutes){
-    minutes = Math.max(0, Number(minutes)||0);
-    const points = minutes / 60;
-    return points.toLocaleString('id-ID', {minimumFractionDigits: points % 1 ? 1 : 0, maximumFractionDigits: 1}) + ' Point';
-  }
-  function azaEscapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-  function azaLoadTapazaLeaderboard(){
-    const target=$('azampLeaderboardRows'), status=$('azampLeaderboardStatus');
-    if(!target)return;
-    target.innerHTML='<div class="azamp-empty">Memuat leaderboard...</div>';
-    status.textContent='';
-    google.script.run.withSuccessHandler(rows=>{
-      const list=Array.isArray(rows)?rows:[];
-      if(!list.length){target.innerHTML='<div class="azamp-empty">Belum ada skor event minggu ini.</div>';return;}
-      target.innerHTML=list.map((r,i)=>'<article class="azamp-leader-row"><div class="azamp-leader-rank">'+(i+1)+'</div><div style="min-width:0"><div class="azamp-leader-name">'+azaEscapeHtml(r.name||'Member AZA')+'</div><div class="azamp-leader-id">'+azaEscapeHtml(r.id||'')+'</div></div><div><div class="azamp-leader-score">'+(Number(r.score)||0).toLocaleString('id-ID')+' PTS</div><div class="azamp-leader-level">LEVEL '+(Number(r.level)||1)+'</div></div></article>').join('');
-      status.textContent=list.length+' peserta · geser ke bawah untuk melihat peringkat lainnya.';
-    }).withFailureHandler(err=>{
-      target.innerHTML='<div class="azamp-empty">Leaderboard belum dapat dimuat.</div>';
-      status.textContent=(err&&err.message)?err.message:'Periksa koneksi ke server.';
-    }).azaTapazaGetLeaderboard();
-  }
+  function fmtPoints(points){ points=Math.max(0,Number(points)||0); return points.toLocaleString('id-ID',{minimumFractionDigits:points%1?1:0,maximumFractionDigits:1})+' Point'; }
+  function fmtTime(minutes){ return fmtPoints(Math.max(0,Number(minutes)||0)/60); }
   let azaPortalScanner = null;
   function extractMemberId(raw){
     const value=String(raw||'').trim();
@@ -2208,26 +2439,33 @@ html.remote-tv .tv-grid { align-content:start; }
     if(azaPortalScanner){ try{await azaPortalScanner.stop();}catch(e){} try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
     const config={fps:10,qrbox:{width:230,height:230},aspectRatio:1.0};
     let lastError=null;
+    const tryStart=async cameraChoice=>{
+      try{
+        azaPortalScanner=new Html5Qrcode('azampScannerCamera');
+        await azaPortalScanner.start(cameraChoice,config,azaPortalScanSuccess,()=>{});
+        return true;
+      }catch(err){ lastError=err; try{await azaPortalScanner?.clear();}catch(e){} azaPortalScanner=null; return false; }
+    };
     try{
-      const cameras=await Html5Qrcode.getCameras();
-      if(!cameras||!cameras.length) throw new Error('Chrome tidak menemukan webcam. Periksa koneksi webcam dan izin kamera situs.');
-      // Coba setiap kamera yang terdeteksi; jangan mengasumsikan kamera terakhir adalah webcam yang benar.
-      for(const camera of cameras){
-        try{
-          azaPortalScanner=new Html5Qrcode('azampScannerCamera');
-          await azaPortalScanner.start(camera.id,config,azaPortalScanSuccess,()=>{});
-          $('azampMessage').textContent='Kamera aktif: '+(camera.label||'Webcam')+'. Arahkan ke QR kartu member.';
-          return;
-        }catch(err){ lastError=err; try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
+      // Prioritas utama selalu kamera belakang HP, bukan device pertama dari Chrome.
+      if(await tryStart({facingMode:{exact:'environment'}})){
+        $('azampMessage').textContent='Kamera belakang aktif. Arahkan ke QR kartu member.'; return;
       }
-      // Fallback jika browser tidak menerima deviceId yang dikembalikan enumerasi.
-      for(const facing of ['environment','user']){
-        try{
-          azaPortalScanner=new Html5Qrcode('azampScannerCamera');
-          await azaPortalScanner.start({facingMode:facing},config,azaPortalScanSuccess,()=>{});
-          $('azampMessage').textContent='Kamera aktif. Arahkan ke QR kartu member.';
-          return;
-        }catch(err){ lastError=err; try{await azaPortalScanner.clear();}catch(e){} azaPortalScanner=null; }
+      if(await tryStart({facingMode:{ideal:'environment'}})){
+        $('azampMessage').textContent='Kamera belakang aktif. Arahkan ke QR kartu member.'; return;
+      }
+      const cameras=await Html5Qrcode.getCameras();
+      if(!cameras||!cameras.length) throw new Error('Chrome tidak menemukan kamera. Periksa izin kamera situs.');
+      const rear=cameras.filter(camera=>/back|rear|environment|belakang|world/i.test(camera.label||''));
+      const ordered=[...rear,...cameras.filter(camera=>!rear.includes(camera))];
+      for(const camera of ordered){
+        if(await tryStart({deviceId:{exact:camera.id}})){
+          $('azampMessage').textContent='Kamera aktif: '+(camera.label||'kamera belakang')+'. Arahkan ke QR kartu member.'; return;
+        }
+      }
+      // Kamera depan hanya dicoba sebagai pilihan terakhir jika HP tidak menyediakan kamera belakang.
+      if(await tryStart({facingMode:{ideal:'user'}})){
+        $('azampMessage').textContent='Kamera alternatif aktif. Arahkan ke QR kartu member.'; return;
       }
       const detail=lastError&& (lastError.name||lastError.message) ? String(lastError.name||lastError.message) : 'akses kamera gagal';
       throw new Error('Webcam gagal dibuka ('+detail+'). Klik ikon gembok di Chrome, izinkan Kamera, lalu pilih webcam yang benar. Tutup aplikasi lain yang sedang memakai kamera.');
@@ -2243,10 +2481,16 @@ html.remote-tv .tv-grid { align-content:start; }
     google.script.run.withSuccessHandler(data=>{
       btn.disabled=false; btn.textContent='CEK POINT MEMBER';
       publicMemberData=data;
+      // Statistik futuristik ditampilkan langsung pada kartu Detail Member.
+      const detailTotal=Number(data.totalPoint??data.totalPoints??data.point??data.points??0)||((Number(data.totalMinutes)||0)/60+(Number(data.tapazaBonusPoint)||0));
+      const detailBonus=Number(data.tapazaBonusPoint??data.tapazaPoint??data.TapAZAPoint??data.tapAZAPoint??0)||0;
+      $('azampTaPAZAPoint').textContent=fmtPoints(detailBonus);
+      const detailLevel=detailTotal>=151?'LEGEND':detailTotal>=101?'MASTER':detailTotal>=51?'ELITE':detailTotal>=31?'ROOKIE':'BASIC';
+      const detailStats={azaDetailStatsName:data.name||'Member AZA',azaDetailStatsId:data.id||'—',azaDetailStatsTotal:detailTotal.toLocaleString('id-ID')+' POINT',azaDetailStatsBonus:detailBonus.toLocaleString('id-ID')+' POINT',azaDetailStatsLevel:detailLevel,azaDetailStatsStatus:'DATA TERVERIFIKASI'};
+      Object.entries(detailStats).forEach(([key,value])=>{const node=$(key);if(node)node.textContent=String(value);});
       $('azampMemberName').textContent=data.name||'Member AZA';
       $('azampMemberCode').textContent='ID MEMBER: '+data.id;
-      $('azampGrandTotal').textContent=fmtTime(data.totalMinutes);
-      $('azampTapazaPoint').textContent=(Number(data.tapazaBonusPoint)||0).toLocaleString('id-ID')+' Point';
+      $('azampGrandTotal').textContent=fmtPoints((Number(data.totalMinutes)||0)/60+(Number(data.tapazaBonusPoint)||0));
       const filter=$('azampConsoleFilter');
       filter.innerHTML='<option value="all">Semua konsol</option>'+(data.consoles||[]).map(c=>'<option value="'+String(c.consoleId).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(c.consoleType).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');
       const remainingRows=$('azampRemainingRows');
@@ -2254,8 +2498,8 @@ html.remote-tv .tv-grid { align-content:start; }
       remainingRows.innerHTML=remaining.length?remaining.map(n=>'<article class="azamp-console"><div class="azamp-console-top"><div class="azamp-console-name">'+String(n.console||'Konsol').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><div class="azamp-console-hours">'+String(n.time||'-').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div></div></article>').join(''):'<div class="azamp-empty">Belum ada catatan sisa waktu untuk member ini.</div>';
       $('azampResult').style.display='block';
       msg.textContent='Data berhasil ditemukan. Halaman ini hanya bisa melihat data.';
+      azaGameRefreshBests();
       azaRenderPublicConsoles();
-      azaLoadTapazaLeaderboard();
     }).withFailureHandler(err=>{
       btn.disabled=false; btn.textContent='CEK POINT MEMBER';
       msg.className='azamp-message azamp-error'; msg.textContent=(err&&err.message)||'Data member tidak dapat ditemukan.';
@@ -2341,7 +2585,241 @@ html.remote-tv .tv-grid { align-content:start; }
   $('azampPickImage').addEventListener('click',()=>$('azampQrFile').click());
   $('azampQrFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(typeof Html5Qrcode==='undefined'){ $('azampMessage').textContent='Scanner belum termuat.';return;}try{const reader=new Html5Qrcode('azampScannerCamera');const decoded=await reader.scanFile(file,true);await azaPortalScanSuccess(decoded); }catch(err){$('azampMessage').textContent='QR tidak terbaca. Pastikan foto jelas dan QR tidak terpotong.';$('azampMessage').className='azamp-message azamp-error';}finally{e.target.value='';}});
   $('azampMemberId').addEventListener('keydown',e=>{if(e.key==='Enter')window.azaCheckMemberPublic();});
-  const lbRefresh=$('azampLeaderboardRefresh'); if(lbRefresh)lbRefresh.addEventListener('click',azaLoadTapazaLeaderboard);
+
+  // AZA Mini Games: AZA TapAZA. Best score is stored per verified member.
+  let azaGameType='catch',azaGameRunning=false,azaGameFrame=0,azaGameLastTime=0,azaGameState={};
+  const azaGameCanvas=$('azaGameCanvas'),azaGameCtx=azaGameCanvas?azaGameCanvas.getContext('2d'):null;
+  const azaLogoSprite=new Image();azaLogoSprite.src='assets/aza-logo-game-transparent.png';
+  const azaGameGuardianSprites={BASIC:new Image(),ROOKIE:new Image(),ELITE:new Image(),MASTER:new Image(),LEGEND:new Image()};
+  azaGameGuardianSprites.BASIC.src='assets/aza-guardian-basic-egg.png';azaGameGuardianSprites.ROOKIE.src='assets/aza-guardian-rookie.png';azaGameGuardianSprites.ELITE.src='assets/aza-guardian-elite.png';azaGameGuardianSprites.MASTER.src='assets/aza-guardian-master.png';azaGameGuardianSprites.LEGEND.src='assets/aza-guardian-legend.png';
+  function azaGameMemberLevel(){const d=publicMemberData||{};const pts=Math.max(0,Number(d.totalMinutes)||0)/60+Math.max(0,Number(d.tapazaBonusPoint)||0);return pts>=151?'LEGEND':pts>=101?'MASTER':pts>=51?'ELITE':pts>=31?'ROOKIE':'BASIC';}
+  function azaGameStorageKey(){return 'aza-mini-catch-'+String(publicMemberData&&publicMemberData.id||'guest').replace(/[^a-z0-9_-]/gi,'_');}
+  function azaGameBest(){try{return Number(localStorage.getItem(azaGameStorageKey()))||0;}catch(e){return 0;}}
+  function azaTapazaBoardKey(){return 'aza-tapaza-leaderboard-v1';}
+  function azaTapazaLoadBoard(){try{return JSON.parse(localStorage.getItem(azaTapazaBoardKey())||'[]').filter(x=>x&&x.id);}catch(e){return [];}}
+  function azaTapazaNormalizeRow(x,index){
+    x=x||{};
+    const id=String(x.id||x.memberId||x.memberID||x.member_id||x.kodeMember||x.memberCode||('remote-'+String(x.name||x.memberName||index)));
+    return {id,name:String(x.name||x.memberName||x.nama||'Member AZA'),bestScore:Number(x.bestScore??x.score??x.skor??0)||0,bestLevel:Number(x.bestLevel??x.level??x.lvl??1)||1};
+  }
+  // Gabungkan hasil server dengan cache lokal memakai SATU pasangan rekor:
+  // skor tertinggi menang; jika skor sama, level tertinggi menang.
+  // Cache lokal tidak boleh dihapus sebelum server menyimpan rekor terbaik.
+  function azaTapazaMergeBoard(remoteRows){
+    const remote=(Array.isArray(remoteRows)?remoteRows:[]).map((x,i)=>azaTapazaNormalizeRow(x,i));
+    const local=azaTapazaLoadBoard().map((x,i)=>azaTapazaNormalizeRow(x,i));
+    const byId=new Map();
+    [...local,...remote].forEach(x=>{
+      const prev=byId.get(x.id);
+      if(!prev || x.bestScore>prev.bestScore || (x.bestScore===prev.bestScore && x.bestLevel>prev.bestLevel)){
+        byId.set(x.id,{...x});
+      } else if(prev && (!prev.name || prev.name==='Member AZA') && x.name){ prev.name=x.name; }
+    });
+    const rows=[...byId.values()].sort((a,b)=>(b.bestScore-a.bestScore)||(b.bestLevel-a.bestLevel));
+    try{localStorage.setItem(azaTapazaBoardKey(),JSON.stringify(rows));}catch(e){}
+    return rows;
+  }
+  function azaTapazaRenderBoard(rows){
+    const el=$('azaTapazaLeaderboard');if(!el)return;
+    rows=(Array.isArray(rows)?rows:[]).slice().sort((a,b)=>(Number(b.bestScore)||0)-(Number(a.bestScore)||0)||(Number(b.bestLevel)||0)-(Number(a.bestLevel)||0)).slice(0,10);
+    el.innerHTML=rows.length?rows.map((x,i)=>'<div class="aza-tapaza-row"><em>#'+(i+1)+'</em><strong>'+String(x.name||'Member AZA').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</strong><span>Lv '+Number(x.bestLevel||1)+'</span><small>'+Number(x.bestScore||0)+' skor</small></div>').join(''):'<div class="aza-tapaza-empty">Belum ada skor. Jadilah yang pertama!</div>';
+  }
+  function azaTapazaFetchRemote(onDone){
+    const st=$('azaBoardStatus');if(st)st.textContent='Memuat data terbaru…';
+    // Clear the previous display immediately so stale names are never shown while refreshing.
+    azaTapazaRenderBoard([]);
+    try{google.script.run.withSuccessHandler(function(rows){
+      if(!Array.isArray(rows)){azaTapazaRenderBoard([]);if(st)st.textContent='Data leaderboard tidak valid';if(typeof onDone==='function')onDone(false);return;}
+      const fresh=azaTapazaMergeBoard(rows);azaTapazaRenderBoard(fresh);if(st)st.textContent='Data terbaru dari server';if(typeof onDone==='function')onDone(true);
+    }).withFailureHandler(function(err){console.warn('Leaderboard TapAZA gagal dimuat:',err);azaTapazaRenderBoard([]);if(st)st.textContent='Gagal memuat dari server';if(typeof onDone==='function')onDone(false);}).azaTapazaGetLeaderboard();}
+    catch(e){console.warn('Leaderboard TapAZA tidak tersedia:',e);azaTapazaRenderBoard([]);if(st)st.textContent='Server leaderboard tidak tersedia';if(typeof onDone==='function')onDone(false);}
+  }
+  function azaTapazaSendRemote(score,level,sessionId,onDone){try{google.script.run.withSuccessHandler(function(result){if(result&&publicMemberData){publicMemberData.tapazaBonusPoint=Number(result.tapazaBonusPoint)||0;publicMemberData.totalPoint=(Number(publicMemberData.totalMinutes)||0)/60+publicMemberData.tapazaBonusPoint;$('azampGrandTotal').textContent=fmtPoints(publicMemberData.totalPoint);$('azampTaPAZAPoint').textContent=fmtPoints(publicMemberData.tapazaBonusPoint);}azaTapazaFetchRemote();if(typeof onDone==='function')onDone(result||{});}).withFailureHandler(function(e){console.warn('TapAZA leaderboard belum tersambung:',e);if(typeof onDone==='function')onDone({error:(e&&e.message)||'Gagal menyimpan'});}).azaTapazaSaveResult(String(publicMemberData&&publicMemberData.id||''),String(publicMemberData&&publicMemberData.name||'Member AZA'),Number(score)||0,Number(level)||1,String(sessionId||''));}catch(e){if(typeof onDone==='function')onDone({error:e.message||'Gagal menyimpan'});}}
+  function azaGameSaveBest(value,level){try{if(value>azaGameBest())localStorage.setItem(azaGameStorageKey(),String(value));const id=String(publicMemberData&&publicMemberData.id||'guest');if(id==='guest')return;const board=azaTapazaLoadBoard(),idx=board.findIndex(x=>String(x.id)===id),old=idx>=0?board[idx]:null,score=Number(value)||0,lvl=Number(level)||1,better=!old||score>(Number(old.bestScore)||0)||(score===(Number(old.bestScore)||0)&&lvl>(Number(old.bestLevel)||1)),entry=better?{id,name:publicMemberData.name||'Member AZA',bestScore:score,bestLevel:lvl}:{...old,name:publicMemberData.name||old.name||'Member AZA'};if(idx>=0)board[idx]=entry;else board.push(entry);localStorage.setItem(azaTapazaBoardKey(),JSON.stringify(board));}catch(e){}}
+  function azaGameRefreshBests(){if(!publicMemberData)return;$('azaGamesPlayerName').textContent=publicMemberData.name||'MEMBER AZA';$('azaJuggleBest').textContent='Best: '+azaGameBest();azaTapazaRenderBoard();}
+  function azaGameHud(score,info,best){$('azaGameScore').textContent=score;$('azaGameInfo').textContent=info;$('azaGameBestValue').textContent=best;}
+  function azaTapazaReward(level){return Number(level)>=10;}
+  function azaCatchSpawn(p){const level=p.level,count=Math.min(5,1+Math.floor((level-1)/2));const center=90+Math.random()*720;for(let i=0;i<count;i++){const spread=(i-(count-1)/2)*Math.min(95,35+level*4);p.items.push({kind:'logo',x:Math.max(35,Math.min(865,center+spread)),y:-45-i*55-Math.random()*20,r:level>5?43:47,vy:2.2+level*.34+Math.random()*.6,phase:Math.random()*6.28,rot:(Math.random()-.5)*.5});}if(Math.random()<Math.min(.48,.18+level*.025)){p.items.push({kind:'bomb',x:35+Math.random()*830,y:-55-count*48,r:38,vy:2.5+level*.36,phase:Math.random()*6.28});}}
+  function azaGuardianUltyMax(){return ({BASIC:0,ROOKIE:1,ELITE:2,MASTER:3,LEGEND:5})[azaGameMemberLevel()]||0;}
+  function azaUpdateUltyButton(){const b=$('azaGameUltyBtn');if(!b)return;const max=azaGuardianUltyMax(),used=Number(azaGameState.ultyUsed)||0;b.disabled=!azaGameRunning||used>=max||max===0;b.textContent=max===0?'🔒 GUARDIAN BASIC · BELUM ADA ULTY':'⚡ GUARDIAN ULTY · '+Math.max(0,max-used)+' TERSISA';}
+  function azaCatchReset(){azaGameState={items:[],score:0,level:1,spawnClock:0,finished:false,elapsed:0,particles:[],sessionId:'',ultyUsed:0,ultyFlash:0};azaCatchSpawn(azaGameState);azaUpdateUltyButton();}
+  function azaUltySound(){
+    // Efek petir sinematik: dentuman bass, gemuruh, lalu beberapa crack petir tajam.
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      const ac=azaMusicContext||new AC();if(ac.state==='suspended')ac.resume();
+      const t=ac.currentTime;
+      const master=ac.createGain();master.gain.setValueAtTime(.0001,t);master.gain.linearRampToValueAtTime(.9,t+.025);master.gain.exponentialRampToValueAtTime(.0001,t+1.65);master.connect(ac.destination);
+      // Deep cinematic impact / thunder roll
+      const bass=ac.createOscillator(),bassGain=ac.createGain(),bassFilter=ac.createBiquadFilter();
+      bass.type='sine';bass.frequency.setValueAtTime(92,t);bass.frequency.exponentialRampToValueAtTime(27,t+.95);
+      bassFilter.type='lowpass';bassFilter.frequency.value=180;bassGain.gain.setValueAtTime(.0001,t);bassGain.gain.linearRampToValueAtTime(.8,t+.035);bassGain.gain.exponentialRampToValueAtTime(.0001,t+1.45);
+      bass.connect(bassFilter);bassFilter.connect(bassGain);bassGain.connect(master);bass.start(t);bass.stop(t+1.5);
+      // Noise-based thunder rumble with a low-pass sweep
+      const length=Math.floor(ac.sampleRate*1.25),buffer=ac.createBuffer(1,length,ac.sampleRate),data=buffer.getChannelData(0);
+      for(let i=0;i<length;i++){const fade=1-i/length;data[i]=(Math.random()*2-1)*fade*(.65+.35*Math.sin(i/ac.sampleRate*19));}
+      const noise=ac.createBufferSource(),ng=ac.createGain(),filter=ac.createBiquadFilter();noise.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(1700,t);filter.frequency.exponentialRampToValueAtTime(170,t+.9);ng.gain.setValueAtTime(.0001,t);ng.gain.linearRampToValueAtTime(.48,t+.045);ng.gain.exponentialRampToValueAtTime(.0001,t+1.2);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(t);noise.stop(t+1.25);
+      // Sharp electric cracks, staggered for a natural lightning strike
+      [.035,.13,.27].forEach((delay,i)=>{const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(1250-i*170,t+delay);o.frequency.exponentialRampToValueAtTime(105,t+delay+.19);f.type='bandpass';f.frequency.value=950-i*130;f.Q.value=.7;g.gain.setValueAtTime(.0001,t+delay);g.gain.linearRampToValueAtTime(.24-i*.035,t+delay+.008);g.gain.exponentialRampToValueAtTime(.0001,t+delay+.24);o.connect(f);f.connect(g);g.connect(master);o.start(t+delay);o.stop(t+delay+.26);});
+    }catch(e){}
+  }
+  window.azaUseGuardianUlty=function(){const p=azaGameState,max=azaGuardianUltyMax();if(!azaGameRunning||p.finished||max===0||p.ultyUsed>=max)return;p.ultyUsed++;p.ultyFlash=34;let caught=0;p.items=p.items.filter(it=>{if(it.kind==='logo'){caught++;for(let k=0;k<22;k++)p.particles.push({x:it.x,y:it.y,vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,life:28,r:2+Math.random()*5,color:['#fff','#35f5ff','#bd62ff','#ffe36b'][k%4]});return false;}return true;});p.score+=caught;for(let k=0;k<65;k++)p.particles.push({x:450+(Math.random()-.5)*760,y:270+(Math.random()-.5)*420,vx:(Math.random()-.5)*17,vy:(Math.random()-.5)*17,life:24+Math.random()*15,r:2+Math.random()*5,color:['#fff','#35f5ff','#bd62ff','#ffe36b'][k%4]});azaUltySound();$('azaGameHint').textContent='⚡ GUARDIAN ULTY! '+caught+' LOGO TERTANGKAP!';$('azaGameResult').textContent='GUARDIAN ULTY dilepaskan! '+caught+' logo AZA berhasil ditangkap.';azaGameHud(p.score,'Lv '+Math.min(10,1+Math.floor(p.score/12)),azaGameBest());azaUpdateUltyButton();azaGameDraw();};
+  function azaCatchDraw(c,p){const bg=c.createLinearGradient(0,0,0,560);bg.addColorStop(0,'#08071c');bg.addColorStop(.52,'#17103a');bg.addColorStop(1,'#050713');c.fillStyle=bg;c.fillRect(0,0,900,560);
+    // Neon skyline, perspective grid, and drifting vapor clouds.
+    for(let i=0;i<7;i++){const x=((i*173+p.elapsed*.018)%1120)-110,y=125+(i%3)*105;c.save();c.globalAlpha=.13+((i%2)*.05);c.fillStyle=i%2?'#ff27d8':'#19eaff';c.shadowColor=c.fillStyle;c.shadowBlur=38;c.beginPath();c.ellipse(x,y,125,30+(i%3)*13,0,0,Math.PI*2);c.fill();c.restore();}
+    c.strokeStyle='#28eaff20';c.lineWidth=1;for(let x=0;x<=900;x+=45){c.beginPath();c.moveTo(x,0);c.lineTo(x,560);c.stroke();}for(let y=105;y<560;y+=42){c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke();}
+    for(let i=0;i<12;i++){const x=i*83+12,h=55+(i*37)%125;c.fillStyle='#0b1029';c.fillRect(x,500-h,54,h);c.strokeStyle=i%2?'#ff3bd455':'#25eaff55';c.strokeRect(x,500-h,54,h);for(let wy=0;wy<h-12;wy+=17)for(let wx=8;wx<48;wx+=15){c.fillStyle=i%2?'#ff4be855':'#29eaff55';c.fillRect(x+wx,500-h+8+wy,5,7);}}
+    for(let i=0;i<34;i++){const x=(i*137)%900,y=(i*83)%520;c.fillStyle=i%3?'#8ceaff55':'#ff5ce855';c.beginPath();c.arc(x,y,1.5+(i%3),0,Math.PI*2);c.fill();}
+    c.fillStyle='#ff2fd018';c.fillRect(0,510,900,50);c.strokeStyle='#ff4be9';c.shadowColor='#ff22d8';c.shadowBlur=16;c.lineWidth=4;c.setLineDash([13,10]);c.beginPath();c.moveTo(0,510);c.lineTo(900,510);c.stroke();c.setLineDash([]);c.shadowBlur=0;
+    c.textAlign='center';c.fillStyle='#fff';c.font='1000 29px system-ui';c.shadowColor='#42eaff';c.shadowBlur=20;c.fillText('TaPAZA',450,43);c.shadowColor='#ff2bd6';c.shadowBlur=14;c.fillText('TaPAZA',450,43);c.shadowBlur=0;c.fillStyle='#d9caff';c.font='700 14px system-ui';c.fillText('TAP LOGO AZA · HINDARI BOM · JANGAN SAMPAI DASAR',450,69);
+    // Guardian member tampil di area permainan sesuai level member yang sudah dicapai.
+    const guardianLevel=azaGameMemberLevel(),guardianSprite=azaGameGuardianSprites[guardianLevel];
+    if(guardianSprite&&guardianSprite.complete&&guardianSprite.naturalWidth){const gh=205,gw=gh*guardianSprite.naturalWidth/guardianSprite.naturalHeight;c.save();c.globalAlpha=.86;c.shadowColor=guardianLevel==='LEGEND'?'#ffd45c':guardianLevel==='MASTER'?'#bd55ff':guardianLevel==='ELITE'?'#27a8ff':'#38eaff';c.shadowBlur=24;c.drawImage(guardianSprite,900-gw-18,510-gh,gw,gh);c.restore();c.save();c.textAlign='right';c.font='900 12px system-ui';c.fillStyle=guardianLevel==='LEGEND'?'#ffe08a':'#8ef4ff';c.shadowColor=c.fillStyle;c.shadowBlur=10;c.fillText('GUARDIAN '+guardianLevel,875,535);c.restore();}
+    if(p.ultyFlash>0){c.save();c.globalAlpha=Math.min(.72,p.ultyFlash/28);const flash=c.createRadialGradient(450,280,12,450,280,510);flash.addColorStop(0,'#ffffff');flash.addColorStop(.28,'#54f5ff');flash.addColorStop(.7,'#9b4dff55');flash.addColorStop(1,'#08122600');c.fillStyle=flash;c.fillRect(0,0,900,560);c.strokeStyle='#bafaff';c.lineWidth=7;c.shadowColor='#45efff';c.shadowBlur=30;for(let b=0;b<7;b++){let x=70+b*125;c.beginPath();c.moveTo(x,0);for(let y=0;y<560;y+=55)c.lineTo(x+(Math.random()-.5)*75,y);c.stroke();}c.restore();p.ultyFlash--;}
+    p.items.forEach(it=>{c.save();c.translate(it.x,it.y);c.rotate(Math.sin(p.elapsed*.002+it.phase)*.13+(it.rot||0));if(it.kind==='logo'){c.shadowColor='#5beaff99';c.shadowBlur=18;if(azaLogoSprite.complete&&azaLogoSprite.naturalWidth){const iw=azaLogoSprite.naturalWidth,ih=azaLogoSprite.naturalHeight,scale=(it.r*2)/Math.max(iw,ih),dw=iw*scale,dh=ih*scale;c.drawImage(azaLogoSprite,-dw/2,-dh/2,dw,dh);}else{c.fillStyle='#fff';c.beginPath();c.arc(0,0,it.r,0,Math.PI*2);c.fill();c.fillStyle='#075d91';c.font='1000 17px system-ui';c.textAlign='center';c.fillText('AZA',0,6);}}else{const br=it.r*.78;c.shadowColor='#000';c.shadowBlur=18;c.fillStyle='#05070d';c.beginPath();c.arc(0,4,br,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle='#8793a8';c.lineWidth=2.5;c.stroke();const shine=c.createRadialGradient(-br*.38,-br*.42,2,0,4,br*1.2);shine.addColorStop(0,'#6f7785');shine.addColorStop(.35,'#252b36');shine.addColorStop(1,'#020308');c.fillStyle=shine;c.beginPath();c.arc(0,4,br-1,0,Math.PI*2);c.fill();c.strokeStyle='#9aa3b2';c.lineWidth=5;c.beginPath();c.moveTo(-5,-br+7);c.lineTo(3,-br-8);c.stroke();c.fillStyle='#ffb13b';c.shadowColor='#ff7a18';c.shadowBlur=12;c.beginPath();c.arc(5,-br-9,4,0,Math.PI*2);c.fill();}c.restore();});
+    p.particles.forEach(a=>{c.globalAlpha=Math.max(0,a.life/24);c.fillStyle=a.color;c.beginPath();c.arc(a.x,a.y,a.r,0,Math.PI*2);c.fill();c.globalAlpha=1;});
+    c.fillStyle='#d8faff';c.font='900 15px system-ui';c.fillText('LEVEL '+p.level,450,100);
+    if(p.finished){c.fillStyle='#041323df';c.fillRect(130,180,640,190);c.fillStyle='#ffcf78';c.font='1000 45px system-ui';c.fillText(p.reason==='bomb'?'BOOM! KENA BOM':'LOGO JATUH!',450,250);c.fillStyle='#fff';c.font='800 23px system-ui';c.fillText('SKOR '+p.score+'  ·  LEVEL '+p.level,450,296);c.font='600 15px system-ui';c.fillText('Coba lagi dan pecahkan rekor kamu!',450,330);}}
+  function azaGameDraw(){if(azaGameCtx){azaGameCtx.clearRect(0,0,900,560);azaCatchDraw(azaGameCtx,azaGameState);}}
+  // Efek suara TapAZA: ledakan saat bom tersentuh dan nada khusus saat game over.
+  function azaPlayTapazaEndSound(reason){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      if(!azaMusicContext){azaMusicContext=new AC();}
+      const ac=azaMusicContext;
+      if(ac.state==='suspended')ac.resume();
+      const now=ac.currentTime;
+      if(reason==='bomb'){
+        // Ledakan sintetis singkat, tanpa aset audio eksternal.
+        const osc=ac.createOscillator(), gain=ac.createGain();
+        osc.type='sawtooth';
+        osc.frequency.setValueAtTime(150,now);
+        osc.frequency.exponentialRampToValueAtTime(38,now+.42);
+        gain.gain.setValueAtTime(.0001,now);
+        gain.gain.exponentialRampToValueAtTime(.42,now+.018);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+.48);
+        osc.connect(gain);gain.connect(ac.destination);osc.start(now);osc.stop(now+.5);
+        const length=Math.floor(ac.sampleRate*.32), buffer=ac.createBuffer(1,length,ac.sampleRate);
+        const data=buffer.getChannelData(0);
+        for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+        const noise=ac.createBufferSource(), filter=ac.createBiquadFilter(), ng=ac.createGain();
+        noise.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(950,now);
+        ng.gain.setValueAtTime(.22,now);ng.gain.exponentialRampToValueAtTime(.0001,now+.32);
+        noise.connect(filter);filter.connect(ng);ng.connect(ac.destination);noise.start(now);noise.stop(now+.33);
+      }
+      // Nada turun sebagai penanda game over (juga diputar setelah ledakan bom).
+      [440,330,220].forEach((freq,i)=>{
+        const t=now+((reason==='bomb' ? 0.48 : 0))+i*.14;
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type='triangle';o.frequency.setValueAtTime(freq,t);
+        g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.025);
+        g.gain.exponentialRampToValueAtTime(.0001,t+.19);
+        o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2);
+      });
+    }catch(e){console.warn('Efek suara TapAZA tidak dapat diputar:',e);}
+  }
+  function azaCatchEnd(reason){const p=azaGameState;if(p.finished)return;p.finished=true;p.reason=reason;azaGameRunning=false;azaStopGameMusic();azaPlayTapazaEndSound(reason);azaGameSaveBest(p.score,p.level);const reward=azaTapazaReward(p.level);azaTapazaSendRemote(p.score,p.level,p.sessionId,function(result){const el=$('azaGameResult');if(!el)return;if(result.error){el.textContent='Game selesai. Skor tersimpan lokal; koneksi hadiah belum berhasil.';return;}el.textContent=(reason==='bomb'?'Kamu menyentuh bom! Game over.':'Logo AZA menyentuh dasar! Game over.')+(result.awarded?' 🎉 Hadiah 0,5 Point berhasil masuk ke poin member!':(reward?(result.duplicateSession?' Hadiah sesi ini sudah pernah diproses.':' Level 10 belum tercapai untuk sesi ini.'):''));});azaGameRefreshBests();$('azaGameMainBtn').textContent='↻ MAIN LAGI';azaUpdateUltyButton();$('azaGameResult').textContent='Menyimpan skor dan memeriksa hadiah...';azaGameHud(p.score,'Lv '+p.level,azaGameBest());azaGameDraw();}
+  // Musik latar cyber-arcade original dibuat dengan Web Audio API (tanpa file eksternal).
+  let azaMusicContext=null, azaMusicMaster=null, azaMusicTimer=null, azaMusicStep=0, azaMusicOn=false, azaMusicUserDisabled=false;
+  const azaMusicNotes=[55,65.41,73.42,82.41,73.42,65.41,61.74,73.42];
+  function azaMusicPlayStep(){
+    if(!azaMusicContext||!azaMusicMaster||!azaMusicOn)return;
+    const now=azaMusicContext.currentTime, base=azaMusicNotes[azaMusicStep%azaMusicNotes.length];
+    const lead=azaMusicContext.createOscillator(), leadGain=azaMusicContext.createGain();
+    lead.type='triangle';lead.frequency.setValueAtTime(base*4,now);lead.frequency.exponentialRampToValueAtTime(base*4.03,now+.18);
+    leadGain.gain.setValueAtTime(.0001,now);leadGain.gain.exponentialRampToValueAtTime(.105,now+.025);leadGain.gain.exponentialRampToValueAtTime(.0001,now+.27);
+    lead.connect(leadGain);leadGain.connect(azaMusicMaster);lead.start(now);lead.stop(now+.29);
+    if(azaMusicStep%4===0){const bass=azaMusicContext.createOscillator(),bg=azaMusicContext.createGain();bass.type='sine';bass.frequency.setValueAtTime(base,now);bg.gain.setValueAtTime(.0001,now);bg.gain.exponentialRampToValueAtTime(.16,now+.04);bg.gain.exponentialRampToValueAtTime(.0001,now+.42);bass.connect(bg);bg.connect(azaMusicMaster);bass.start(now);bass.stop(now+.44);}
+    azaMusicStep++;
+  }
+  function azaStartGameMusic(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+      if(!azaMusicContext){azaMusicContext=new AC();azaMusicMaster=azaMusicContext.createGain();azaMusicMaster.gain.value=.48;azaMusicMaster.connect(azaMusicContext.destination);}
+      if(azaMusicContext.state==='suspended')azaMusicContext.resume();
+      azaMusicMaster.gain.setTargetAtTime(.48,azaMusicContext.currentTime,.08);
+      azaMusicOn=true;azaMusicStep=0;azaMusicPlayStep();if(azaMusicTimer)clearInterval(azaMusicTimer);azaMusicTimer=setInterval(azaMusicPlayStep,260);
+      const b=$('azaGameMusicBtn');if(b){b.textContent='♫ MUSIK: ON';b.setAttribute('aria-pressed','true');}return true;
+    }catch(e){console.warn('Musik TapAZA tidak dapat diputar:',e);return false;}
+  }
+  function azaStopGameMusic(){azaMusicOn=false;if(azaMusicTimer){clearInterval(azaMusicTimer);azaMusicTimer=null;}if(azaMusicMaster&&azaMusicContext){const now=azaMusicContext.currentTime;azaMusicMaster.gain.cancelScheduledValues(now);azaMusicMaster.gain.setTargetAtTime(0,now,.08);}const b=$('azaGameMusicBtn');if(b){b.textContent='♫ MUSIK: OFF';b.setAttribute('aria-pressed','false');}}
+  window.azaToggleGameMusic=function(){if(azaMusicOn){azaMusicUserDisabled=true;azaStopGameMusic();return;}azaMusicUserDisabled=false;if(!azaStartGameMusic())$('azaGameResult').textContent='Browser belum mendukung audio. Coba gunakan Chrome terbaru.';};
+
+  window.azaOpenMiniGame=function(){if(!publicMemberData||!publicMemberData.id){alert('Scan atau masukkan ID member terlebih dahulu.');return;}azaGameType='catch';$('azaMiniGameModal').classList.add('open');$('azaMiniGameModal').setAttribute('aria-hidden','false');$('azaGameTitle').textContent='TaPAZA';$('azaGameSubtitle').textContent='Tap logo AZA yang jatuh. Hindari bom dan jangan biarkan logo menyentuh dasar.';$('azaGameScoreLabel').textContent='SCORE';$('azaGameInfoLabel').textContent='LEVEL';$('azaGameHint').textContent='TAP LOGO · JANGAN TAP BOM';$('azaGameMainBtn').textContent='▶ MULAI MAIN';$('azaGameResult').textContent='Siap? Tangkap logo AZA sebanyak mungkin! Nyalakan musik untuk suasana arcade.';azaGameRunning=false;if(azaGameFrame)cancelAnimationFrame(azaGameFrame);azaCatchReset();azaGameHud(0,'Lv 1',azaGameBest());azaUpdateUltyButton();azaTapazaRenderBoard();azaTapazaFetchRemote();azaGameDraw();};
+  window.azaCloseMiniGame=function(){azaGameRunning=false;azaStopGameMusic();if(azaGameFrame)cancelAnimationFrame(azaGameFrame);$('azaMiniGameModal').classList.remove('open');$('azaMiniGameModal').setAttribute('aria-hidden','true');};
+  window.azaStartMiniGame=function(){if(azaGameRunning)return;if(azaGameFrame)cancelAnimationFrame(azaGameFrame);azaCatchReset();azaGameState.sessionId='TaPAZA-'+Date.now()+'-'+Math.random().toString(36).slice(2,12);if(!azaMusicOn&&!azaMusicUserDisabled)azaStartGameMusic();azaGameRunning=true;azaGameLastTime=performance.now();$('azaGameMainBtn').textContent='MAIN BERLANGSUNG';$('azaGameResult').textContent='Tangkap logo AZA, jauhi bom!';function loop(now){if(!azaGameRunning)return;const dt=Math.min(2.2,(now-azaGameLastTime)/16.67);azaGameLastTime=now;const p=azaGameState;p.elapsed+=dt*16.67;p.spawnClock+=dt;const targetLevel=Math.min(10,1+Math.floor(p.score/12));if(targetLevel>p.level){p.level=targetLevel;$('azaGameHint').textContent='LEVEL UP! LEVEL '+p.level+' ⚡';}if(p.spawnClock>Math.max(15,58-p.level*3)){p.spawnClock=0;azaCatchSpawn(p);}for(const it of p.items){it.y+=it.vy*dt;it.x+=Math.sin(p.elapsed*.0018+it.phase)*.45*dt;if(it.kind==='logo'&&it.y+it.r>=510){azaCatchEnd('floor');break;}}p.items=p.items.filter(it=>it.y<590);p.particles.forEach(a=>{a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;});p.particles=p.particles.filter(a=>a.life>0);azaGameHud(p.score,'Lv '+p.level,azaGameBest());azaUpdateUltyButton();azaGameDraw();if(azaGameRunning)azaGameFrame=requestAnimationFrame(loop);}azaGameFrame=requestAnimationFrame(loop);};
+  if(azaGameCanvas){azaGameCanvas.addEventListener('pointerdown',e=>{if(!azaGameRunning)return;const r=azaGameCanvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*900,y=(e.clientY-r.top)/r.height*560,p=azaGameState;if(x>690&&y>270){window.azaUseGuardianUlty();return;}let hit=-1;for(let i=p.items.length-1;i>=0;i--){const it=p.items[i];if(Math.hypot(x-it.x,y-it.y)<it.r+15){hit=i;break;}}if(hit<0)return;const it=p.items[hit];if(it.kind==='bomb'){azaCatchEnd('bomb');return;}p.items.splice(hit,1);p.score++;for(let k=0;k<10;k++)p.particles.push({x:it.x,y:it.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:24,r:2+Math.random()*3,color:['#5beaff','#ffe28a','#fff'][k%3]});$('azaGameHint').textContent='NICE! +1';azaGameHud(p.score,'Lv '+Math.min(10,1+Math.floor(p.score/12)),azaGameBest());azaGameDraw();});}
+  $('azaGameMainBtn').addEventListener('click',()=>window.azaStartMiniGame());
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')window.azaCloseMiniGame();});
+  // End AZA Mini Games.
+
+  // AR memakai data member yang sudah berhasil dimuat Portal Member; tidak scan ID atau mengambil data ulang.
+  let azaArStarted=false, azaArTargetBound=false, azaArGreeted=false;
+  function azaArPointValue(data){ return Math.max(0,Number(data&&data.totalMinutes)||0)/60+Math.max(0,Number(data&&data.tapazaBonusPoint)||0); }
+  function azaArPointLabel(data){ const p=azaArPointValue(data); return p.toLocaleString('id-ID',{minimumFractionDigits:p%1?1:0,maximumFractionDigits:1})+' POINT'; }
+  function azaArLevel(data){ const p=azaArPointValue(data); return p>=151?'LEGEND':p>=101?'MASTER':p>=51?'ELITE':p>=31?'ROOKIE':'BASIC'; }
+  window.azaOpenMemberAR=async function(){
+    if(!publicMemberData||!publicMemberData.id){alert('Silakan scan kartu atau cek ID member terlebih dahulu.');return;}
+    if(typeof AFRAME==='undefined'){alert('Library AR belum termuat. Periksa koneksi internet lalu muat ulang Portal Member.');return;}
+    const overlay=$('azaMemberAR'); overlay.style.display='block';
+    $('azaArMemberName').textContent=publicMemberData.name||'Member AZA';
+    $('azaArMemberMeta').textContent='ID '+publicMemberData.id+' · GUARDIAN MEMBER';
+
+    const currentLevel=azaArLevel(publicMemberData);
+    const consoles=Array.isArray(publicMemberData.consoles)?publicMemberData.consoles:[];
+    const bonusMinutes=consoles.reduce((sum,c)=>sum+Math.max(0,Number(c.bonusAvailableMinutes)||0),0);
+    const bonusCount=consoles.reduce((sum,c)=>sum+Math.max(0,Number(c.bonusAvailableCount)||0),0);
+    const remaining=Array.isArray(publicMemberData.remaining)?publicMemberData.remaining:[];
+    const remainingLabel=remaining.length?remaining.slice(0,2).map(x=>(x.console||'')+' '+(x.time||'')).join(' | '):'Tidak ada';
+    const bonusLabel=bonusMinutes>0?(fmtTime(bonusMinutes)+' tersedia'):(bonusCount>0?(bonusCount+' bonus siap'):'Belum tersedia');
+    $('azaArLevel').setAttribute('value',currentLevel);
+    $('azaArPanelName').setAttribute('value',String(publicMemberData.name||'MEMBER AZA').toUpperCase().slice(0,22));
+    $('azaArPoints').setAttribute('value',azaArPointLabel(publicMemberData));
+    $('azaArBonus').setAttribute('value','BONUS: '+bonusLabel);
+    $('azaArRemaining').setAttribute('value','SISA: '+remainingLabel.slice(0,42));
+    $('azaArPanelLevel').setAttribute('value','LEVEL: '+currentLevel);
+    // Set bentuk Guardian dan efek visual berdasarkan level member.
+    const levelStyle={
+      BASIC:{image:'#azaArBasicImage',color:'#38eaff',float:'-0.27 0.84 0.09',floatMs:1900,spin:3,pulse:1.02},
+      ROOKIE:{image:'#azaArRookieImage',color:'#38eaff',float:'-0.27 0.88 0.09',floatMs:1700,spin:5,pulse:1.04},
+      ELITE:{image:'#azaArEliteImage',color:'#27a8ff',float:'-0.27 0.91 0.09',floatMs:1250,spin:9,pulse:1.08},
+      MASTER:{image:'#azaArMasterImage',color:'#bd55ff',float:'-0.27 0.94 0.09',floatMs:950,spin:14,pulse:1.12},
+      LEGEND:{image:'#azaArLegendImage',color:'#ffd45c',float:'-0.27 0.97 0.09',floatMs:760,spin:20,pulse:1.16}
+    }[currentLevel];
+    const guardian=$('azaArGuardianEntity');
+    guardian.setAttribute('src',levelStyle.image);
+    guardian.setAttribute('animation__float','property: position; dir: alternate; dur: '+levelStyle.floatMs+'; loop: true; to: '+levelStyle.float);
+    guardian.setAttribute('animation__turn','property: rotation; dir: alternate; dur: 1550; loop: true; to: 0 '+levelStyle.spin+' 0');
+    guardian.setAttribute('animation__hero','property: rotation; dir: alternate; dur: '+Math.max(520,levelStyle.floatMs*.62)+'; loop: true; to: 0 0 '+(levelStyle.spin+5));
+    guardian.setAttribute('animation__power','property: scale; dir: alternate; dur: '+Math.max(650,levelStyle.floatMs)+'; loop: true; to: '+levelStyle.pulse+' '+levelStyle.pulse+' 1');
+    $('azaArAura').setAttribute('color',levelStyle.color);
+    $('azaArAura').setAttribute('animation','property: rotation; to: 0 0 360; loop: true; dur: '+(currentLevel==='LEGEND'?2200:currentLevel==='MASTER'?3200:currentLevel==='ELITE'?4200:5000));
+
+    $('azaArStatus').textContent='Menyiapkan kamera AR…';
+    try{
+      const scene=$('azaArScene');
+      await new Promise(resolve=>setTimeout(resolve,250));
+      if(scene.resize) scene.resize();
+      if(!scene.hasLoaded) await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('AR terlalu lama dimuat. Muat ulang halaman.')),15000);scene.addEventListener('loaded',()=>{clearTimeout(timer);resolve();},{once:true});});
+      const system=scene.systems['mindar-image-system'];
+      if(!system) throw new Error('Mesin AR belum siap. Periksa koneksi internet.');
+      await system.start(); azaArStarted=true;
+      $('azaArStatus').textContent='Kamera aktif. Arahkan ke bagian depan kartu MEMBER CARD AZA.';
+      if(!azaArTargetBound){
+        const target=$('azaArTarget');
+        target.addEventListener('targetFound',()=>{
+          $('azaArStatus').textContent='KARTU TERDETEKSI · GUARDIAN AKTIF!';
+          const aura=$('azaArAura');
+          aura.setAttribute('animation__activate','property: scale; from: 0.65 0.65 0.65; to: 1.35 1.35 1.35; dur: 520; loop: 2; dir: alternate');
+          if(!azaArGreeted){azaArGreeted=true;const msg='Halo '+(publicMemberData.name||'member AZA')+'. Selamat datang kembali. Kamu memiliki '+azaArPointLabel(publicMemberData)+' dan berada di level '+azaArLevel(publicMemberData)+'.';if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='id-ID';u.rate=1.02;u.pitch=1.12;speechSynthesis.speak(u);}}
+        });
+        target.addEventListener('targetLost',()=>{$('azaArStatus').textContent='Kartu tidak terlihat. Arahkan kembali kamera ke bagian depan kartu.';});
+        azaArTargetBound=true;
+      }
+    }catch(err){$('azaArStatus').textContent='AR gagal dibuka: '+(err&&err.message?err.message:String(err));}
+  };
+  async function azaCloseMemberAR(){try{if(azaArStarted){const scene=$('azaArScene');const system=scene&&scene.systems&&scene.systems['mindar-image-system'];if(system)await system.stop();}}catch(e){}azaArStarted=false;azaArGreeted=false;$('azaMemberAR').style.display='none';if('speechSynthesis'in window)speechSynthesis.cancel();}
+  $('azaArClose').addEventListener('click',azaCloseMemberAR);
 })();
 </script>
 <script id="aza-voice-assistant-controller">
@@ -2414,12 +2892,21 @@ html.remote-tv .tv-grid { align-content:start; }
       const raw = String(value || '').toLocaleLowerCase('id-ID');
       const compact = raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
       const hasGreeting = /halo/.test(compact) || /hello/.test(compact);
-      const hasMember = /member/.test(compact);
       // AZA dapat dikenali Chrome sebagai aza, aja, a za, atau huruf terpisah.
       const hasAza = /aza|aja|asaza|azha/.test(compact) || /\ba\s*z\s*a\b/i.test(raw);
-      return hasGreeting && hasMember && hasAza;
+      return hasGreeting && hasAza;
     }
     r.onresult = event => {
+      // Abaikan suara yang berasal dari notifikasi waktu habis / TTS halaman.
+      // Tanpa pengaman ini, ucapan notifikasi dapat tertangkap mikrofon sendiri
+      // dan keliru dianggap sebagai wake phrase “Halo AZA”.
+      const timeupOverlay = document.getElementById('timeupOverlay');
+      if ((timeupOverlay && timeupOverlay.classList.contains('show')) ||
+          (window.speechSynthesis && window.speechSynthesis.speaking)) {
+        wakeBuffer = '';
+        wakeBufferAt = 0;
+        return;
+      }
       const now = Date.now();
       if (now - wakeBufferAt > 5000) wakeBuffer = '';
       wakeBufferAt = now;
@@ -2448,8 +2935,8 @@ html.remote-tv .tv-grid { align-content:start; }
       setStatus(messages[event.error] || ('Pengenalan suara: ' + event.error + '. Coba aktifkan ulang mikrofon.'));
     };
     r.onend = () => { if (recognizer === r) recognizer = null; if (wakeEnabled && !listeningForId) setTimeout(startWakeListener, 900); };
-    r.onstart = () => setStatus('Mikrofon aktif. Ucapkan “Halo Member AZA” dengan jeda jelas.');
-    try { r.start(); setStatus('Mengaktifkan pendengaran “Halo Member AZA”…'); }
+    r.onstart = () => setStatus('Mikrofon aktif. Ucapkan “Halo AZA” dengan jeda jelas.');
+    try { r.start(); setStatus('Mengaktifkan pendengaran “Halo AZA”…'); }
     catch(e) { setStatus('Klik Aktifkan Ulang Mic untuk memberi izin mikrofon.'); }
   }
   function startIdListener(){
@@ -2545,7 +3032,7 @@ html.remote-tv .tv-grid { align-content:start; }
   }
   function activateAssistant(){
     wakeEnabled = true; listeningForId = false; stopRecognition();
-    say('Asisten Member AZA aktif. Katakan Halo Member AZA.');
+    say('Asisten Member AZA aktif. Katakan Halo AZA.');
     setTimeout(startWakeListener, 700);
   }
   $('azaAssistantRestart').addEventListener('click', activateAssistant);
@@ -2686,7 +3173,7 @@ html.remote-tv .tv-grid { align-content:start; }
         </div>
         <div class="panel member-list-panel">
           <h3>Daftar Member & Pemakaian Console</h3>
-          <p>Setiap 10 jam transaksi berbayar pada jenis console yang sama, member mendapat 1 jam bonus untuk jenis console tersebut.</p>
+          <p>Setiap 10 Point transaksi berbayar pada jenis console yang sama, member mendapat 1 Point bonus untuk jenis console tersebut.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 8px">
             <input id="memberSearch" type="search" placeholder="Cari nama, nomor HP, atau ID member..." oninput="filterMemberList()" style="width:100%;max-width:420px">
             <button type="button" class="primary" onclick="lookupMemberById()">Cari ID</button>
@@ -3446,6 +3933,9 @@ let selectedRentalConsole = "PS3";
 let rentalSubmitting = false;
 let consoleTypes = [];
 let rentalMembers = [];
+window._rentalRemainingAppliedMinutes = 0;
+window._rentalManualExtraMinutes = 0;
+window._rentalProgressRequestId = 0;
 
 function renderRentalConsoleOptions() {
   const container = document.getElementById("rentalConsoleOptions");
@@ -3595,6 +4085,8 @@ function startSession(tvId) {
   rentalSubmitting = false;
 
   document.getElementById("rentalForm").reset();
+  window._rentalRemainingAppliedMinutes = 0;
+  window._rentalManualExtraMinutes = 0;
 
   selectedRentalConsole = consoleTypes.length
     ? consoleTypes[0].id
@@ -3609,7 +4101,7 @@ function startSession(tvId) {
   document.getElementById("rentalMember").value = "";
   const memberProgressBox = document.getElementById("rentalMemberProgress");
   if (memberProgressBox) { memberProgressBox.style.display = "none"; memberProgressBox.innerHTML = ""; }
-  document.getElementById("rentalMemberSearch").value = "";
+  document.getElementById("rentalMemberIdSearch").value = "";
   loadMembersForRental();
 
   if (!selectedRentalConsole) {
@@ -3639,8 +4131,13 @@ function chooseRentalConsole(consoleType) {
   if (!selected) return;
 
   selectedRentalConsole = selected.id;
+  window._rentalRemainingAppliedMinutes = 0;
+  window._rentalManualExtraMinutes = 0;
+  const manualInput = document.getElementById("rentalManualBonus");
+  if (manualInput) manualInput.value = 0;
   renderRentalConsoleOptions();
   updateRentalPrice();
+  updateRentalMemberProgress();
 }
 
 function updateRentalPrice() {
@@ -3730,7 +4227,9 @@ const rate = selected.rate;
     "\nPlayStation: " + selectedRentalConsole +
     "\nDurasi dibayar: " + duration + " menit" +
     "\nBonus member: " + (result.bonusMinutes || 0) + " menit" +
-    "\nBonus manual: " + (result.manualBonusMinutes || 0) + " menit" +
+    "\nSisa waktu terpakai: " + (result.remainingMinutes || 0) + " menit" +
+    "\nBonus manual tambahan: " + (result.manualExtraMinutes || 0) + " menit" +
+    "\nTotal bonus manual: " + (result.manualBonusMinutes || 0) + " menit" +
     "\nTotal waktu: " + result.totalDuration + " menit" +
     "\nTotal biaya: " + rupiah(result.price)
   );
@@ -3749,7 +4248,7 @@ const rate = selected.rate;
   tenant: tenant,
   memberId: memberId,
   duration: duration,
-  manualBonusMinutes: Number(document.getElementById("rentalManualBonus").value || 0),
+  manualBonusMinutes: Math.max(0, Number(document.getElementById("rentalManualBonus").value || 0) - Number(window._rentalRemainingAppliedMinutes || 0)),
   price: price,
   consoleType: selectedRentalConsole
 });
@@ -3767,17 +4266,18 @@ function renderRentalMemberOptions() {
   const select = document.getElementById("rentalMember");
   if (!select) return;
   const previous = select.value;
-  const query = (document.getElementById("rentalMemberSearch")?.value || "").trim().toLowerCase();
-  const filtered = rentalMembers.filter(m =>
-    String(m.name || "").toLowerCase().includes(query) ||
-    String(m.id || "").toLowerCase().includes(query)
-  );
+  const query = (document.getElementById("rentalMemberIdSearch")?.value || "").trim().toLowerCase();
+  const filtered = rentalMembers.filter(m => String(m.id || "").toLowerCase().includes(query));
   select.innerHTML = '<option value="">Penyewa biasa / bukan member</option>' +
-    filtered.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} · ${escapeHtml(m.id)}</option>`).join("");
+    filtered.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)}</option>`).join("");
   if (filtered.some(m => m.id === previous)) select.value = previous;
 }
 
 function selectRentalMember() {
+  window._rentalRemainingAppliedMinutes = 0;
+  window._rentalManualExtraMinutes = 0;
+  const manualInput = document.getElementById("rentalManualBonus");
+  if (manualInput) manualInput.value = 0;
   const id = document.getElementById("rentalMember").value;
   const member = rentalMembers.find(m => m.id === id);
   const tenant = document.getElementById("rentalTenant");
@@ -3793,8 +4293,12 @@ function selectRentalMember() {
 
 function clearRentalMember() {
   stopRentalMemberScanner();
+  window._rentalRemainingAppliedMinutes = 0;
+  window._rentalManualExtraMinutes = 0;
+  const manualInput = document.getElementById("rentalManualBonus");
+  if (manualInput) manualInput.value = 0;
   document.getElementById("rentalMember").value = "";
-  document.getElementById("rentalMemberSearch").value = "";
+  document.getElementById("rentalMemberIdSearch").value = "";
   const tenant = document.getElementById("rentalTenant");
   tenant.readOnly = false;
   tenant.value = "";
@@ -3802,49 +4306,80 @@ function clearRentalMember() {
   if (box) { box.style.display = "none"; box.innerHTML = ""; }
 }
 
+function formatRentalMinutes(minutes) {
+  const value = Math.max(0, Math.floor(Number(minutes) || 0));
+  const hours = Math.floor(value / 60);
+  const mins = value % 60;
+  return (hours ? hours + " jam" : "") + (mins ? (hours ? " " : "") + mins + " menit" : (hours ? "" : "0 menit"));
+}
+
+function updateRentalManualExtra() {
+  const input = document.getElementById("rentalManualBonus");
+  if (!input) return;
+  const total = Math.max(0, Math.floor(Number(input.value) || 0));
+  const remaining = Math.max(0, Number(window._rentalRemainingAppliedMinutes) || 0);
+  window._rentalManualExtraMinutes = Math.max(0, total - remaining);
+  if (total < remaining) input.value = remaining;
+}
+
 function updateRentalMemberProgress() {
   const memberId = document.getElementById("rentalMember")?.value;
   const box = document.getElementById("rentalMemberProgress");
   if (!box) return;
-  if (!memberId) { box.style.display = "none"; box.innerHTML = ""; return; }
+  const requestId = ++window._rentalProgressRequestId;
+  if (!memberId) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    window._rentalRemainingAppliedMinutes = 0;
+    const manualInput = document.getElementById("rentalManualBonus");
+    if (manualInput) manualInput.value = 0;
+    return;
+  }
   box.style.display = "block";
-  box.textContent = "Memeriksa jam member...";
+  box.textContent = "Memeriksa Point, bonus, dan sisa waktu member...";
   google.script.run.withSuccessHandler(rows => {
+    if (requestId !== window._rentalProgressRequestId) return;
     const member = (rows || []).find(m => String(m.id).toUpperCase() === String(memberId).toUpperCase());
     if (!member) {
       box.textContent = "Data pemakaian member belum ditemukan. Silakan muat ulang data member.";
       return;
     }
     const consoleRow = (member.consoles || []).find(c =>
-      String(c.consoleType).toUpperCase() === String(selectedRentalConsole).toUpperCase()
+      String(c.consoleId || "").toUpperCase() === String(selectedRentalConsole).toUpperCase() ||
+      String(c.consoleType || "").toUpperCase() === String(selectedRentalConsole).toUpperCase()
     );
-    if (!consoleRow) {
-      box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>Belum ada jam pemakaian tercatat pada konsol ini.`;
-      return;
+    const total = consoleRow ? Number(consoleRow.totalMinutes || 0) : 0;
+    const bonus = consoleRow ? Number(consoleRow.bonusAvailable || 0) : 0;
+    const remaining = consoleRow ? Number(consoleRow.remainingMinutes || 0) : 0;
+
+    window._rentalRemainingAppliedMinutes = remaining;
+    const manualInput = document.getElementById("rentalManualBonus");
+    if (manualInput) {
+      const extra = Math.max(0, Number(window._rentalManualExtraMinutes) || 0);
+      manualInput.min = String(remaining);
+      manualInput.value = String(remaining + extra);
     }
-    const total = Number(consoleRow.totalMinutes || 0);
-    const bonus = Number(consoleRow.bonusAvailable || 0);
-    const bonusHours = Math.floor(bonus / 60);
-    const bonusRemainder = bonus % 60;
-    if (bonus >= 60) {
-      box.innerHTML = `<strong style="color:#36f5ad">🎉 BONUS GRATIS TERSEDIA!</strong><br>
-        Member: <strong>${escapeHtml(member.name)}</strong><br>
-        Konsol: <strong>${escapeHtml(selectedRentalConsole)}</strong><br>
-        Jam tercatat: <strong>${(total / 60).toFixed(1)} jam</strong><br>
-        Bonus siap digunakan: <strong style="color:#36f5ad">${bonusHours} jam${bonusRemainder ? " " + bonusRemainder + " menit" : ""}</strong><br>
-        <small>Bonus akan diperhitungkan oleh sistem saat transaksi sewa dimulai.</small>`;
-      if (window._lastBonusNoticeId !== memberId + "|" + selectedRentalConsole + "|" + bonus) {
-        window._lastBonusNoticeId = memberId + "|" + selectedRentalConsole + "|" + bonus;
-        showRentalBonusNotice(member.name, selectedRentalConsole, bonus);
-      }
-    } else {
-      box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>
-        Member: <strong>${escapeHtml(member.name)}</strong><br>
-        Jam tercatat: <strong>${(total / 60).toFixed(1)} jam</strong><br>
-        Bonus gratis belum tersedia pada konsol ini.`;
+
+    const pointText = (total / 60).toLocaleString("id-ID", {maximumFractionDigits:1}) + " Point";
+    const bonusText = bonus > 0
+      ? `${formatRentalMinutes(bonus)} (setara ${(bonus / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point)`
+      : "Belum tersedia";
+    box.innerHTML = `<strong>🎮 ${escapeHtml(selectedRentalConsole)}</strong><br>
+      Member: <strong>${escapeHtml(member.name)}</strong><br>
+      Point tercatat: <strong>${pointText}</strong><br>
+      Bonus Point tersedia: <strong style="color:${bonus > 0 ? '#36f5ad' : '#dbeafe'}">${bonusText}</strong><br>
+      Sisa waktu tersimpan: <strong style="color:${remaining > 0 ? '#36f5ad' : '#dbeafe'}">${formatRentalMinutes(remaining)}</strong><br>
+      <small>${remaining > 0
+        ? 'Sisa waktu otomatis dimasukkan ke Bonus Manual dan catatannya akan dihapus setelah sewa berhasil dimulai.'
+        : 'Tidak ada sisa waktu tersimpan untuk member pada konsol ini.'}</small>`;
+
+    if (bonus >= 60 && window._lastBonusNoticeId !== memberId + "|" + selectedRentalConsole + "|" + bonus) {
+      window._lastBonusNoticeId = memberId + "|" + selectedRentalConsole + "|" + bonus;
+      showRentalBonusNotice(member.name, selectedRentalConsole, bonus);
     }
   }).withFailureHandler(err => {
-    box.textContent = "Gagal memeriksa bonus member: " + (err.message || err);
+    if (requestId !== window._rentalProgressRequestId) return;
+    box.textContent = "Gagal memeriksa data member: " + (err.message || err);
   }).getMemberProgress();
 }
 
@@ -3931,8 +4466,8 @@ function handleRentalMemberQrDecoded(decodedText) {
     return;
   }
   stopRentalMemberScanner();
-  const search = document.getElementById("rentalMemberSearch");
-  if (search) search.value = member.name;
+  const search = document.getElementById("rentalMemberIdSearch");
+  if (search) search.value = member.id;
   renderRentalMemberOptions();
   document.getElementById("rentalMember").value = member.id;
   selectRentalMember();
@@ -4004,15 +4539,15 @@ function filterMemberList() {
     return;
   }
   target.innerHTML = `<div style="overflow-x:auto"><table><thead><tr>
-    <th>Nama Member / ID</th><th>No. HP</th><th>Total Semua Console</th><th>Rincian Console & Bonus</th><th>Kartu</th>
+    <th>Nama Member / ID</th><th>No. HP</th><th>Total Point Semua Console</th><th>Rincian Console & Bonus</th><th>Kartu</th>
   </tr></thead><tbody>${rows.map(m => `<tr>
     <td><strong>${escapeHtml(m.name)}</strong><br><small style="color:#35edff">${escapeHtml(m.id)}</small></td>
     <td>${escapeHtml(m.phone || "-")}</td>
-    <td><strong>${(m.totalMinutes / 60).toFixed(1)} jam</strong></td>
+    <td><strong>${(Number(m.totalMinutes || 0) / 60 + Number(m.tapazaBonusPoint || 0)).toLocaleString("id-ID", {maximumFractionDigits:1})} Point</strong><br><small style="color:#9ca9c9">Waktu ${(Number(m.totalMinutes || 0) / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} + TapAZA ${(Number(m.tapazaBonusPoint || 0)).toLocaleString("id-ID", {maximumFractionDigits:1})}</small></td>
     <td>${m.consoles.length ? m.consoles.map(c =>
       `<div style="padding:5px 0;border-bottom:1px solid rgba(150,160,190,.18)">
-        <strong>${escapeHtml(c.consoleType)}</strong> · ${(c.totalMinutes / 60).toFixed(1)} jam
-        <span style="color:#9ca9c9">(bonus tersedia: ${Math.floor(c.bonusAvailable / 60)} jam)</span>
+        <strong>${escapeHtml(c.consoleType)}</strong> · ${(c.totalMinutes / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point
+        <span style="color:#9ca9c9">(bonus tersedia: ${(c.bonusAvailable / 60).toLocaleString("id-ID", {maximumFractionDigits:1})} Point)</span>
       </div>`
     ).join("") : "Belum ada transaksi member"}</td>
     <td><button type="button" onclick="showMemberCard('${escapeHtml(m.id)}')">Lihat Kartu</button></td>
@@ -4168,7 +4703,29 @@ function printMemberCard() {
     .qr-wrap{position:absolute;left:67.2%;top:30%;width:26%;aspect-ratio:1;background:#fff;padding:6%;border-radius:1.5mm;display:flex;align-items:center;justify-content:center}
     .qr{width:100%;height:100%;object-fit:contain}
     @media screen{body{margin:0 auto;background:#ddd}.card{box-shadow:0 1mm 4mm #555}}
-  </style></head><body><div class="card"><img class="template" src="${MEMBER_CARD_TEMPLATE}" alt=""><div class="name">${escapeHtml(name)}</div><div class="id">${escapeHtml(id)}</div><div class="qr-wrap"><img class="qr" src="${qr}" alt="QR Member"></div></div><script>window.onload=()=>setTimeout(()=>window.print(),700)<\/script></body></html>`);
+  </style></head><body><div class="card"><img class="template" src="${MEMBER_CARD_TEMPLATE}" alt=""><div class="name">${escapeHtml(name)}</div><div class="id">${escapeHtml(id)}</div><div class="qr-wrap"><img class="qr" src="${qr}" alt="QR Member"></div></div><script>window.onload=()=>setTimeout(()=>window.print(),700)<\/script>
+
+<style id="aza-member-desktop-150-scroll-fix">
+/* Desktop/mini-PC: tetap dua kolom pada zoom Windows 150%, tetapi halaman bisa discroll bila tinggi viewport tidak cukup. */
+@media screen and (min-width: 901px) and (orientation: landscape) {
+  html:has(body.aza-member-portal-mode),
+  html:has(body.aza-member-assistant-mode) { height:auto !important; min-height:100% !important; overflow-x:hidden !important; overflow-y:auto !important; }
+  body.aza-member-portal-mode, body.aza-member-assistant-mode { height:auto !important; min-height:100dvh !important; overflow-x:hidden !important; overflow-y:auto !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal { height:auto !important; min-height:100dvh !important; overflow:visible !important; padding-bottom:22px !important; }
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap,
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap { height:auto !important; min-height:calc(100dvh - 24px) !important; grid-template-rows:auto auto !important; align-content:start !important; }
+  body.aza-member-portal-mode #azampResult,
+  body.aza-member-assistant-mode #azampResult { height:auto !important; min-height:0 !important; overflow:visible !important; grid-template-rows:auto auto !important; align-content:start !important; }
+  body.aza-member-portal-mode #azampResult > .azamp-panel,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel { overflow:visible !important; min-height:fit-content !important; }
+  body.aza-member-portal-mode .azamp-scroll,
+  body.aza-member-assistant-mode .azamp-scroll { max-height:min(38vh, 360px) !important; overflow-y:auto !important; overscroll-behavior:contain !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
+}
+</style>
+</body></html>`);
   w.document.close();
 }
 
@@ -4252,22 +4809,39 @@ function startMemberScanner() {
   }
 
   memberQrScanner = new Html5Qrcode("memberScannerCamera");
-  const startWithCamera = cameraId => memberQrScanner.start(
-    cameraId || { facingMode: { ideal: "environment" } },
-    config,
-    decodedText => window.handleMemberQrDecoded(decodedText),
-    () => {}
-  );
-
-  Html5Qrcode.getCameras().then(async cameras => {
-    const backCamera = cameras?.find(c => /back|rear|environment|belakang/i.test(c.label || "")) || cameras?.[cameras.length - 1];
+  const startWithCamera = async cameraChoice => {
+    memberQrScanner = new Html5Qrcode("memberScannerCamera");
     try {
-      await startWithCamera(backCamera?.id);
-    } catch (firstError) {
-      // Retry the browser's rear-camera selector if camera enumeration returned a stale/unusable ID.
-      await startWithCamera({ facingMode: "environment" });
+      await memberQrScanner.start(
+        cameraChoice,
+        config,
+        decodedText => window.handleMemberQrDecoded(decodedText),
+        () => {}
+      );
+      return true;
+    } catch (err) {
+      try { await memberQrScanner.clear(); } catch (e) {}
+      memberQrScanner = null;
+      throw err;
     }
-  }).catch(err => {
+  };
+
+  (async () => {
+    // Paksa pilihan kamera belakang lebih dulu; jangan pilih kamera terakhir secara acak.
+    try { await startWithCamera({ facingMode: { exact: "environment" } }); return; } catch (e) {}
+    try { await startWithCamera({ facingMode: { ideal: "environment" } }); return; } catch (e) {}
+    const cameras = await Html5Qrcode.getCameras();
+    const rear = (cameras || []).filter(c => /back|rear|environment|belakang|world/i.test(c.label || ""));
+    const ordered = [...rear, ...(cameras || []).filter(c => !rear.includes(c))];
+    let lastError = null;
+    for (const camera of ordered) {
+      try { await startWithCamera({ deviceId: { exact: camera.id } }); return; }
+      catch (err) { lastError = err; }
+    }
+    // Kamera depan hanya fallback terakhir jika kamera belakang tidak tersedia.
+    if (lastError) throw lastError;
+    throw new Error("Kamera tidak ditemukan.");
+  })().catch(err => {
     const detail = String(err?.message || err || "");
     if (message) {
       message.textContent = /permission|denied|notallowed|policy|iframe|secure/i.test(detail)
@@ -4737,13 +5311,13 @@ function hentikanNotifWaktuHabis(namaTV) {
 
     <form id="rentalForm" onsubmit="submitRental(event)">
       <div class="rental-field">
-        <label for="rentalMemberSearch">Cari Nama Member (opsional)</label>
-        <input id="rentalMemberSearch" class="rental-input" type="search" placeholder="Ketik nama member..." oninput="renderRentalMemberOptions()" autocomplete="off">
-        <label for="rentalMember" style="display:block;margin-top:8px">Pilih Member</label>
+        <label for="rentalMemberIdSearch">ID Member (opsional)</label>
+        <input id="rentalMemberIdSearch" class="rental-input" type="text" placeholder="Ketik ID member, contoh MBR-XXXXXXXX" oninput="renderRentalMemberOptions()" autocomplete="off">
+        <label for="rentalMember" style="display:block;margin-top:8px">Hasil ID Member</label>
         <select id="rentalMember" class="rental-input" onchange="selectRentalMember()">
           <option value="">Penyewa biasa / bukan member</option>
         </select>
-        <small style="display:block;color:#9ca9c9;margin-top:6px">Pilih member, ketik ID, atau scan QR pada kartu member.</small>
+        <small style="display:block;color:#9ca9c9;margin-top:6px">Member hanya dapat dicari dengan ID atau scan QR kartu member.</small>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
           <button type="button" class="rental-btn" style="background:#123b55;color:#eafaff;border:1px solid #35edff70;flex:1" onclick="startRentalMemberScanner()">▦ Scan Kartu Member</button>
           <button type="button" class="rental-btn rental-btn-cancel" style="flex:1" onclick="clearRentalMember()">Bukan Member</button>
@@ -4800,10 +5374,11 @@ function hentikanNotifWaktuHabis(namaTV) {
       </div>
 
       <div class="rental-field">
-        <label for="rentalManualBonus">Menit Gratis Manual (opsional)</label>
+        <label for="rentalManualBonus">Bonus Manual + Sisa Waktu (menit)</label>
         <input id="rentalManualBonus" class="rental-input" type="number"
-               min="0" max="720" step="1" value="0" placeholder="0 menit gratis">
-        <small style="display:block;color:#9ca9c9;margin-top:6px">Isi 0 jika tidak ada gratis. Masukkan jumlah menit sesuai kebijakan Anda. Menit gratis menambah waktu bermain, tetapi tidak dihitung sebagai jam sewa member.</small>
+               min="0" max="720" step="1" value="0" placeholder="0 menit gratis"
+               oninput="updateRentalManualExtra()">
+        <small style="display:block;color:#9ca9c9;margin-top:6px">Sisa waktu member akan terisi otomatis di sini. Operator masih dapat menambahkan bonus manual di atas jumlah sisa waktu tersebut.</small>
       </div>
 
       <div class="rental-total">
@@ -4967,5 +5542,106 @@ function hentikanNotifWaktuHabis(namaTV) {
   }
 </script>
 
+
+<style id="aza-member-desktop-one-screen">
+/* Layout desktop ringkas: seluruh area portal terlihat dalam satu viewport. HP tidak disentuh. */
+@media screen and (min-width: 901px) and (orientation: landscape) {
+  html:has(body.aza-member-portal-mode), html:has(body.aza-member-assistant-mode) { height:100% !important; overflow:hidden !important; }
+  body.aza-member-portal-mode, body.aza-member-assistant-mode { height:100dvh !important; min-height:0 !important; overflow:hidden !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal {
+    height:100dvh !important; min-height:0 !important; overflow:hidden !important;
+    padding:8px 16px 10px !important;
+  }
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap,
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap {
+    width:100% !important; max-width:1700px !important; height:100% !important;
+    margin:0 auto !important; display:grid !important;
+    grid-template-columns:minmax(330px, .82fr) minmax(0, 1.65fr) !important;
+    grid-template-rows:auto minmax(0,1fr) !important;
+    grid-template-areas:
+      "head head"
+      "left result" !important;
+    gap:8px 14px !important; align-items:stretch !important;
+  }
+  body.aza-member-portal-mode .azamp-head,
+  body.aza-member-assistant-mode .azamp-head {
+    grid-area:head !important; display:flex !important; flex-direction:row !important;
+    align-items:center !important; justify-content:center !important; gap:12px !important;
+    margin:0 !important; min-height:48px !important; text-align:left !important;
+  }
+  body.aza-member-portal-mode .azamp-logo,
+  body.aza-member-assistant-mode .azamp-logo { width:44px !important; margin:0 !important; border-radius:9px !important; }
+  body.aza-member-portal-mode .azamp-brand,
+  body.aza-member-assistant-mode .azamp-brand { font-size:23px !important; line-height:1 !important; letter-spacing:2px !important; }
+  body.aza-member-portal-mode .azamp-sub,
+  body.aza-member-assistant-mode .azamp-sub { font-size:9px !important; margin-top:3px !important; letter-spacing:1.3px !important; }
+  body.aza-member-assistant-mode #azaAssistantPanel {
+    grid-column:1 !important; grid-row:2 !important; align-self:start !important;
+    margin:0 0 8px !important; padding:10px 12px !important;
+  }
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel),
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel) {
+    grid-column:1 !important; margin:0 !important; padding:12px !important; align-self:start !important;
+  }
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel) { grid-row:2 !important; }
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap > section.azamp-panel:not(#azaAssistantPanel) { grid-row:2 !important; margin-top:0 !important; }
+  body.aza-member-portal-mode #azampResult,
+  body.aza-member-assistant-mode #azampResult {
+    grid-area:result !important; min-height:0 !important; height:100% !important;
+    display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    grid-template-rows:auto minmax(0,1fr) !important; gap:8px !important;
+    overflow:hidden !important; align-content:stretch !important;
+  }
+  body.aza-member-portal-mode #azampResult > .azamp-panel,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel {
+    min-width:0 !important; margin:0 !important; padding:11px !important; overflow:hidden !important;
+  }
+  body.aza-member-portal-mode #azampResult > .azamp-panel:first-child,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel:first-child { grid-column:1 / -1 !important; grid-row:1 !important; }
+  body.aza-member-portal-mode #azampRemainingPanel,
+  body.aza-member-assistant-mode #azampRemainingPanel { grid-column:1 !important; grid-row:2 !important; min-height:0 !important; }
+  body.aza-member-portal-mode #azampResult > .azamp-panel:last-child,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel:last-child { grid-column:2 !important; grid-row:2 !important; min-height:0 !important; }
+  body.aza-member-portal-mode .azamp-scroll,
+  body.aza-member-assistant-mode .azamp-scroll { max-height:calc(100% - 28px) !important; overflow:auto !important; }
+  body.aza-member-portal-mode .azamp-panel,
+  body.aza-member-assistant-mode .azamp-panel { border-radius:13px !important; }
+  body.aza-member-portal-mode .azamp-total,
+  body.aza-member-assistant-mode .azamp-total { margin-top:8px !important; padding:10px 13px !important; }
+  body.aza-member-portal-mode .azamp-total strong,
+  body.aza-member-assistant-mode .azamp-total strong { font-size:27px !important; }
+  body.aza-member-portal-mode .azamp-scanbtn,
+  body.aza-member-assistant-mode .azamp-scanbtn,
+  body.aza-member-portal-mode .azamp-btn,
+  body.aza-member-assistant-mode .azamp-btn { padding:9px 10px !important; margin-top:6px !important; font-size:12px !important; }
+  body.aza-member-portal-mode .azamp-input,
+  body.aza-member-assistant-mode .azamp-input { padding:9px 11px !important; font-size:14px !important; }
+  body.aza-member-portal-mode .azamp-foot,
+  body.aza-member-assistant-mode .azamp-foot { display:none !important; }
+}
+</style>
+
+
+<style id="aza-member-desktop-150-scroll-fix">
+/* Desktop/mini-PC: tetap dua kolom pada zoom Windows 150%, tetapi halaman bisa discroll bila tinggi viewport tidak cukup. */
+@media screen and (min-width: 901px) and (orientation: landscape) {
+  html:has(body.aza-member-portal-mode),
+  html:has(body.aza-member-assistant-mode) { height:auto !important; min-height:100% !important; overflow-x:hidden !important; overflow-y:auto !important; }
+  body.aza-member-portal-mode, body.aza-member-assistant-mode { height:auto !important; min-height:100dvh !important; overflow-x:hidden !important; overflow-y:auto !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal { height:auto !important; min-height:100dvh !important; overflow:visible !important; padding-bottom:22px !important; }
+  body.aza-member-portal-mode #azaMemberPortal > .azamp-wrap,
+  body.aza-member-assistant-mode #azaMemberPortal > .azamp-wrap { height:auto !important; min-height:calc(100dvh - 24px) !important; grid-template-rows:auto auto !important; align-content:start !important; }
+  body.aza-member-portal-mode #azampResult,
+  body.aza-member-assistant-mode #azampResult { height:auto !important; min-height:0 !important; overflow:visible !important; grid-template-rows:auto auto !important; align-content:start !important; }
+  body.aza-member-portal-mode #azampResult > .azamp-panel,
+  body.aza-member-assistant-mode #azampResult > .azamp-panel { overflow:visible !important; min-height:fit-content !important; }
+  body.aza-member-portal-mode .azamp-scroll,
+  body.aza-member-assistant-mode .azamp-scroll { max-height:min(38vh, 360px) !important; overflow-y:auto !important; overscroll-behavior:contain !important; }
+  body.aza-member-portal-mode #azaMemberPortal,
+  body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
+}
+</style>
 </body>
 </html>
