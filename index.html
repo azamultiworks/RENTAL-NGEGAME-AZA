@@ -4350,11 +4350,12 @@ function updateRentalMemberProgress() {
   }
   box.style.display = "block";
   box.textContent = "Memeriksa Point, bonus, dan sisa waktu member...";
-  google.script.run.withSuccessHandler(rows => {
+  google.script.run.withSuccessHandler(member => {
     if (requestId !== window._rentalProgressRequestId) return;
-    const member = (rows || []).find(m => String(m.id).toUpperCase() === String(memberId).toUpperCase());
-    if (!member) {
-      box.textContent = "Data pemakaian member belum ditemukan. Silakan muat ulang data member.";
+    // getMemberRentalProgress mengembalikan satu objek member, bukan array.
+    // Validasi bentuk respons agar UI tidak berhenti pada status loading.
+    if (!member || !member.id || !Array.isArray(member.consoles)) {
+      box.textContent = "Data pemakaian member tidak ditemukan atau format respons server tidak sesuai.";
       return;
     }
     const consoleRow = (member.consoles || []).find(c =>
