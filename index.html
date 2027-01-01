@@ -4393,7 +4393,7 @@ function updateRentalMemberProgress() {
   }).withFailureHandler(err => {
     if (requestId !== window._rentalProgressRequestId) return;
     box.textContent = "Gagal memeriksa data member: " + (err.message || err);
-  }).getMemberProgress();
+  }).getMemberRentalProgress(memberId);
 }
 
 function showRentalBonusNotice(memberName, consoleType, bonusMinutes) {
