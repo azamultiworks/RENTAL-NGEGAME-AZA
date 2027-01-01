@@ -1931,8 +1931,9 @@ body.aza-member-portal-mode button:hover, #azaMiniGameModal button:hover { trans
 body.aza-member-portal-mode .azamp-panel { border:1px solid #3deaff45!important; background:linear-gradient(145deg,#09172beF,#10102ceF)!important; box-shadow:0 10px 34px #0007,0 0 22px #24dfff12,inset 0 1px #ffffff12!important; }
 body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35); }
 .aza-tapaza-weekly-winner{margin:8px 0;padding:10px 12px;border:1px solid #f6ce6b88;border-radius:12px;background:linear-gradient(110deg,#33230b,#17233d);display:grid;gap:3px;color:#fff}.aza-tapaza-weekly-kicker{font-size:10px;font-weight:900;letter-spacing:1px;color:#ffd66f}.aza-tapaza-weekly-winner strong{font-size:14px}.aza-tapaza-weekly-winner span{font-size:10px;color:#c5d6ed}
-.aza-tapaza-board { max-height:145px!important; overflow-y:auto!important; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#45eaff88 #081426; border-color:#58edff77!important; box-shadow:0 0 22px #24dfff22,inset 0 0 20px #2b75ff12!important; }
-.aza-tapaza-board-list { padding-right:3px; }
+.aza-tapaza-board { max-height:none!important; overflow:visible!important; overscroll-behavior:contain; border-color:#58edff77!important; box-shadow:0 0 22px #24dfff22,inset 0 0 20px #2b75ff12!important; }
+/* Tampilkan maksimal 3 member; peringkat ke-4 dan seterusnya digulir di dalam daftar. */
+.aza-tapaza-board-list { padding-right:5px; max-height:140px!important; overflow-y:auto!important; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#45eaff88 #081426; }
 .aza-tapaza-row { min-height:31px; border:1px solid #52dfff1c; background:linear-gradient(100deg,#142945aa,#24183aaa)!important; }
 .aza-games-panel, #azaMiniGameModal .aza-game-shell { border:1px solid #49eaff66!important; box-shadow:0 0 28px #1acfff28,0 0 60px #9b42ff16!important; }
 #azaMiniGameModal { background:radial-gradient(ellipse at 50% 12%,#143d68 0,transparent 48%),radial-gradient(ellipse at 90% 90%,#4a1458 0,transparent 48%),linear-gradient(145deg,#030712,#090b20 55%,#100923)!important; }
