@@ -2678,22 +2678,329 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     }catch(e){}
   }
   window.azaUseGuardianUlty=function(){const p=azaGameState,max=azaGuardianUltyMax();if(!azaGameRunning||p.finished||max===0||p.ultyUsed>=max)return;p.ultyUsed++;p.ultyFlash=34;let caught=0;p.items=p.items.filter(it=>{if(it.kind==='logo'){caught++;for(let k=0;k<22;k++)p.particles.push({x:it.x,y:it.y,vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,life:28,r:2+Math.random()*5,color:['#fff','#35f5ff','#bd62ff','#ffe36b'][k%4]});return false;}return true;});p.score+=caught;for(let k=0;k<65;k++)p.particles.push({x:450+(Math.random()-.5)*760,y:270+(Math.random()-.5)*420,vx:(Math.random()-.5)*17,vy:(Math.random()-.5)*17,life:24+Math.random()*15,r:2+Math.random()*5,color:['#fff','#35f5ff','#bd62ff','#ffe36b'][k%4]});azaUltySound();$('azaGameHint').textContent='⚡ GUARDIAN ULTY! '+caught+' LOGO TERTANGKAP!';$('azaGameResult').textContent='GUARDIAN ULTY dilepaskan! '+caught+' logo AZA berhasil ditangkap.';azaGameHud(p.score,'Lv '+Math.min(10,1+Math.floor(p.score/12)),azaGameBest());azaUpdateUltyButton();azaGameDraw();};
-  function azaCatchDraw(c,p){const bg=c.createLinearGradient(0,0,0,560);bg.addColorStop(0,'#08071c');bg.addColorStop(.52,'#17103a');bg.addColorStop(1,'#050713');c.fillStyle=bg;c.fillRect(0,0,900,560);
-    // Neon skyline, perspective grid, and drifting vapor clouds.
-    for(let i=0;i<7;i++){const x=((i*173+p.elapsed*.018)%1120)-110,y=125+(i%3)*105;c.save();c.globalAlpha=.13+((i%2)*.05);c.fillStyle=i%2?'#ff27d8':'#19eaff';c.shadowColor=c.fillStyle;c.shadowBlur=38;c.beginPath();c.ellipse(x,y,125,30+(i%3)*13,0,0,Math.PI*2);c.fill();c.restore();}
-    c.strokeStyle='#28eaff20';c.lineWidth=1;for(let x=0;x<=900;x+=45){c.beginPath();c.moveTo(x,0);c.lineTo(x,560);c.stroke();}for(let y=105;y<560;y+=42){c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke();}
-    for(let i=0;i<12;i++){const x=i*83+12,h=55+(i*37)%125;c.fillStyle='#0b1029';c.fillRect(x,500-h,54,h);c.strokeStyle=i%2?'#ff3bd455':'#25eaff55';c.strokeRect(x,500-h,54,h);for(let wy=0;wy<h-12;wy+=17)for(let wx=8;wx<48;wx+=15){c.fillStyle=i%2?'#ff4be855':'#29eaff55';c.fillRect(x+wx,500-h+8+wy,5,7);}}
-    for(let i=0;i<34;i++){const x=(i*137)%900,y=(i*83)%520;c.fillStyle=i%3?'#8ceaff55':'#ff5ce855';c.beginPath();c.arc(x,y,1.5+(i%3),0,Math.PI*2);c.fill();}
-    c.fillStyle='#ff2fd018';c.fillRect(0,510,900,50);c.strokeStyle='#ff4be9';c.shadowColor='#ff22d8';c.shadowBlur=16;c.lineWidth=4;c.setLineDash([13,10]);c.beginPath();c.moveTo(0,510);c.lineTo(900,510);c.stroke();c.setLineDash([]);c.shadowBlur=0;
-    c.textAlign='center';c.fillStyle='#fff';c.font='1000 29px system-ui';c.shadowColor='#42eaff';c.shadowBlur=20;c.fillText('TaPAZA',450,43);c.shadowColor='#ff2bd6';c.shadowBlur=14;c.fillText('TaPAZA',450,43);c.shadowBlur=0;c.fillStyle='#d9caff';c.font='700 14px system-ui';c.fillText('TAP LOGO AZA · HINDARI BOM · JANGAN SAMPAI DASAR',450,69);
-    // Guardian member tampil di area permainan sesuai level member yang sudah dicapai.
-    const guardianLevel=azaGameMemberLevel(),guardianSprite=azaGameGuardianSprites[guardianLevel];
-    if(guardianSprite&&guardianSprite.complete&&guardianSprite.naturalWidth){const gh=205,gw=gh*guardianSprite.naturalWidth/guardianSprite.naturalHeight;c.save();c.globalAlpha=.86;c.shadowColor=guardianLevel==='LEGEND'?'#ffd45c':guardianLevel==='MASTER'?'#bd55ff':guardianLevel==='ELITE'?'#27a8ff':'#38eaff';c.shadowBlur=24;c.drawImage(guardianSprite,900-gw-18,510-gh,gw,gh);c.restore();c.save();c.textAlign='right';c.font='900 12px system-ui';c.fillStyle=guardianLevel==='LEGEND'?'#ffe08a':'#8ef4ff';c.shadowColor=c.fillStyle;c.shadowBlur=10;c.fillText('GUARDIAN '+guardianLevel,875,535);c.restore();}
-    if(p.ultyFlash>0){c.save();c.globalAlpha=Math.min(.72,p.ultyFlash/28);const flash=c.createRadialGradient(450,280,12,450,280,510);flash.addColorStop(0,'#ffffff');flash.addColorStop(.28,'#54f5ff');flash.addColorStop(.7,'#9b4dff55');flash.addColorStop(1,'#08122600');c.fillStyle=flash;c.fillRect(0,0,900,560);c.strokeStyle='#bafaff';c.lineWidth=7;c.shadowColor='#45efff';c.shadowBlur=30;for(let b=0;b<7;b++){let x=70+b*125;c.beginPath();c.moveTo(x,0);for(let y=0;y<560;y+=55)c.lineTo(x+(Math.random()-.5)*75,y);c.stroke();}c.restore();p.ultyFlash--;}
-    p.items.forEach(it=>{c.save();c.translate(it.x,it.y);c.rotate(Math.sin(p.elapsed*.002+it.phase)*.13+(it.rot||0));if(it.kind==='logo'){c.shadowColor='#5beaff99';c.shadowBlur=18;if(azaLogoSprite.complete&&azaLogoSprite.naturalWidth){const iw=azaLogoSprite.naturalWidth,ih=azaLogoSprite.naturalHeight,scale=(it.r*2)/Math.max(iw,ih),dw=iw*scale,dh=ih*scale;c.drawImage(azaLogoSprite,-dw/2,-dh/2,dw,dh);}else{c.fillStyle='#fff';c.beginPath();c.arc(0,0,it.r,0,Math.PI*2);c.fill();c.fillStyle='#075d91';c.font='1000 17px system-ui';c.textAlign='center';c.fillText('AZA',0,6);}}else{const br=it.r*.78;c.shadowColor='#000';c.shadowBlur=18;c.fillStyle='#05070d';c.beginPath();c.arc(0,4,br,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle='#8793a8';c.lineWidth=2.5;c.stroke();const shine=c.createRadialGradient(-br*.38,-br*.42,2,0,4,br*1.2);shine.addColorStop(0,'#6f7785');shine.addColorStop(.35,'#252b36');shine.addColorStop(1,'#020308');c.fillStyle=shine;c.beginPath();c.arc(0,4,br-1,0,Math.PI*2);c.fill();c.strokeStyle='#9aa3b2';c.lineWidth=5;c.beginPath();c.moveTo(-5,-br+7);c.lineTo(3,-br-8);c.stroke();c.fillStyle='#ffb13b';c.shadowColor='#ff7a18';c.shadowBlur=12;c.beginPath();c.arc(5,-br-9,4,0,Math.PI*2);c.fill();}c.restore();});
-    p.particles.forEach(a=>{c.globalAlpha=Math.max(0,a.life/24);c.fillStyle=a.color;c.beginPath();c.arc(a.x,a.y,a.r,0,Math.PI*2);c.fill();c.globalAlpha=1;});
-    c.fillStyle='#d8faff';c.font='900 15px system-ui';c.fillText('LEVEL '+p.level,450,100);
-    if(p.finished){c.fillStyle='#041323df';c.fillRect(130,180,640,190);c.fillStyle='#ffcf78';c.font='1000 45px system-ui';c.fillText(p.reason==='bomb'?'BOOM! KENA BOM':'LOGO JATUH!',450,250);c.fillStyle='#fff';c.font='800 23px system-ui';c.fillText('SKOR '+p.score+'  ·  LEVEL '+p.level,450,296);c.font='600 15px system-ui';c.fillText('Coba lagi dan pecahkan rekor kamu!',450,330);}}
+  // === UPGRADED 3D VIRTUAL ANIMATION RENDERER FOR TaPAZA ===
+  function azaCatchDraw(c,p){
+    const W=900, H=560, t=p.elapsed*0.001, lvl=p.level||1;
+    const isHigh=lvl>=7, isMid=lvl>=4;
+
+    // 1. Deep Atmospheric 3D Sky Gradient
+    const bg=c.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#040718');
+    bg.addColorStop(0.32,'#0d1138');
+    bg.addColorStop(0.62,isHigh?'#2a1046':'#161b4f');
+    bg.addColorStop(0.84,'#0d2b45');
+    bg.addColorStop(1,'#040a16');
+    c.fillStyle=bg;
+    c.fillRect(0,0,W,H);
+
+    // 2. Volumetric Sun/Portal Glow behind horizon
+    const px=450+Math.sin(t*0.35)*18, py=365;
+    const portalGlow=c.createRadialGradient(px,py,14,px,py,310);
+    portalGlow.addColorStop(0,'rgba(85,245,255,0.28)');
+    portalGlow.addColorStop(0.35,'rgba(168,85,247,0.16)');
+    portalGlow.addColorStop(0.7,'rgba(14,165,233,0.06)');
+    portalGlow.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=portalGlow;
+    c.fillRect(0,0,W,H);
+
+    // 3. Rotating Volumetric Light Beams (God Rays)
+    c.save();
+    for(let i=0;i<4;i++){
+      const ang=Math.sin(t*0.4+i*1.7)*0.22;
+      const bx=120+i*220;
+      const beam=c.createLinearGradient(bx,510,bx+Math.sin(ang)*220,0);
+      beam.addColorStop(0,i%2?'rgba(45,212,191,0.11)':'rgba(192,132,252,0.11)');
+      beam.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=beam;
+      c.beginPath();
+      c.moveTo(bx-28,510); c.lineTo(bx+28,510);
+      c.lineTo(bx+110+Math.sin(ang)*200,0); c.lineTo(bx-110+Math.sin(ang)*200,0);
+      c.closePath(); c.fill();
+    }
+    c.restore();
+
+    // 4. Drifting 3D Vapor Clouds / Nebula
+    for(let i=0;i<6;i++){
+      const cx=((i*195+t*14*(0.6+(i%3)*0.25))%1140)-120;
+      const cy=95+(i%3)*85+Math.sin(t*0.7+i)*10;
+      const cg=c.createRadialGradient(cx,cy,8,cx,cy,145);
+      cg.addColorStop(0,i%2?'rgba(45,212,191,0.14)':'rgba(168,85,247,0.14)');
+      cg.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=cg;
+      c.beginPath(); c.ellipse(cx,cy,145,42,0,0,Math.PI*2); c.fill();
+    }
+
+    // 5. Distant 3D Parallax City Skyline (with side-face shading & neon edge)
+    const horizonY=430;
+    for(let i=0;i<14;i++){
+      const bw=48+(i*19)%30, bh=70+(i*47)%155;
+      const bx=((i*74-t*9)%1040+1040)%1040-70;
+      const by=horizonY-bh+75;
+      const fw=bw*0.7;
+      // Front face
+      c.fillStyle='#09112b';
+      c.fillRect(bx,by,fw,H-by);
+      // 3D side face
+      c.fillStyle='#040817';
+      c.beginPath();
+      c.moveTo(bx+fw,by); c.lineTo(bx+bw,by+10); c.lineTo(bx+bw,H); c.lineTo(bx+fw,H);
+      c.closePath(); c.fill();
+      // Roof highlight
+      const neonCol=i%3===0?'#2dd4bf':(i%3===1?'#a855f7':'#38bdf8');
+      c.fillStyle=neonCol; c.globalAlpha=0.55;
+      c.fillRect(bx,by,fw,2);
+      // Windows
+      for(let wy=by+12;wy<488;wy+=14){
+        if((i+Math.floor(wy/14))%2===0){
+          c.fillStyle=neonCol; c.globalAlpha=0.22+0.2*Math.sin(t*2+i+wy*0.05);
+          c.fillRect(bx+6,wy,8,4);
+          if(fw>30) c.fillRect(bx+19,wy,8,4);
+        }
+      }
+      c.globalAlpha=1;
+    }
+
+    // 6. 3D Perspective Floor Grid (Moving toward viewer)
+    c.save();
+    const floorTop=445, floorBot=560;
+    const fg=c.createLinearGradient(0,floorTop,0,floorBot);
+    fg.addColorStop(0,'rgba(12,24,54,0.85)');
+    fg.addColorStop(1,'rgba(4,9,24,0.98)');
+    c.fillStyle=fg;
+    c.fillRect(0,floorTop,W,floorBot-floorTop);
+
+    c.strokeStyle='rgba(45,212,191,0.34)';
+    c.lineWidth=1.4;
+    // Perspective vertical lines
+    for(let i=-9;i<=9;i++){
+      c.beginPath();
+      c.moveTo(450+i*28,floorTop);
+      c.lineTo(450+i*115,floorBot);
+      c.stroke();
+    }
+    // Scrolling horizontal depth lines
+    const speedScroll=(t*1.15)%1;
+    for(let i=0;i<7;i++){
+      const k=Math.pow((i+speedScroll)/7,2);
+      const hy=floorTop+(floorBot-floorTop)*k;
+      c.strokeStyle=`rgba(192,132,252,${0.12+k*0.42})`;
+      c.beginPath(); c.moveTo(0,hy); c.lineTo(W,hy); c.stroke();
+    }
+    c.restore();
+
+    // 7. Ambient Star / Energy Dust with 3D Depth
+    for(let i=0;i<36;i++){
+      const depth=0.4+(i%4)*0.3;
+      const sx=((i*139+t*16*depth)%W);
+      const sy=((i*79+Math.sin(t+i)*18)%470);
+      const alpha=0.25+0.45*(0.5+0.5*Math.sin(t*2.4+i));
+      c.fillStyle=i%3===0?`rgba(45,212,191,${alpha})`:(i%3===1?`rgba(192,132,252,${alpha})`:`rgba(255,255,255,${alpha})`);
+      c.beginPath(); c.arc(sx,sy,1.1+depth*1.3,0,Math.PI*2); c.fill();
+    }
+
+    // 8. 3D Danger Laser Barrier Line at y=510
+    c.save();
+    const lg=c.createLinearGradient(0,504,0,518);
+    lg.addColorStop(0,'rgba(255,45,210,0)');
+    lg.addColorStop(0.5,'rgba(255,60,220,0.45)');
+    lg.addColorStop(1,'rgba(255,45,210,0)');
+    c.fillStyle=lg; c.fillRect(0,504,W,14);
+
+    c.strokeStyle='#ff4be9'; c.shadowColor='#ff22d8'; c.shadowBlur=18; c.lineWidth=3.5;
+    c.setLineDash([18,12]); c.lineDashOffset=-t*65;
+    c.beginPath(); c.moveTo(0,510); c.lineTo(W,510); c.stroke();
+    c.setLineDash([]);
+    c.restore();
+
+    // 9. Animated Guardian Sprite with 3D Floating, Aura Ring & Pedestal
+    const guardianLevel=azaGameMemberLevel(), guardianSprite=azaGameGuardianSprites[guardianLevel];
+    if(guardianSprite&&guardianSprite.complete&&guardianSprite.naturalWidth){
+      const gh=212, gw=gh*guardianSprite.naturalWidth/guardianSprite.naturalHeight;
+      const gx=W-gw-16, floatY=Math.sin(t*2.8)*7, gy=506-gh+floatY;
+      const auraCol=guardianLevel==='LEGEND'?'#ffd45c':guardianLevel==='MASTER'?'#bd55ff':guardianLevel==='ELITE'?'#38bdf8':'#2dd4bf';
+      const cxG=gx+gw/2;
+
+      // Holographic 3D Pedestal Ring under Guardian
+      c.save();
+      c.translate(cxG,508);
+      c.strokeStyle=auraCol; c.shadowColor=auraCol; c.shadowBlur=16;
+      c.lineWidth=2.4; c.globalAlpha=0.55+0.25*Math.sin(t*4);
+      c.beginPath(); c.ellipse(0,0,gw*0.42,10,0,0,Math.PI*2); c.stroke();
+      c.globalAlpha=0.28; c.lineWidth=1.5;
+      c.beginPath(); c.ellipse(0,0,gw*0.56+Math.sin(t*3)*4,14,0,0,Math.PI*2); c.stroke();
+      c.restore();
+
+      // Guardian Character with soft breathing shadow & rim glow
+      c.save();
+      c.globalAlpha=0.95;
+      c.shadowColor=auraCol;
+      c.shadowBlur=22+Math.sin(t*3.5)*8;
+      c.drawImage(guardianSprite,gx,gy,gw,gh);
+      c.restore();
+
+      // Guardian Badge
+      c.save();
+      c.textAlign='center';
+      c.font='900 12px system-ui';
+      c.fillStyle=guardianLevel==='LEGEND'?'#ffe08a':'#99f6e4';
+      c.shadowColor=auraCol; c.shadowBlur=10;
+      c.fillText('⚡ GUARDIAN '+guardianLevel,cxG,536);
+      c.restore();
+    }
+
+    // 10. Top Title HUD (Floating 3D Style)
+    c.save();
+    c.textAlign='center';
+    c.font='1000 30px system-ui';
+    c.shadowColor='#2dd4bf'; c.shadowBlur=20;
+    c.fillStyle='#ffffff';
+    c.fillText('TaPAZA',450,42);
+    c.shadowColor='#a855f7'; c.shadowBlur=12;
+    c.fillText('TaPAZA',450,42);
+    c.shadowBlur=0;
+    c.fillStyle='#cbd5e1'; c.font='800 13px system-ui';
+    c.fillText('TAP LOGO AZA · HINDARI BOM · JANGAN SAMPAI DASAR',450,66);
+    c.fillStyle=isHigh?'#fde047':'#5eead4'; c.font='900 15px system-ui';
+    c.fillText('LEVEL '+p.level+(isHigh?' · MAX MODE':isMid?' · TURBO':''),450,94);
+    c.restore();
+
+    // 11. Subtle Ambient Electric Arcs at Higher Levels
+    if(lvl>=3 && Math.sin(t*9)>0.92 && p.ultyFlash<=0){
+      c.save();
+      const lx=120+((t*313)%660);
+      c.strokeStyle='#67e8f9'; c.shadowColor='#2dd4bf'; c.shadowBlur=18; c.lineWidth=2.5;
+      c.beginPath(); c.moveTo(lx,0);
+      for(let y=45;y<360;y+=45) c.lineTo(lx+(Math.random()-.5)*60,y);
+      c.stroke();
+      c.restore();
+    }
+
+    // 12. Falling Items: 3D Holographic Logos & Glossy Volumetric Bombs
+    p.items.forEach(it=>{
+      c.save();
+      c.translate(it.x,it.y);
+      const tilt=Math.sin(t*2.6+it.phase)*0.16+(it.rot||0);
+      c.rotate(tilt);
+
+      if(it.kind==='logo'){
+        // Outer spinning 3D energy halo
+        const pulse=1+0.07*Math.sin(t*5+it.phase);
+        const halo=c.createRadialGradient(0,0,it.r*0.25,0,0,it.r*1.32*pulse);
+        halo.addColorStop(0,'rgba(45,212,191,0.42)');
+        halo.addColorStop(0.55,'rgba(168,85,247,0.22)');
+        halo.addColorStop(1,'rgba(0,0,0,0)');
+        c.fillStyle=halo;
+        c.beginPath(); c.arc(0,0,it.r*1.32*pulse,0,Math.PI*2); c.fill();
+
+        // Thin rotating neon ring around logo
+        c.save();
+        c.rotate(t*1.8+it.phase);
+        c.strokeStyle='rgba(103,232,249,0.55)'; c.lineWidth=2;
+        c.setLineDash([12,10]);
+        c.beginPath(); c.arc(0,0,it.r*1.04,0,Math.PI*2); c.stroke();
+        c.restore();
+
+        // Subtle 3D tilt scale
+        c.scale(1,0.96+0.04*Math.cos(t*4+it.phase));
+        c.shadowColor='#38bdf8'; c.shadowBlur=18;
+        if(azaLogoSprite.complete&&azaLogoSprite.naturalWidth){
+          const iw=azaLogoSprite.naturalWidth, ih=azaLogoSprite.naturalHeight;
+          const sc=(it.r*2)/Math.max(iw,ih), dw=iw*sc, dh=ih*sc;
+          c.drawImage(azaLogoSprite,-dw/2,-dh/2,dw,dh);
+        } else {
+          c.fillStyle='#fff'; c.beginPath(); c.arc(0,0,it.r,0,Math.PI*2); c.fill();
+          c.fillStyle='#075d91'; c.font='1000 17px system-ui'; c.textAlign='center'; c.fillText('AZA',0,6);
+        }
+      } else {
+        // 3D Glossy Metal Cyber Bomb with Warning Ring
+        const br=it.r*0.78;
+        const warn=0.35+0.45*(0.5+0.5*Math.sin(t*10+it.phase));
+        c.strokeStyle=`rgba(255,70,95,${warn})`; c.lineWidth=2.5;
+        c.beginPath(); c.arc(0,4,br+6+Math.sin(t*8+it.phase)*2,0,Math.PI*2); c.stroke();
+
+        // Sphere 3D shading
+        const sphere=c.createRadialGradient(-br*0.36,-br*0.42+4,3,0,4,br*1.12);
+        sphere.addColorStop(0,'#94a3b8');
+        sphere.addColorStop(0.28,'#334155');
+        sphere.addColorStop(0.68,'#0f172a');
+        sphere.addColorStop(1,'#020617');
+        c.shadowColor='#000'; c.shadowBlur=18;
+        c.fillStyle=sphere;
+        c.beginPath(); c.arc(0,4,br,0,Math.PI*2); c.fill();
+        c.shadowBlur=0;
+
+        // Metal rim light
+        c.strokeStyle='#fb7185'; c.lineWidth=2;
+        c.beginPath(); c.arc(0,4,br-1,0,Math.PI*2); c.stroke();
+
+        // Specular gloss spot
+        c.fillStyle='rgba(255,255,255,0.45)';
+        c.beginPath(); c.ellipse(-br*0.32,-br*0.28,br*0.26,br*0.14,-0.6,0,Math.PI*2); c.fill();
+
+        // Fuse + animated spark
+        c.strokeStyle='#94a3b8'; c.lineWidth=4.5;
+        c.beginPath(); c.moveTo(-4,-br+7); c.quadraticCurveTo(0,-br-6,6,-br-10); c.stroke();
+        const sparkR=4.2+Math.sin(t*22+it.phase)*1.6;
+        c.fillStyle='#fde047'; c.shadowColor='#f97316'; c.shadowBlur=16;
+        c.beginPath(); c.arc(6,-br-10,sparkR,0,Math.PI*2); c.fill();
+      }
+      c.restore();
+    });
+
+    // 13. Guardian Ulty Lightning Flash
+    if(p.ultyFlash>0){
+      c.save();
+      c.globalAlpha=Math.min(0.75,p.ultyFlash/28);
+      const uflash=c.createRadialGradient(450,280,12,450,280,520);
+      uflash.addColorStop(0,'#ffffff'); uflash.addColorStop(0.28,'#54f5ff');
+      uflash.addColorStop(0.7,'#9b4dff55'); uflash.addColorStop(1,'rgba(8,18,38,0)');
+      c.fillStyle=uflash; c.fillRect(0,0,W,H);
+      c.strokeStyle='#bafaff'; c.lineWidth=6; c.shadowColor='#45efff'; c.shadowBlur=28;
+      for(let b=0;b<7;b++){
+        let lx=70+b*125; c.beginPath(); c.moveTo(lx,0);
+        for(let y=0;y<H;y+=55) c.lineTo(lx+(Math.random()-.5)*75,y);
+        c.stroke();
+      }
+      c.restore();
+      p.ultyFlash--;
+    }
+
+    // 14. Glowing Particles
+    p.particles.forEach(a=>{
+      const lifeA=Math.max(0,a.life/24);
+      c.save();
+      c.globalAlpha=lifeA;
+      c.fillStyle=a.color;
+      c.shadowColor=a.color; c.shadowBlur=10;
+      c.beginPath(); c.arc(a.x,a.y,a.r,0,Math.PI*2); c.fill();
+      c.restore();
+    });
+
+    // 15. Polished 3D Game Over Overlay Card
+    if(p.finished){
+      c.save();
+      c.fillStyle='rgba(4,9,24,0.72)';
+      c.fillRect(0,0,W,H);
+      const cx=135, cy=175, cw=630, ch=200;
+      const cardBg=c.createLinearGradient(cx,cy,cx,cy+ch);
+      cardBg.addColorStop(0,'rgba(15,23,54,0.96)');
+      cardBg.addColorStop(1,'rgba(6,11,28,0.96)');
+      c.fillStyle=cardBg;
+      c.strokeStyle=p.reason==='bomb'?'#fb7185':'#2dd4bf';
+      c.shadowColor=c.strokeStyle; c.shadowBlur=24; c.lineWidth=2.5;
+      c.fillRect(cx,cy,cw,ch); c.strokeRect(cx,cy,cw,ch);
+      c.shadowBlur=0;
+      c.textAlign='center';
+      c.fillStyle=p.reason==='bomb'?'#fda4af':'#fde047';
+      c.font='1000 44px system-ui';
+      c.fillText(p.reason==='bomb'?'BOOM! KENA BOM':'LOGO JATUH!',450,248);
+      c.fillStyle='#f8fafc'; c.font='800 23px system-ui';
+      c.fillText('SKOR '+p.score+'  ·  LEVEL '+p.level,450,296);
+      c.fillStyle='#94a3b8'; c.font='600 15px system-ui';
+      c.fillText('Coba lagi dan pecahkan rekor kamu!',450,334);
+      c.restore();
+    }
+  }
   function azaGameDraw(){if(azaGameCtx){azaGameCtx.clearRect(0,0,900,560);azaCatchDraw(azaGameCtx,azaGameState);}}
   // Efek suara TapAZA: ledakan saat bom tersentuh dan nada khusus saat game over.
   function azaPlayTapazaEndSound(reason){
