@@ -5658,5 +5658,22 @@ function hentikanNotifWaktuHabis(namaTV) {
   body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
 }
 </style>
+
+<style id="aza-tapaza-leaderboard-three-visible-fix">
+  /* Hanya leaderboard TaPAZA: tampilkan 3 baris, sisanya melalui scroll. */
+  #azaMiniGameModal .aza-tapaza-board { max-height:none !important; height:auto !important; overflow:visible !important; }
+  #azaMiniGameModal .aza-tapaza-board-list {
+    display:grid !important; grid-auto-rows:35px !important; gap:5px !important;
+    max-height:115px !important; height:115px !important;
+    overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior-y:contain;
+    scrollbar-width:thin; scrollbar-color:#45eaff88 #081426; padding-right:6px;
+  }
+  #azaMiniGameModal .aza-tapaza-row { box-sizing:border-box !important; height:35px !important; min-height:35px !important; max-height:35px !important; overflow:hidden; }
+  @media (max-width:600px) {
+    #azaMiniGameModal .aza-tapaza-board { max-height:none !important; overflow:visible !important; }
+    #azaMiniGameModal .aza-tapaza-board-list { max-height:115px !important; height:115px !important; grid-auto-rows:35px !important; gap:5px !important; }
+    #azaMiniGameModal .aza-tapaza-row { height:35px !important; min-height:35px !important; max-height:35px !important; }
+  }
+</style>
 </body>
 </html>
