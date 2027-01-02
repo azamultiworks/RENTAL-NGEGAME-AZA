@@ -112,17 +112,6 @@
   #memberBestBadge{position:absolute;z-index:11;top:10px;left:10px;padding:6px 10px;border:1px solid #2dd4bf;border-radius:9px;background:#071326dd;color:#ccfbf1;font:900 10px system-ui;letter-spacing:.5px;box-shadow:0 0 12px #2dd4bf33}
   #memberBestBadge strong{color:#c084fc;font-size:15px;margin-left:5px}
   #boardPanel{z-index:11!important;touch-action:pan-y;top:auto;bottom:8px;max-height:112px;overflow:hidden;padding:7px 9px!important}
-  #start {
-  z-index: 12 !important;
-  pointer-events: auto !important;
-}
-
-#start button {
-  position: relative;
-  z-index: 13;
-  pointer-events: auto !important;
-  touch-action: manipulation;
-}
   #boardRows{max-height:66px;overflow:hidden}
   #boardPanel .board-extra{display:none!important}
   #guardianDock{bottom:125px}
@@ -168,7 +157,7 @@
   </div>
 
   <div id="over" class="overlay hidden">
-    <div class="logo-main" style="font-size:38px; text-shadow:0 0 18px #c084fc;">SYSTEM CRASH</div>
+    <div class="logo-main" style="font-size:38px; text-shadow:0 0 18px #c084fc;">Buset Nabrak</div>
     <div class="card">
       <div class="row"><span>SKOR</span><span class="val" id="finalScore">0</span></div>
       <div class="row"><span>TERBAIK</span><span class="val" id="bestScore" style="color:#c084fc;">0</span></div>
@@ -264,7 +253,6 @@ let best = 0;
 try { best = Number(localStorage.getItem('aza_cyber_best') || 0); } catch (_) {}
 document.getElementById('memberBestScore').textContent = best;
 if (bestHudEl) bestHudEl.textContent = best;
-
 let audioCtx = null;
 function beep(freq, dur = 0.08, type = 'sine', endFreq = null) {
   try {
@@ -756,13 +744,25 @@ function gameOver() {
     best = score;
     try { localStorage.setItem('aza_cyber_best', String(best)); } catch (_) {}
   }
-  finalScoreEl.textContent = score;
-  azaFlyingApi('azaFlyingSaveResult',[MEMBER_ID,MEMBER_NAME,score,'FLYINGAZA-'+Date.now()],(result,err)=>{loadFlyingBoard();});
-  bestScoreEl.textContent = best;
-  bestHudEl.textContent = best;
-  document.getElementById('memberBestScore').textContent = best;
-  hudEl.classList.add('hidden');
-  setTimeout(() => overEl.classList.remove('hidden'), 300);
+  if (finalScoreEl) finalScoreEl.textContent = score;
+
+azaFlyingApi('azaFlyingSaveResult',
+  [MEMBER_ID, MEMBER_NAME, score, 'FLYINGAZA-' + Date.now()],
+  (result, err) => {
+    loadFlyingBoard();
+  }
+);
+
+if (bestScoreEl) bestScoreEl.textContent = best;
+if (bestHudEl) bestHudEl.textContent = best;
+
+const memberBest = document.getElementById('memberBestScore');
+if (memberBest) memberBest.textContent = best;
+
+if (hudEl) hudEl.classList.add('hidden');
+setTimeout(() => {
+  if (overEl) overEl.classList.remove('hidden');
+}, 300);
 }
 
 function loop() {
@@ -836,11 +836,6 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && state === 'PLAYING') { e.preventDefault(); bot.flap(); }
 });
 document.getElementById('btnStart').addEventListener('click', startGame);
-document.getElementById('btnStart').addEventListener('click', function(){
-  console.log('TOMBOL START TERDETEKSI');
-});
-
-console.log('START SCRIPT BERHASIL DIMUAT');
 document.getElementById('btnRestart').addEventListener('click', startGame);
 document.getElementById('leaderboardView').addEventListener('click',e=>{if(e.target.id==='leaderboardView')e.currentTarget.classList.add('hidden');});
 loadFlyingBoard();
