@@ -344,20 +344,19 @@ function loadFlyingBoard(){
 }
 
 function openFlyingLeaderboard(){document.getElementById('leaderboardView').classList.remove('hidden');loadFlyingBoard();}
+
 function returnToMemberPortal(){
-  // Kembali ke URL portal yang benar-benar membuka FlyingAZA.
-  // Ini mempertahankan ID/detail member dan posisi Mini Games.
-  try {
-    const ref = document.referrer ? new URL(document.referrer) : null;
-    if (ref && ref.origin === location.origin &&
-        !/flyingaza(?:\(|\.html)/i.test(ref.pathname)) {
-      location.replace(ref.href);
-      return;
-    }
-  } catch (_) {}
-  // Fallback jika browser tidak mengirim referrer.
-  location.replace('./index.html?member=1#azaMiniGamesPanel');
+
+  // Kembali ke tab portal yang membuka FlyingAZA.
+  if (window.opener && !window.opener.closed) {
+    window.close();
+    return;
+  }
+
+  // Jika game dibuka tanpa tab asal, gunakan fallback.
+  location.href = './index.html?member=1#azaMiniGamesPanel';
 }
+
 document.getElementById('btnPortal').addEventListener('click',returnToMemberPortal);
 document.getElementById('btnLeaderboard').addEventListener('click',openFlyingLeaderboard);
 document.getElementById('leaderboardClose').addEventListener('click',()=>document.getElementById('leaderboardView').classList.add('hidden'));

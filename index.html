@@ -5863,15 +5863,40 @@ function hentikanNotifWaktuHabis(namaTV) {
 </style>
 
 
+
 <script id="aza-flyingaza-launcher">
 function azaOpenFlyingAZA(){
-  var d=window.publicMemberData||{};
-  if(!d.id){alert('Silakan masuk ke Portal Member terlebih dahulu.');return;}
-  var pts=Math.max(0,Number(d.totalMinutes)||0)/60+Math.max(0,Number(d.tapazaBonusPoint)||0);var guardian=pts>=151?'LEGEND':pts>=101?'MASTER':pts>=51?'ELITE':pts>=31?'ROOKIE':'BASIC';
-  var url='./flyingaza.html?api='+encodeURIComponent(window.AZA_API_URL||'')+'&id='+encodeURIComponent(d.id)+'&name='+encodeURIComponent(d.name||'Member AZA')+'&guardian='+guardian;
-  window.location.href=url;
+  var d = window.publicMemberData || {};
+
+  if (!d.id) {
+    alert('Silakan masuk ke Portal Member terlebih dahulu.');
+    return;
+  }
+
+  var pts = Math.max(0, Number(d.totalMinutes) || 0) / 60
+          + Math.max(0, Number(d.tapazaBonusPoint) || 0);
+
+  var guardian = pts >= 151 ? 'LEGEND'
+               : pts >= 101 ? 'MASTER'
+               : pts >= 51  ? 'ELITE'
+               : pts >= 31  ? 'ROOKIE'
+               : 'BASIC';
+
+  var url = './flyingaza.html?api='
+    + encodeURIComponent(window.AZA_API_URL || '')
+    + '&id=' + encodeURIComponent(d.id)
+    + '&name=' + encodeURIComponent(d.name || 'Member AZA')
+    + '&guardian=' + guardian;
+
+  // Buka game di tab baru agar detail member tetap terbuka.
+  var gameTab = window.open(url, '_blank');
+
+  if (!gameTab) {
+    alert('Browser memblokir tab baru. Izinkan pop-up untuk portal MEMBER AZA.');
+  }
 }
 </script>
+
 
 <script>
   // PWA AZA: cache hanya shell aplikasi; transaksi tetap membutuhkan internet/API.
