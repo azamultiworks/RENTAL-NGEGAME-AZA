@@ -109,7 +109,21 @@
     }
     button:active { transform: translateY(3px); box-shadow: 0 0 14px rgba(45, 212, 191, 0.5), 0 2px 0 #0e7490; }
     .hint { color: #94a3b8; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
-  #boardPanel{touch-action:pan-y} #over{padding-bottom:175px} #start{padding-bottom:170px}
+  #boardPanel{touch-action:pan-y;top:8px;bottom:auto;max-height:142px;overflow:hidden}
+  #boardRows{max-height:76px;overflow:hidden}
+  #over{padding:18px 16px;gap:11px;overflow:auto}
+  #start{padding-bottom:170px}
+  .over-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(320px,100%)}
+  .over-actions button{padding:12px 8px;font-size:12px;letter-spacing:.3px}
+  #btnRestart{grid-column:1/-1}
+  #btnPortal{background:linear-gradient(90deg,#334155,#64748b);color:#fff;box-shadow:0 0 16px #64748b66,0 4px 0 #1e293b}
+  #btnLeaderboard{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;box-shadow:0 0 16px #8b5cf666,0 4px 0 #312e81}
+  #leaderboardView{position:absolute;inset:0;z-index:20;background:rgba(3,7,18,.97);padding:18px 14px;display:flex;flex-direction:column;gap:12px;color:#eafaff}
+  #leaderboardView.hidden{display:none!important}
+  #leaderboardList{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;gap:7px;padding:2px 3px 12px}
+  .leader-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:11px;border:1px solid #38bdf844;border-radius:10px;background:linear-gradient(110deg,#10213b,#17132e)}
+  .leader-rank{font-weight:1000;color:#67e8f9}.leader-name{font-weight:850;overflow-wrap:anywhere}.leader-score{font-weight:1000;color:#c4b5fd}
+  #leaderboardClose{align-self:stretch;padding:12px;font-size:14px}
   </style>
 </head>
 <body>
@@ -142,8 +156,18 @@
       <div class="row"><span>SKOR</span><span class="val" id="finalScore">0</span></div>
       <div class="row"><span>TERBAIK</span><span class="val" id="bestScore" style="color:#c084fc;">0</span></div>
     </div>
-    <button id="btnRestart">MAIN LAGI</button>
+    <div class="over-actions">
+      <button id="btnRestart">MAIN LAGI</button>
+      <button id="btnPortal" type="button">↩ PORTAL MEMBER</button>
+      <button id="btnLeaderboard" type="button">🏆 LEADERBOARD</button>
+    </div>
   </div>
+  <section id="leaderboardView" class="hidden" aria-label="Leaderboard FlyingAZA">
+    <div style="font-size:22px;font-weight:1000;color:#67e8f9;text-align:center">🏆 FLYINGAZA LEADERBOARD</div>
+    <div id="leaderboardViewStatus" style="text-align:center;color:#a5b4cc;font-size:12px">Memuat data skor…</div>
+    <div id="leaderboardList"></div>
+    <button id="leaderboardClose" type="button">TUTUP LEADERBOARD</button>
+  </section>
   <div id="boardPanel" style="position:absolute;z-index:8;left:10px;right:10px;bottom:10px;max-height:174px;overflow:auto;padding:10px;border:1px solid #38bdf866;border-radius:14px;background:#071326dd;color:#eafaff;font:12px system-ui;backdrop-filter:blur(8px)">
     <div style="display:flex;justify-content:space-between;gap:8px;font-weight:900;color:#67e8f9"><span>🏆 FLYINGAZA · WEEKLY LEADERBOARD</span><span id="boardStatus">Memuat…</span></div>
     <div id="boardRows" style="display:grid;gap:5px;margin-top:7px"></div>
@@ -177,8 +201,35 @@ function azaFlyingApi(action,args,done){
   s.onerror=()=>finish(new Error('Gagal menghubungi server.'));
   s.src=API_URL+'?action='+encodeURIComponent(action)+'&args='+encodeURIComponent(JSON.stringify(args))+'&callback='+cb+'&_='+Date.now();document.head.appendChild(s);
 }
-function loadFlyingBoard(){const st=document.getElementById('boardStatus'),el=document.getElementById('boardRows'),winner=document.getElementById('weeklyWinner');if(!MEMBER_ID){st.textContent='Login member';el.innerHTML='<div>Data member belum diterima. Tutup game, cek ID member di Portal Member AZA, lalu buka FlyingAZA dari menu Mini Games.</div>';return;}
-  azaFlyingApi('azaFlyingGetLeaderboard',[],(data,err)=>{if(err||!data){st.textContent='Server offline';el.textContent=err?err.message:'Data kosong';return;}st.textContent='Minggu ini';const rows=data.rows||[];el.innerHTML=rows.length?rows.map((r,i)=>`<div style="display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:5px 7px;border-radius:7px;background:#ffffff0b"><b>#${i+1}</b><strong>${String(r.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong><b style="color:#67e8f9">${r.weeklyScore}</b></div>`).join(''):'Belum ada skor minggu ini.';const w=data.winner;if(w&&w.name){winner.textContent='🏆 JUARA MINGGUAN TERAKHIR: '+w.name+' · Skor '+w.score+' · Hadiah 0,25 Point';}else{winner.textContent='🏆 JUARA MINGGUAN: Pemenang ditentukan otomatis setiap Senin dari skor tertinggi minggu sebelumnya.';}});}
+function azaEscapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderFlyingRows(rows){
+  const list=document.getElementById('leaderboardList');
+  const viewStatus=document.getElementById('leaderboardViewStatus');
+  if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div style="text-align:center;padding:22px;color:#a5b4cc">Belum ada skor minggu ini.</div>';viewStatus.textContent='Minggu berjalan · belum ada skor';return;}
+  list.innerHTML=rows.map((r,i)=>`<div class="leader-row"><div class="leader-rank">#${i+1}</div><div class="leader-name">${azaEscapeHtml(r.name||'Member AZA')}</div><div class="leader-score">${Number(r.weeklyScore??r.score??0)} PTS</div></div>`).join('');
+  viewStatus.textContent=rows.length+' pemain · Minggu berjalan';
+}
+function loadFlyingBoard(){
+  const st=document.getElementById('boardStatus'),el=document.getElementById('boardRows'),winner=document.getElementById('weeklyWinner');
+  if(!MEMBER_ID){st.textContent='Login member';el.textContent='Data member belum diterima. Buka FlyingAZA dari Portal Member AZA.';return;}
+  azaFlyingApi('azaFlyingGetLeaderboard',[],(data,err)=>{
+    if(err||!data){st.textContent='Server offline';el.textContent=err?err.message:'Data kosong';document.getElementById('leaderboardViewStatus').textContent='Gagal memuat leaderboard.';return;}
+    st.textContent='Minggu ini';const rows=Array.isArray(data.rows)?data.rows:[];
+    const safeName=r=>azaEscapeHtml(r.name||'Member AZA');
+    el.innerHTML=rows.slice(0,3).map((r,i)=>`<div style="display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:5px 7px;border-radius:7px;background:#ffffff0b"><b>#${i+1}</b><strong>${safeName(r)}</strong><b style="color:#67e8f9">${Number(r.weeklyScore??r.score??0)}</b></div>`).join('')||'<div style="color:#a5b4cc">Belum ada skor minggu ini.</div>';
+    renderFlyingRows(rows);
+    const w=data.winner;if(w&&w.name){winner.textContent='🏆 JUARA MINGGUAN TERAKHIR: '+w.name+' · Skor '+w.score+' · Hadiah 0,25 Point';}else{winner.textContent='🏆 JUARA MINGGUAN: Pemenang ditentukan otomatis setiap Senin dari skor tertinggi minggu sebelumnya.';}
+  });
+}
+function openFlyingLeaderboard(){document.getElementById('leaderboardView').classList.remove('hidden');loadFlyingBoard();}
+function returnToMemberPortal(){
+  if(document.referrer){try{const ref=new URL(document.referrer);if(ref.origin===location.origin){location.href=ref.href;return;}}catch(e){}}
+  location.href='./index.html?member=1';
+}
+document.getElementById('btnPortal').addEventListener('click',returnToMemberPortal);
+document.getElementById('btnLeaderboard').addEventListener('click',openFlyingLeaderboard);
+document.getElementById('leaderboardClose').addEventListener('click',()=>document.getElementById('leaderboardView').classList.add('hidden'));
+
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const hudEl = document.getElementById('hud');
@@ -764,6 +815,7 @@ window.addEventListener('keydown', (e) => {
 });
 document.getElementById('btnStart').addEventListener('click', startGame);
 document.getElementById('btnRestart').addEventListener('click', startGame);
+document.getElementById('leaderboardView').addEventListener('click',e=>{if(e.target.id==='leaderboardView')e.currentTarget.classList.add('hidden');});
 loadFlyingBoard();
 loop();
 </script>
