@@ -18,6 +18,16 @@
       background: #080d21;
     }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #guardianDock{position:absolute;left:10px;bottom:166px;z-index:6;width:82px;height:108px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:none;filter:drop-shadow(0 0 9px #38bdf8)}
+    #guardianDock img{max-width:78px;max-height:82px;object-fit:contain;animation:guardianFloat 2.2s ease-in-out infinite;}
+    #guardianDock span{font:900 8px system-ui;letter-spacing:.5px;color:#a5f3fc;text-shadow:0 0 8px #38bdf8;text-align:center;white-space:nowrap}
+    @keyframes guardianFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    #flyUlty{position:absolute;right:12px;bottom:166px;z-index:7;padding:10px 13px;border-radius:12px;border:1px solid #c084fc;color:#fff;background:linear-gradient(135deg,#312e81eF,#7e22ceeF);font:900 11px system-ui;letter-spacing:.4px;box-shadow:0 0 16px #a855f799;display:none;pointer-events:auto}
+    #flyUlty:disabled{opacity:.48;filter:grayscale(.65)}
+    #ultyTimer{position:absolute;right:13px;bottom:211px;z-index:6;color:#fff;font:900 11px system-ui;text-shadow:0 0 10px #67e8f9;display:none}
+    #guardianDock.active{filter:drop-shadow(0 0 15px #fef08a) drop-shadow(0 0 10px #22d3ee)}
+    #guardianDock.active img{filter:brightness(1.65) saturate(1.8);animation:guardianPower .35s ease-in-out infinite alternate}
+    @keyframes guardianPower{from{transform:scale(1);filter:brightness(1.35) saturate(1.5)}to{transform:scale(1.1);filter:brightness(2.2) saturate(2.3)}}
 
     /* HUD */
     #hud {
@@ -106,6 +116,9 @@
 <div id="wrap">
   <canvas id="c" width="420" height="700"></canvas>
 
+  <div id="guardianDock"><img id="guardianSprite" src="./assets/aza-guardian-basic-egg.png" alt="Guardian member"><span id="guardianLabel">GUARDIAN BASIC</span></div>
+  <button id="flyUlty" type="button">⚡ GUARDIAN ULTY · 0</button>
+  <div id="ultyTimer">ULTY AKTIF · 5.0s</div>
   <div id="hud" class="hidden">
     <div id="hud-top">
       <div class="best-badge">BEST: <span id="bestHud">0</span></div>
@@ -143,6 +156,17 @@ const params = new URLSearchParams(location.search);
 const API_URL = params.get('api') || '';
 const MEMBER_ID = params.get('id') || '';
 const MEMBER_NAME = params.get('name') || 'Member AZA';
+const GUARDIAN_LEVEL = String(params.get('guardian') || 'BASIC').toUpperCase();
+const GUARDIAN_ASSETS = {BASIC:'aza-guardian-basic-egg.png',ROOKIE:'aza-guardian-rookie.png',ELITE:'aza-guardian-elite.png',MASTER:'aza-guardian-master.png',LEGEND:'aza-guardian-legend.png'};
+const GUARDIAN_ULTY_MAX = ({BASIC:0,ROOKIE:1,ELITE:2,MASTER:3,LEGEND:5})[GUARDIAN_LEVEL] || 0;
+const guardianDock=document.getElementById('guardianDock'), guardianSprite=document.getElementById('guardianSprite'), guardianLabel=document.getElementById('guardianLabel');
+if(GUARDIAN_ASSETS[GUARDIAN_LEVEL])guardianSprite.src='./assets/'+GUARDIAN_ASSETS[GUARDIAN_LEVEL];
+guardianLabel.textContent='GUARDIAN '+(GUARDIAN_ASSETS[GUARDIAN_LEVEL]?GUARDIAN_LEVEL:'BASIC');
+let ultyUsed=0, ultyFrames=0;
+const flyUltyBtn=document.getElementById('flyUlty'), ultyTimerEl=document.getElementById('ultyTimer');
+function updateFlyUlty(){const left=Math.max(0,GUARDIAN_ULTY_MAX-ultyUsed);flyUltyBtn.textContent=GUARDIAN_ULTY_MAX?'⚡ ULTY · '+left+' TERSISA':'🔒 GUARDIAN BASIC';flyUltyBtn.disabled=state!=='PLAYING'||left<=0||ultyFrames>0;flyUltyBtn.style.display=state==='PLAYING'?'block':'none';}
+function activateFlyingUlty(){if(state!=='PLAYING'||ultyUsed>=GUARDIAN_ULTY_MAX||ultyFrames>0)return;ultyUsed++;ultyFrames=300;guardianDock.classList.add('active');ultyTimerEl.style.display='block';spawnLightning(bot.x,bot.y,bot.x+100,bot.y-80,12,'#fef08a');spawnLightning(bot.x,bot.y,bot.x+100,bot.y+90,12,'#67e8f9');beep(180,0.45,'sawtooth',980);updateFlyUlty();}
+flyUltyBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();activateFlyingUlty();});
 function azaFlyingApi(action,args,done){
   if(!API_URL){done(null,new Error('URL API belum diterima dari portal member.'));return;}
   const cb='azaFlyCb'+Date.now()+Math.random().toString(36).slice(2);
@@ -632,7 +656,7 @@ function spawnObstacle() {
 }
 
 function startGame() {
-  state = 'PLAYING'; score = 0; obstacles = []; particles = []; bolts = []; bot.reset();
+  state = 'PLAYING'; score = 0; obstacles = []; particles = []; bolts = []; bot.reset(); ultyUsed=0; ultyFrames=0; guardianDock.classList.remove('active'); ultyTimerEl.style.display='none'; updateFlyUlty();
   boltCooldown = 45;
   scoreEl.textContent = '0';
   hudEl.classList.remove('hidden');
@@ -642,7 +666,7 @@ function startGame() {
 }
 
 function gameOver() {
-  state = 'OVER'; shake = 16; flash = 0.65;
+  state = 'OVER'; shake = 16; flash = 0.65; ultyFrames=0; guardianDock.classList.remove('active'); ultyTimerEl.style.display='none'; updateFlyUlty();
   beep(170, 0.25, 'sawtooth', 48);
   for (let i = 0; i < 6; i++) {
     spawnLightning(bot.x, bot.y, bot.x + (Math.random() - 0.5) * 140, bot.y + (Math.random() - 0.5) * 140, 6, i % 2 ? '#2dd4bf' : '#c084fc');
@@ -690,7 +714,7 @@ function loop() {
       }
       const m = 6;
       if (bot.x + bot.r - m > o.x && bot.x - bot.r + m < o.x + OBS_W) {
-        if (bot.y - bot.r + m < o.top || bot.y + bot.r - m > o.top + GAP) gameOver();
+        if (ultyFrames<=0 && (bot.y - bot.r + m < o.top || bot.y + bot.r - m > o.top + GAP)) gameOver();
       }
       if (o.x + OBS_W < -30) obstacles.splice(i, 1);
     }
@@ -715,6 +739,8 @@ function loop() {
   }
   ctx.globalAlpha = 1;
 
+  if(ultyFrames>0){ultyFrames--;ultyTimerEl.textContent='⚡ ULTY AKTIF · '+(ultyFrames/60).toFixed(1)+'s';if(ultyFrames<=0){guardianDock.classList.remove('active');ultyTimerEl.style.display='none';}}
+  updateFlyUlty();
   bot.update();
   bot.draw();
 
