@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>NgeGame AZA — Cyber 3D City & Lightning</title>
+  <title>NgeGame AZA — FlyingAZA</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
@@ -109,19 +109,39 @@
     }
     button:active { transform: translateY(3px); box-shadow: 0 0 14px rgba(45, 212, 191, 0.5), 0 2px 0 #0e7490; }
     .hint { color: #94a3b8; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
-  #boardPanel{touch-action:pan-y} #over{padding-bottom:175px} #start{padding-bottom:170px}
+  #memberBestBadge{position:absolute;z-index:11;top:10px;left:10px;padding:6px 10px;border:1px solid #2dd4bf;border-radius:9px;background:#071326dd;color:#ccfbf1;font:900 10px system-ui;letter-spacing:.5px;box-shadow:0 0 12px #2dd4bf33}
+  #memberBestBadge strong{color:#c084fc;font-size:15px;margin-left:5px}
+  #boardPanel{z-index:8!important;touch-action:pan-y;top:auto;bottom:8px;max-height:112px;overflow:hidden;padding:7px 9px!important}
+  #boardRows{max-height:66px;overflow:hidden}
+  #boardPanel .board-extra{display:none!important}
+  #guardianDock{bottom:125px}
+  #flyUlty{bottom:125px}
+  #ultyTimer{bottom:170px}
+  #over{padding:18px 16px;gap:11px;overflow:auto}
+  #start{padding-bottom:135px;z-index:30;pointer-events:auto} #start button{position:relative;z-index:31;pointer-events:auto}
+  .over-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(320px,100%)}
+  .over-actions button{padding:12px 8px;font-size:12px;letter-spacing:.3px}
+  #btnRestart{grid-column:1/-1}
+  #btnPortal{background:linear-gradient(90deg,#334155,#64748b);color:#fff;box-shadow:0 0 16px #64748b66,0 4px 0 #1e293b}
+  #btnLeaderboard{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;box-shadow:0 0 16px #8b5cf666,0 4px 0 #312e81}
+  #leaderboardView{position:absolute;inset:0;z-index:20;background:rgba(3,7,18,.97);padding:16px 12px;display:flex;flex-direction:column;gap:9px;color:#eafaff;min-height:0}
+  #leaderboardView.hidden{display:none!important}
+  #leaderboardList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;align-content:start;gap:7px;padding:2px 3px 12px}
+  .leader-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px;border:1px solid #38bdf844;border-radius:10px;background:linear-gradient(110deg,#10213b,#17132e)}
+  .leader-rank{font-weight:1000;color:#67e8f9}.leader-name{font-weight:850;overflow-wrap:anywhere}.leader-score{font-weight:1000;color:#c4b5fd}
+  #leaderboardClose{align-self:stretch;flex:0 0 auto;padding:11px;font-size:13px}
   </style>
 </head>
 <body>
 <div id="wrap">
   <canvas id="c" width="420" height="700"></canvas>
 
+  <div id="memberBestBadge">BEST SCORE MEMBER <strong id="memberBestScore">0</strong></div>
   <div id="guardianDock"><img id="guardianSprite" src="./assets/aza-guardian-basic-egg.png" alt="Guardian member"><span id="guardianLabel">GUARDIAN BASIC</span></div>
   <button id="flyUlty" type="button">⚡ GUARDIAN ULTY · 0</button>
   <div id="ultyTimer">ULTY AKTIF · 5.0s</div>
   <div id="hud" class="hidden">
     <div id="hud-top">
-      <div class="best-badge">BEST: <span id="bestHud">0</span></div>
       <div class="brand-pill">NgeGame <span>AZA</span></div>
     </div>
     <div id="score">0</div>
@@ -129,7 +149,7 @@
 
   <div id="start" class="overlay">
     <div class="logo-box">
-      <div class="logo-top">CYBERPUNK EDITION</div>
+      <div class="logo-top">FLYINGAZA</div>
       <div class="logo-main">NgeGame<span>AZA</span></div>
     </div>
     <button id="btnStart">TAP TO BOOST</button>
@@ -142,13 +162,21 @@
       <div class="row"><span>SKOR</span><span class="val" id="finalScore">0</span></div>
       <div class="row"><span>TERBAIK</span><span class="val" id="bestScore" style="color:#c084fc;">0</span></div>
     </div>
-    <button id="btnRestart">MAIN LAGI</button>
+    <div class="over-actions">
+      <button id="btnRestart">MAIN LAGI</button>
+      <button id="btnPortal" type="button">↩ MINI GAMES</button>
+      <button id="btnLeaderboard" type="button">🏆 LEADERBOARD</button>
+    </div>
   </div>
-  <div id="boardPanel" style="position:absolute;z-index:8;left:10px;right:10px;bottom:10px;max-height:174px;overflow:auto;padding:10px;border:1px solid #38bdf866;border-radius:14px;background:#071326dd;color:#eafaff;font:12px system-ui;backdrop-filter:blur(8px)">
-    <div style="display:flex;justify-content:space-between;gap:8px;font-weight:900;color:#67e8f9"><span>🏆 FLYINGAZA · WEEKLY LEADERBOARD</span><span id="boardStatus">Memuat…</span></div>
-    <div id="boardRows" style="display:grid;gap:5px;margin-top:7px"></div>
-    <div id="weeklyWinner" style="margin-top:7px;padding:7px 9px;border:1px solid #f6ce6b77;border-radius:9px;background:#33230b88;color:#ffe7a3;font-size:10px">🏆 JUARA MINGGUAN: Menunggu hasil event.</div>
-    <div style="font-size:10px;color:#a5b4cc;margin-top:6px">Juara mingguan: 0,25 Point · Capai skor 100: bonus 0,5 Point (masing-masing 1× per minggu/member).</div>
+  <section id="leaderboardView" class="hidden" aria-label="Leaderboard FlyingAZA">
+    <div style="font-size:22px;font-weight:1000;color:#67e8f9;text-align:center">🏆 FLYINGAZA LEADERBOARD</div>
+    <div id="leaderboardViewStatus" style="text-align:center;color:#a5b4cc;font-size:12px">Memuat data skor…</div>
+    <div id="leaderboardList"></div>
+    <button id="leaderboardClose" type="button">TUTUP LEADERBOARD</button>
+  </section>
+  <div id="boardPanel" style="position:absolute;z-index:8;left:10px;right:10px;bottom:8px;max-height:112px;overflow:hidden;padding:7px 9px;border:1px solid #38bdf866;border-radius:11px;background:#071326dd;color:#eafaff;font:11px system-ui;backdrop-filter:blur(8px)">
+    <div style="display:flex;justify-content:space-between;gap:8px;font-weight:900;color:#67e8f9"><span>🏆 TOP 3 MINGGU INI</span><span id="boardStatus">Memuat</span></div>
+    <div id="boardRows" style="display:grid;gap:4px;margin-top:5px"></div>
   </div>
 </div>
 
@@ -171,14 +199,67 @@ flyUltyBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();a
 function azaFlyingApi(action,args,done){
   if(!API_URL){done(null,new Error('URL API belum diterima dari portal member.'));return;}
   const cb='azaFlyCb'+Date.now()+Math.random().toString(36).slice(2);
-  const s=document.createElement('script');let timer=setTimeout(()=>finish(new Error('Koneksi server timeout.')),25000);
-  function finish(err,result){clearTimeout(timer);try{delete window[cb]}catch(e){}s.remove();done(result,err)}
-  window[cb]=r=>r&&r.error?finish(new Error(r.error)):finish(null,r?r.result:null);
-  s.onerror=()=>finish(new Error('Gagal menghubungi server.'));
-  s.src=API_URL+'?action='+encodeURIComponent(action)+'&args='+encodeURIComponent(JSON.stringify(args))+'&callback='+cb+'&_='+Date.now();document.head.appendChild(s);
+  const s=document.createElement('script');
+  let finished=false;
+  const timer=setTimeout(()=>finish(new Error('Koneksi server timeout. Periksa koneksi internet atau deployment Apps Script.')),18000);
+  function finish(err,result){
+    if(finished)return; finished=true; clearTimeout(timer);
+    try{delete window[cb]}catch(e){}
+    if(s.parentNode)s.parentNode.removeChild(s);
+    done(result,err);
+  }
+  window[cb]=r=>{
+    if(!r){finish(new Error('Respons server kosong.'));return;}
+    if(r.error){finish(new Error(String(r.error)));return;}
+    finish(null,r.result);
+  };
+  s.async=true;
+  s.onerror=()=>finish(new Error('Gagal menghubungi server Apps Script.'));
+  const separator=API_URL.indexOf('?')>=0?'&':'?';
+  s.src=API_URL+separator+'action='+encodeURIComponent(action)+'&args='+encodeURIComponent(JSON.stringify(args))+'&callback='+cb+'&_='+Date.now();
+  document.head.appendChild(s);
 }
-function loadFlyingBoard(){const st=document.getElementById('boardStatus'),el=document.getElementById('boardRows'),winner=document.getElementById('weeklyWinner');if(!MEMBER_ID){st.textContent='Login member';el.innerHTML='<div>Data member belum diterima. Tutup game, cek ID member di Portal Member AZA, lalu buka FlyingAZA dari menu Mini Games.</div>';return;}
-  azaFlyingApi('azaFlyingGetLeaderboard',[],(data,err)=>{if(err||!data){st.textContent='Server offline';el.textContent=err?err.message:'Data kosong';return;}st.textContent='Minggu ini';const rows=data.rows||[];el.innerHTML=rows.length?rows.map((r,i)=>`<div style="display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:5px 7px;border-radius:7px;background:#ffffff0b"><b>#${i+1}</b><strong>${String(r.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong><b style="color:#67e8f9">${r.weeklyScore}</b></div>`).join(''):'Belum ada skor minggu ini.';const w=data.winner;if(w&&w.name){winner.textContent='🏆 JUARA MINGGUAN TERAKHIR: '+w.name+' · Skor '+w.score+' · Hadiah 0,25 Point';}else{winner.textContent='🏆 JUARA MINGGUAN: Pemenang ditentukan otomatis setiap Senin dari skor tertinggi minggu sebelumnya.';}});}
+function azaEscapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderFlyingRows(rows){
+  const list=document.getElementById('leaderboardList');
+  const viewStatus=document.getElementById('leaderboardViewStatus');
+  if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div style="text-align:center;padding:22px;color:#a5b4cc">Belum ada skor minggu ini.</div>';viewStatus.textContent='Leaderboard minggu berjalan';return;}
+  list.innerHTML=rows.map((r,i)=>`<div class="leader-row"><div class="leader-rank">#${i+1}</div><div class="leader-name">${azaEscapeHtml(r.name||'Member AZA')}</div><div class="leader-score">${Number(r.score??r.weeklyScore??r.bestScore??0)} PTS</div></div>`).join('');
+  viewStatus.textContent=rows.length?rows.length+' pemain · Minggu berjalan':displayRows.length+' member · Belum ada skor minggu ini';
+}
+function loadFlyingBoard(){
+  const st=document.getElementById('boardStatus'),el=document.getElementById('boardRows');
+  st.textContent='Memuat';
+  el.innerHTML='<div style="color:#a5b4cc">Mengambil skor dari server…</div>';
+  azaFlyingApi('azaFlyingGetLeaderboard',[],(data,err)=>{
+    if(err||!data){
+      const reason=err&&err.message?err.message:'Data leaderboard kosong.';
+      st.textContent='Gagal';
+      el.innerHTML='<div style="color:#fca5a5;line-height:1.4">'+azaEscapeHtml(reason)+'</div>';
+      document.getElementById('leaderboardViewStatus').textContent='Leaderboard gagal dimuat: '+reason;
+      return;
+    }
+    const rows=Array.isArray(data.rows)?data.rows:[];
+    const allMembers=Array.isArray(data.members)?data.members:rows;
+    const displayRows=rows.length?rows:allMembers.slice().sort((a,b)=>(Number(b.bestScore)||0)-(Number(a.bestScore)||0)||String(a.name||'').localeCompare(String(b.name||''))).map(r=>({...r,score:Number(r.bestScore)||0}));
+    const mine=allMembers.find(r=>String(r.id||'').toUpperCase()===String(MEMBER_ID).toUpperCase());
+    if(mine){best=Math.max(best,Number(mine.bestScore)||0);document.getElementById('memberBestScore').textContent=best;bestHudEl.textContent=best;}
+    st.textContent='Mingguan';
+    el.innerHTML=displayRows.slice(0,3).map((r,i)=>`<div style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;padding:3px 6px;border-radius:6px;background:#ffffff0b"><b style="color:#67e8f9">#${i+1}</b><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${azaEscapeHtml(r.name||'Member AZA')}</strong><b style="color:#c4b5fd">${Number(r.score??r.weeklyScore??r.bestScore??0)}</b></div>`).join('')||'<div style="color:#a5b4cc">Belum ada skor minggu ini.</div>';
+    renderFlyingRows(displayRows);
+  });
+}
+function openFlyingLeaderboard(){document.getElementById('leaderboardView').classList.remove('hidden');loadFlyingBoard();}
+function returnToMemberPortal(){
+  // FlyingAZA dibuka dari menu Mini Games pada portal member; kembali satu halaman
+  // agar detail member dan posisi menu Mini Games tetap dipertahankan.
+  if(window.history.length>1){window.history.back();return;}
+  location.href='./index.html?member=1#azaMiniGamesPanel';
+}
+document.getElementById('btnPortal').addEventListener('click',returnToMemberPortal);
+document.getElementById('btnLeaderboard').addEventListener('click',openFlyingLeaderboard);
+document.getElementById('leaderboardClose').addEventListener('click',()=>document.getElementById('leaderboardView').classList.add('hidden'));
+
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const hudEl = document.getElementById('hud');
@@ -191,6 +272,7 @@ const bestScoreEl = document.getElementById('bestScore');
 
 let best = 0;
 try { best = Number(localStorage.getItem('aza_cyber_best') || 0); } catch (_) {}
+document.getElementById('memberBestScore').textContent = best;
 bestHudEl.textContent = best;
 
 let audioCtx = null;
@@ -685,9 +767,10 @@ function gameOver() {
     try { localStorage.setItem('aza_cyber_best', String(best)); } catch (_) {}
   }
   finalScoreEl.textContent = score;
-  azaFlyingApi('azaFlyingSaveResult',[MEMBER_ID,MEMBER_NAME,score,'FLYINGAZA-'+Date.now()],(result,err)=>{const msg=document.createElement('div');msg.style.cssText='font-size:11px;color:#67e8f9;margin-top:8px';msg.textContent=err?'Skor lokal tersimpan; server: '+err.message:(result&&result.message)||'Skor tersimpan';document.querySelector('#over .card').appendChild(msg);loadFlyingBoard();});
+  azaFlyingApi('azaFlyingSaveResult',[MEMBER_ID,MEMBER_NAME,score,'FLYINGAZA-'+Date.now()],(result,err)=>{loadFlyingBoard();});
   bestScoreEl.textContent = best;
   bestHudEl.textContent = best;
+  document.getElementById('memberBestScore').textContent = best;
   hudEl.classList.add('hidden');
   setTimeout(() => overEl.classList.remove('hidden'), 300);
 }
@@ -762,8 +845,11 @@ canvas.addEventListener('pointerdown', (e) => {
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && state === 'PLAYING') { e.preventDefault(); bot.flap(); }
 });
-document.getElementById('btnStart').addEventListener('click', startGame);
+const startButton=document.getElementById('btnStart');
+startButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();startGame();});
+startButton.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startGame();}});
 document.getElementById('btnRestart').addEventListener('click', startGame);
+document.getElementById('leaderboardView').addEventListener('click',e=>{if(e.target.id==='leaderboardView')e.currentTarget.classList.add('hidden');});
 loadFlyingBoard();
 loop();
 </script>
