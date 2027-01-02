@@ -144,10 +144,11 @@
     </div>
     <button id="btnRestart">MAIN LAGI</button>
   </div>
-  <div id="boardPanel" style="position:absolute;z-index:8;left:10px;right:10px;bottom:10px;max-height:150px;overflow:auto;padding:10px;border:1px solid #38bdf866;border-radius:14px;background:#071326dd;color:#eafaff;font:12px system-ui;backdrop-filter:blur(8px)">
+  <div id="boardPanel" style="position:absolute;z-index:8;left:10px;right:10px;bottom:10px;max-height:174px;overflow:auto;padding:10px;border:1px solid #38bdf866;border-radius:14px;background:#071326dd;color:#eafaff;font:12px system-ui;backdrop-filter:blur(8px)">
     <div style="display:flex;justify-content:space-between;gap:8px;font-weight:900;color:#67e8f9"><span>🏆 FLYINGAZA · WEEKLY LEADERBOARD</span><span id="boardStatus">Memuat…</span></div>
     <div id="boardRows" style="display:grid;gap:5px;margin-top:7px"></div>
-    <div style="font-size:10px;color:#a5b4cc;margin-top:6px">Capai skor 100 untuk bonus 0,5 Point (1× per minggu/member).</div>
+    <div id="weeklyWinner" style="margin-top:7px;padding:7px 9px;border:1px solid #f6ce6b77;border-radius:9px;background:#33230b88;color:#ffe7a3;font-size:10px">🏆 JUARA MINGGUAN: Menunggu hasil event.</div>
+    <div style="font-size:10px;color:#a5b4cc;margin-top:6px">Juara mingguan: 0,25 Point · Capai skor 100: bonus 0,5 Point (masing-masing 1× per minggu/member).</div>
   </div>
 </div>
 
@@ -176,8 +177,8 @@ function azaFlyingApi(action,args,done){
   s.onerror=()=>finish(new Error('Gagal menghubungi server.'));
   s.src=API_URL+'?action='+encodeURIComponent(action)+'&args='+encodeURIComponent(JSON.stringify(args))+'&callback='+cb+'&_='+Date.now();document.head.appendChild(s);
 }
-function loadFlyingBoard(){const st=document.getElementById('boardStatus'),el=document.getElementById('boardRows');if(!MEMBER_ID){st.textContent='Login member';el.innerHTML='<div>Masuk dari Portal Member AZA untuk menyimpan skor.</div>';return;}
-  azaFlyingApi('azaFlyingGetLeaderboard',[],(data,err)=>{if(err||!data){st.textContent='Server offline';el.textContent=err?err.message:'Data kosong';return;}st.textContent='Minggu ini';const rows=data.rows||[];el.innerHTML=rows.length?rows.map((r,i)=>`<div style="display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:5px 7px;border-radius:7px;background:#ffffff0b"><b>#${i+1}</b><strong>${String(r.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong><b style="color:#67e8f9">${r.weeklyScore}</b></div>`).join(''):'Belum ada skor minggu ini.';});}
+function loadFlyingBoard(){const st=document.getElementById('boardStatus'),el=document.getElementById('boardRows'),winner=document.getElementById('weeklyWinner');if(!MEMBER_ID){st.textContent='Login member';el.innerHTML='<div>Data member belum diterima. Tutup game, cek ID member di Portal Member AZA, lalu buka FlyingAZA dari menu Mini Games.</div>';return;}
+  azaFlyingApi('azaFlyingGetLeaderboard',[],(data,err)=>{if(err||!data){st.textContent='Server offline';el.textContent=err?err.message:'Data kosong';return;}st.textContent='Minggu ini';const rows=data.rows||[];el.innerHTML=rows.length?rows.map((r,i)=>`<div style="display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:5px 7px;border-radius:7px;background:#ffffff0b"><b>#${i+1}</b><strong>${String(r.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong><b style="color:#67e8f9">${r.weeklyScore}</b></div>`).join(''):'Belum ada skor minggu ini.';const w=data.winner;if(w&&w.name){winner.textContent='🏆 JUARA MINGGUAN TERAKHIR: '+w.name+' · Skor '+w.score+' · Hadiah 0,25 Point';}else{winner.textContent='🏆 JUARA MINGGUAN: Pemenang ditentukan otomatis setiap Senin dari skor tertinggi minggu sebelumnya.';}});}
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const hudEl = document.getElementById('hud');

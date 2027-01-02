@@ -2228,7 +2228,7 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
           <button type="button" class="azamp-scanbtn" style="flex:1;margin:0" onclick="azaDownloadPublicMemberCard('jpg')">⬇ Download Kartu JPG</button>
         </div>
         <div class="azamp-total"><strong id="azampGrandTotal">0 Point</strong><span class="azamp-muted">TOTAL POINT MEMBER</span></div>
-        <div class="azamp-total" style="margin-top:10px;border-color:#b36bff66;background:linear-gradient(120deg,#17102c,#10213a)"><strong id="azampTaPAZAPoint" style="color:#d7a5ff">0 Point</strong><span class="azamp-muted">TaPAZA POINT</span></div>
+        <div class="azamp-total" style="margin-top:10px;border-color:#b36bff66;background:linear-gradient(120deg,#17102c,#10213a)"><strong id="azampTaPAZAPoint" style="color:#d7a5ff">0 Point</strong><span class="azamp-muted">MINI GAMES POINT</span></div>
       </div>
       <section class="azamp-panel aza-games-panel" id="azaMiniGamesPanel">
         <div class="aza-games-heading">
@@ -2495,6 +2495,8 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
     google.script.run.withSuccessHandler(data=>{
       btn.disabled=false; btn.textContent='CEK POINT MEMBER';
       publicMemberData=data;
+      // Bagikan data member terverifikasi ke launcher FlyingAZA yang berada di luar IIFE.
+      window.publicMemberData = data;
       // Statistik futuristik ditampilkan langsung pada kartu Detail Member.
       const detailTotal=Number(data.totalPoint??data.totalPoints??data.point??data.points??0)||((Number(data.totalMinutes)||0)/60+(Number(data.tapazaBonusPoint)||0));
       const detailBonus=Number(data.tapazaBonusPoint??data.tapazaPoint??data.TapAZAPoint??data.tapAZAPoint??0)||0;
@@ -5863,7 +5865,7 @@ function hentikanNotifWaktuHabis(namaTV) {
 
 <script id="aza-flyingaza-launcher">
 function azaOpenFlyingAZA(){
-  var d=(typeof publicMemberData!=='undefined'&&publicMemberData)||{};
+  var d=window.publicMemberData||{};
   if(!d.id){alert('Silakan masuk ke Portal Member terlebih dahulu.');return;}
   var pts=Math.max(0,Number(d.totalMinutes)||0)/60+Math.max(0,Number(d.tapazaBonusPoint)||0);var guardian=pts>=151?'LEGEND':pts>=101?'MASTER':pts>=51?'ELITE':pts>=31?'ROOKIE':'BASIC';
   var url='./flyingaza.html?api='+encodeURIComponent(window.AZA_API_URL||'')+'&id='+encodeURIComponent(d.id)+'&name='+encodeURIComponent(d.name||'Member AZA')+'&guardian='+guardian;
