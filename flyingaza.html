@@ -273,7 +273,7 @@ function loadFlyingBoard(){
 }
     st.textContent='Mingguan';
     el.innerHTML=rows.slice(0,3).map((r,i)=>`<div style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;padding:3px 6px;border-radius:6px;background:#ffffff0b"><b style="color:#67e8f9">#${i+1}</b><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${azaEscapeHtml(r.name||'Member AZA')}</strong><b style="color:#c4b5fd">${Number(r.weeklyScore??r.score??0)}</b></div>`).join('')||'<div style="color:#a5b4cc">Belum ada skor minggu ini.</div>';
-    renderFlyingRows(rows);
+    renderFlyingRows(allMembers);
   });
 }
 function openFlyingLeaderboard(){document.getElementById('leaderboardView').classList.remove('hidden');loadFlyingBoard();}
