@@ -138,58 +138,51 @@
   .leader-rank{font-weight:1000;color:#67e8f9}.leader-name{font-weight:850;overflow-wrap:anywhere}.leader-score{font-weight:1000;color:#c4b5fd}
   #leaderboardClose{align-self:stretch;flex:0 0 auto;padding:11px;font-size:13px}
 
-/* FIX FLYINGAZA LEADERBOARD */
-
+/* TABEL BAWAH: ringkas, tepat 3 pemain */
 #boardPanel {
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
+  height: 104px !important;
+  max-height: 104px !important;
+  overflow: hidden !important;
+  padding: 6px 8px !important;
 }
-
 #boardRows {
   display: flex !important;
   flex-direction: column !important;
-  gap: 7px !important;
+  gap: 3px !important;
   height: auto !important;
   max-height: none !important;
-  overflow: visible !important;
-}
-
-#boardRows .leader-row {
-  display: grid !important;
-  grid-template-columns: 35px 1fr auto !important;
-  align-items: center !important;
-  min-height: 35px !important;
-  visibility: visible !important;
-}
-
-/* POPUP LEADERBOARD */
-#leaderboardView {
   overflow: hidden !important;
 }
-
-#leaderboardList {
-  max-height: calc(100dvh - 230px) !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
-
-#leaderboardList .leader-row {
+#boardRows .leader-row {
   display: grid !important;
-  grid-template-columns: 35px 1fr auto !important;
+  grid-template-columns: 22px minmax(0,1fr) auto !important;
   align-items: center !important;
+  gap: 5px !important;
+  min-height: 21px !important;
+  padding: 3px 6px !important;
+  border-radius: 6px !important;
+  font-size: 10px !important;
+}
+#boardRows .leader-rank,
+#boardRows .leader-score {font-size:10px !important;}
+#boardRows .leader-name {font-size:10px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* POPUP LEADERBOARD: tetap bisa scroll untuk melihat semua pemain */
+#leaderboardView {overflow:hidden !important;}
+#leaderboardList {
+  max-height:calc(100dvh - 190px) !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+#leaderboardList .leader-row {
+  display:grid !important;
+  grid-template-columns:35px minmax(0,1fr) auto !important;
+  align-items:center !important;
 }
 
-/* HP */
-@media (max-width: 600px) {
-  #leaderboardList {
-    max-height: calc(100dvh - 190px) !important;
-  }
-}
-
-  </style>
+</style>
 </head>
 <body>
 <div id="wrap">
@@ -331,8 +324,11 @@ function loadFlyingBoard(){
       score: Number(r.bestScore) || 0
     }));
 
-    el.innerHTML = rows.length
-      ? rows.map((r, i) => `
+    // Tabel ringkas di bawah game hanya menampilkan 3 Best Score tertinggi.
+    const topThree = rows.slice(0, 3);
+
+    el.innerHTML = topThree.length
+      ? topThree.map((r, i) => `
         <div class="leader-row">
           <div class="leader-rank">#${i + 1}</div>
           <div class="leader-name">${azaEscapeHtml(r.name || 'Member AZA')}</div>
@@ -349,10 +345,18 @@ function loadFlyingBoard(){
 
 function openFlyingLeaderboard(){document.getElementById('leaderboardView').classList.remove('hidden');loadFlyingBoard();}
 function returnToMemberPortal(){
-  // FlyingAZA dibuka dari menu Mini Games pada portal member; kembali satu halaman
-  // agar detail member dan posisi menu Mini Games tetap dipertahankan.
-  if(window.history.length>1){window.history.back();return;}
-  location.href='./index.html?member=1#azaMiniGamesPanel';
+  // Kembali ke URL portal yang benar-benar membuka FlyingAZA.
+  // Ini mempertahankan ID/detail member dan posisi Mini Games.
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    if (ref && ref.origin === location.origin &&
+        !/flyingaza(?:\(|\.html)/i.test(ref.pathname)) {
+      location.replace(ref.href);
+      return;
+    }
+  } catch (_) {}
+  // Fallback jika browser tidak mengirim referrer.
+  location.replace('./index.html?member=1#azaMiniGamesPanel');
 }
 document.getElementById('btnPortal').addEventListener('click',returnToMemberPortal);
 document.getElementById('btnLeaderboard').addEventListener('click',openFlyingLeaderboard);
