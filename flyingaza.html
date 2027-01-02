@@ -206,13 +206,36 @@ function azaFlyingApi(action,args,done){
   s.src=API_URL+'?action='+encodeURIComponent(action)+'&args='+encodeURIComponent(JSON.stringify(args))+'&callback='+cb+'&_='+Date.now();document.head.appendChild(s);
 }
 function azaEscapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 function renderFlyingRows(rows){
-  const list=document.getElementById('leaderboardList');
-  const viewStatus=document.getElementById('leaderboardViewStatus');
-  if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div style="text-align:center;padding:22px;color:#a5b4cc">Belum ada skor minggu ini.</div>';viewStatus.textContent='Leaderboard minggu berjalan';return;}
-  list.innerHTML=rows.map((r,i)=>`<div class="leader-row"><div class="leader-rank">#${i+1}</div><div class="leader-name">${azaEscapeHtml(r.name||'Member AZA')}</div><div class="leader-score">${Number(r.bestScore??0)} PTS</div></div>`).join('');
-  viewStatus.textContent=rows.length+' pemain · Minggu berjalan';
+  const list = document.getElementById('leaderboardList');
+  const viewStatus = document.getElementById('leaderboardViewStatus');
+
+  if(!list) return;
+
+  if(!Array.isArray(rows) || !rows.length){
+    list.innerHTML = '<div style="text-align:center;padding:22px;color:#a5b4cc">Belum ada Best Score.</div>';
+    if(viewStatus) viewStatus.textContent = 'Leaderboard Best Score';
+    return;
+  }
+
+  const bestRows = rows
+    .filter(r => Number(r.bestScore) > 0)
+    .sort((a,b) => Number(b.bestScore) - Number(a.bestScore));
+
+  list.innerHTML = bestRows.map((r,i) =>
+    `<div class="leader-row">
+      <div class="leader-rank">#${i+1}</div>
+      <div class="leader-name">${azaEscapeHtml(r.name || 'Member AZA')}</div>
+      <div class="leader-score">${Number(r.bestScore || 0)} PTS</div>
+    </div>`
+  ).join('');
+
+  if(viewStatus) {
+    viewStatus.textContent = bestRows.length + ' pemain · Best Score';
+  }
 }
+
 function loadFlyingBoard(){
   const st=document.getElementById('boardStatus'),el=document.getElementById('boardRows');
   if(!MEMBER_ID){st.textContent='';el.innerHTML='<div style="color:#fca5a5">Data member tidak diterima.</div>';return;}
