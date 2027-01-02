@@ -2248,13 +2248,6 @@ body.aza-member-portal-mode .azamp-head { filter:drop-shadow(0 0 16px #32dcff35)
             <span class="aza-game-best" id="azaJuggleBest">Best: 0</span>
           </button>
         </div>
-        <div>
-          <button type="button" class="aza-game-card" onclick="azaOpenFlyingAZA()" style="min-height:180px;border-color:#38bdf8;background:radial-gradient(circle at 80% 15%,#164e63,#10152e 62%,#25123d);">
-            <span class="aza-game-emoji">🪽</span><span class="aza-game-card-title">FLYINGAZA</span>
-            <span class="aza-game-card-desc">Terbang melewati rintangan cyber. Kejar skor 100 untuk bonus 0,5 Point dan rebut Weekly Champion!</span>
-            <span class="aza-game-cta">MULAI FLYINGAZA →</span><span class="aza-game-best">Weekly Leaderboard</span>
-          </button>
-        </div>
         <div class="aza-games-note">Makin sering main di NGEGAME AZA makin besar point.dan guardian naik level untuk bantu ulty di TaPAZA.</div>
       </section>
       <div class="azamp-panel" id="azampRemainingPanel">
@@ -5054,15 +5047,6 @@ function printMemberCard() {
   body.aza-member-assistant-mode #azaMemberPortal { scrollbar-gutter:stable; }
 }
 </style>
-
-<script id="aza-flyingaza-launcher">
-function azaOpenFlyingAZA(){
-  var d=(typeof publicMemberData!=='undefined'&&publicMemberData)||{};
-  if(!d.id){alert('Silakan masuk ke Portal Member terlebih dahulu.');return;}
-  var url='./flyingaza.html?api='+encodeURIComponent(window.AZA_API_URL||'')+'&id='+encodeURIComponent(d.id)+'&name='+encodeURIComponent(d.name||'Member AZA');
-  window.location.href=url;
-}
-</script>
 </body></html>`);
   w.document.close();
 }
