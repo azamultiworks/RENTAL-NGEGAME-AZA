@@ -210,7 +210,7 @@ function renderFlyingRows(rows){
   const list=document.getElementById('leaderboardList');
   const viewStatus=document.getElementById('leaderboardViewStatus');
   if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div style="text-align:center;padding:22px;color:#a5b4cc">Belum ada skor minggu ini.</div>';viewStatus.textContent='Leaderboard minggu berjalan';return;}
-  list.innerHTML=rows.map((r,i)=>`<div class="leader-row"><div class="leader-rank">#${i+1}</div><div class="leader-name">${azaEscapeHtml(r.name||'Member AZA')}</div><div class="leader-score">${Number(r.weeklyScore??r.score??0)} PTS</div></div>`).join('');
+  list.innerHTML=rows.map((r,i)=>`<div class="leader-row"><div class="leader-rank">#${i+1}</div><div class="leader-name">${azaEscapeHtml(r.name||'Member AZA')}</div><div class="leader-score">${Number(r.bestScore??0)} PTS</div></div>`).join('');
   viewStatus.textContent=rows.length+' pemain · Minggu berjalan';
 }
 function loadFlyingBoard(){
