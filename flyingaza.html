@@ -236,46 +236,58 @@ function renderFlyingRows(rows){
   }
 }
 
+
 function loadFlyingBoard(){
-  const st=document.getElementById('boardStatus'),el=document.getElementById('boardRows');
-  if(!MEMBER_ID){st.textContent='';el.innerHTML='<div style="color:#fca5a5">Data member tidak diterima.</div>';return;}
-  st.textContent='Memuat';
-  azaFlyingApi('azaFlyingGetLeaderboard',[],(data,err)=>{
-    if(err||!data){
-  if(st) st.textContent='Gagal';
+  const st = document.getElementById('boardStatus');
+  const el = document.getElementById('boardRows');
 
-  if(el) {
-    el.innerHTML='<div style="color:#fca5a5">Leaderboard gagal dimuat.</div>';
+  if (!MEMBER_ID) {
+    st.textContent = '';
+    el.innerHTML = 'Data member tidak diterima.';
+    return;
   }
 
-  const viewStatus = document.getElementById('leaderboardViewStatus');
+  st.textContent = 'Memuat';
 
-  if(viewStatus) {
-    viewStatus.textContent = 'Gagal: ' +
-      (err && err.message ? err.message : 'Respons server kosong');
-  }
+  azaFlyingApi('azaFlyingGetLeaderboard', [], (data, err) => {
+    if (err || !data) {
+      st.textContent = 'Gagal';
+      el.innerHTML = 'Leaderboard gagal dimuat.';
+      const vs = document.getElementById('leaderboardViewStatus');
+      if (vs) vs.textContent = 'Gagal mengambil data server.';
+      return;
+    }
 
-  console.error('FLYINGAZA LEADERBOARD ERROR:', err);
-  console.error('FLYINGAZA LEADERBOARD DATA:', data);
+    const members = Array.isArray(data.members)
+      ? data.members
+      : (Array.isArray(data.rows) ? data.rows : []);
 
-  return;
-}
-    const rows=Array.isArray(data.rows)?data.rows:[];
-    const allMembers=Array.isArray(data.members)?data.members:rows;
-    const mine=allMembers.find(r=>String(r.id||'').toUpperCase()===String(MEMBER_ID).toUpperCase());
-    if(mine){
-  best = Math.max(best, Number(mine.bestScore) || 0);
+    const sorted = members.slice().sort((a, b) =>
+      (Number(b.bestScore) || 0) -
+      (Number(a.bestScore) || 0)
+    );
 
-  const memberBestEl = document.getElementById('memberBestScore');
-  if(memberBestEl) memberBestEl.textContent = best;
+    const rows = sorted.map(r => ({
+      ...r,
+      score: Number(r.bestScore) || 0
+    }));
 
-  if(bestHudEl) bestHudEl.textContent = best;
-}
-    st.textContent='Mingguan';
-    el.innerHTML=rows.slice(0,3).map((r,i)=>`<div style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;padding:3px 6px;border-radius:6px;background:#ffffff0b"><b style="color:#67e8f9">#${i+1}</b><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${azaEscapeHtml(r.name||'Member AZA')}</strong><b style="color:#c4b5fd">${Number(r.weeklyScore??r.score??0)}</b></div>`).join('')||'<div style="color:#a5b4cc">Belum ada skor minggu ini.</div>';
-    renderFlyingRows(allMembers);
+    el.innerHTML = rows.length
+      ? rows.map((r, i) => `
+        <div class="leader-row">
+          <div class="leader-rank">#${i + 1}</div>
+          <div class="leader-name">${azaEscapeHtml(r.name || 'Member AZA')}</div>
+          <div class="leader-score">${r.score} PTS</div>
+        </div>
+      `).join('')
+      : 'Belum ada skor.';
+
+    renderFlyingRows(rows);
+
+    st.textContent = rows.length + ' MEMBER';
   });
 }
+
 function openFlyingLeaderboard(){document.getElementById('leaderboardView').classList.remove('hidden');loadFlyingBoard();}
 function returnToMemberPortal(){
   // FlyingAZA dibuka dari menu Mini Games pada portal member; kembali satu halaman
