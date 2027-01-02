@@ -218,7 +218,25 @@ function loadFlyingBoard(){
   if(!MEMBER_ID){st.textContent='';el.innerHTML='<div style="color:#fca5a5">Data member tidak diterima.</div>';return;}
   st.textContent='Memuat';
   azaFlyingApi('azaFlyingGetLeaderboard',[],(data,err)=>{
-    if(err||!data){st.textContent='Gagal';el.innerHTML='<div style="color:#fca5a5">Leaderboard gagal dimuat.</div>';document.getElementById('leaderboardViewStatus').textContent='Gagal memuat data dari server.';return;}
+    if(err||!data){
+  if(st) st.textContent='Gagal';
+
+  if(el) {
+    el.innerHTML='<div style="color:#fca5a5">Leaderboard gagal dimuat.</div>';
+  }
+
+  const viewStatus = document.getElementById('leaderboardViewStatus');
+
+  if(viewStatus) {
+    viewStatus.textContent = 'Gagal: ' +
+      (err && err.message ? err.message : 'Respons server kosong');
+  }
+
+  console.error('FLYINGAZA LEADERBOARD ERROR:', err);
+  console.error('FLYINGAZA LEADERBOARD DATA:', data);
+
+  return;
+}
     const rows=Array.isArray(data.rows)?data.rows:[];
     const allMembers=Array.isArray(data.members)?data.members:rows;
     const mine=allMembers.find(r=>String(r.id||'').toUpperCase()===String(MEMBER_ID).toUpperCase());
