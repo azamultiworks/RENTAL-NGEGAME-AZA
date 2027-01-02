@@ -240,7 +240,14 @@ function loadFlyingBoard(){
     const rows=Array.isArray(data.rows)?data.rows:[];
     const allMembers=Array.isArray(data.members)?data.members:rows;
     const mine=allMembers.find(r=>String(r.id||'').toUpperCase()===String(MEMBER_ID).toUpperCase());
-    if(mine){best=Math.max(best,Number(mine.bestScore)||0);document.getElementById('memberBestScore').textContent=best;bestHudEl.textContent=best;}
+    if(mine){
+  best = Math.max(best, Number(mine.bestScore) || 0);
+
+  const memberBestEl = document.getElementById('memberBestScore');
+  if(memberBestEl) memberBestEl.textContent = best;
+
+  if(bestHudEl) bestHudEl.textContent = best;
+}
     st.textContent='Mingguan';
     el.innerHTML=rows.slice(0,3).map((r,i)=>`<div style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;padding:3px 6px;border-radius:6px;background:#ffffff0b"><b style="color:#67e8f9">#${i+1}</b><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${azaEscapeHtml(r.name||'Member AZA')}</strong><b style="color:#c4b5fd">${Number(r.weeklyScore??r.score??0)}</b></div>`).join('')||'<div style="color:#a5b4cc">Belum ada skor minggu ini.</div>';
     renderFlyingRows(rows);
