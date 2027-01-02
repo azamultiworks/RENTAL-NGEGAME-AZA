@@ -19,7 +19,14 @@
     }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     #guardianDock{position:absolute;left:10px;bottom:166px;z-index:6;width:82px;height:108px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:none;filter:drop-shadow(0 0 9px #38bdf8)}
-    #guardianDock img{max-width:78px;max-height:82px;object-fit:contain;animation:guardianFloat 2.2s ease-in-out infinite;}
+    #guardianDock img{
+  width:110px;
+  height:110px;
+  max-width:110px;
+  max-height:110px;
+  object-fit:contain;
+  animation:guardianFloat 2.2s ease-in-out infinite;
+}
     #guardianDock span{font:900 8px system-ui;letter-spacing:.5px;color:#a5f3fc;text-shadow:0 0 8px #38bdf8;text-align:center;white-space:nowrap}
     @keyframes guardianFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
     #flyUlty{position:absolute;right:12px;bottom:166px;z-index:7;padding:10px 13px;border-radius:12px;border:1px solid #c084fc;color:#fff;background:linear-gradient(135deg,#312e81eF,#7e22ceeF);font:900 11px system-ui;letter-spacing:.4px;box-shadow:0 0 16px #a855f799;display:none;pointer-events:auto}
@@ -130,6 +137,58 @@
   .leader-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px;border:1px solid #38bdf844;border-radius:10px;background:linear-gradient(110deg,#10213b,#17132e)}
   .leader-rank{font-weight:1000;color:#67e8f9}.leader-name{font-weight:850;overflow-wrap:anywhere}.leader-score{font-weight:1000;color:#c4b5fd}
   #leaderboardClose{align-self:stretch;flex:0 0 auto;padding:11px;font-size:13px}
+
+/* FIX FLYINGAZA LEADERBOARD */
+
+#boardPanel {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+#boardRows {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+#boardRows .leader-row {
+  display: grid !important;
+  grid-template-columns: 35px 1fr auto !important;
+  align-items: center !important;
+  min-height: 35px !important;
+  visibility: visible !important;
+}
+
+/* POPUP LEADERBOARD */
+#leaderboardView {
+  overflow: hidden !important;
+}
+
+#leaderboardList {
+  max-height: calc(100dvh - 230px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+#leaderboardList .leader-row {
+  display: grid !important;
+  grid-template-columns: 35px 1fr auto !important;
+  align-items: center !important;
+}
+
+/* HP */
+@media (max-width: 600px) {
+  #leaderboardList {
+    max-height: calc(100dvh - 190px) !important;
+  }
+}
+
   </style>
 </head>
 <body>
